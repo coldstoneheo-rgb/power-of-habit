@@ -324,4 +324,9 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
         println("verifyReleaseKeeps: ${required.size}개 생성자 유지 확인")
     }
 }
-tasks.matching { it.name == "minifyReleaseWithR8" }.all { finalizedBy(verifyReleaseKeeps) }
+tasks.matching { it.name == "minifyReleaseWithR8" }.all {
+    // 지난 빌드의 seeds로 통과하지 않도록 R8 직전에 지운다(R8이 새로 쓴 파일만 검사).
+    val staleSeeds = releaseSeeds.asFile
+    doFirst { staleSeeds.delete() }
+    finalizedBy(verifyReleaseKeeps)
+}
