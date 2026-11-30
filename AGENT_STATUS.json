@@ -1,18 +1,18 @@
 {
   "project": "power-of-habit",
-  "as_of": "2026-11-27T13:00:00+09:00",
-  "phase": "release-prep (무료 프로덕션 출시, 새해 공개 — 2027-01-01 목표) — 비공개 테스트 게시(11-26 12:09) · 모집 글 11-27 저녁(사용자)",
-  "current_task": "TASK-2026-1127 모집 전 참여 경로 확인(«올려도 됨») · 도달일별 일정 · 옵트인 장부 · 서명 스크립트 · 백업 규칙 · DEVICE-QA 미리보기",
+  "as_of": "2026-12-01T02:40:00+09:00",
+  "phase": "release-prep (무료 프로덕션 출시, 새해 공개 — 2027-01-01 목표) — 비공개 테스트 12명 도달(T0 ≈ 11-30) · 14일 연속 구간",
+  "current_task": "TASK-2026-1201 참여자 수 실측(12명) · 장부 · 새해 공개 일정 다시 세기",
   "waiting_on": [
-    "[사용자] 11-27 저녁 품앗이 모집 글 + 맞테스트 신청 — 12명 도달(01-01에 닿는 마지막 도달일 12-03 · 권장 신청일 = 도달일 + 15)",
-    "[사용자] 본인 폰 설치 → DEVICE-QA «사용자 폰 확인 순서» 1 ~ 7(13 Drive 포함)",
-    "[사용자] effort 설정(.claude/settings.json modelSettings · .claude/agents/) 및 미커밋 settings.json 12줄 결정",
+    "[사용자] (선택) 여유 테스터 3 ~ 6명 모집 문장 1회 — 지금 딱 12명, 1명 이탈 시 14일 재시작",
+    "[사용자] 본인 폰 설치 → DEVICE-QA «사용자 폰 확인 순서» 1 ~ 7(13 Drive 포함) — 결과 칸 15행 빈칸",
+    "[사용자] effort 설정 및 미커밋 settings.json 12줄 결정",
     "[사용자] 업로드 키 사본 두 곳"
   ],
   "next_actions": [
-    "옵트인 장부(docs/store-listing/OPTIN-LEDGER-2026.md) 하루 1줄 — 콘솔 카드 글자",
-    "12명 도달일 + 15일(권장 신청일)에 프로덕션 접근 신청(RELEASE-PLAN §3-4 · §5-0 문항 대조)",
-    "새 빌드가 필요하면 scripts/sign-release.sh --expect <SHA>(백업 규칙 PR 포함 빌드)",
+    "옵트인 장부 하루 1줄 — 콘솔 카드 «현재 N일 동안 참여를 선택한 테스터 M명» 글자 그대로(카운터가 매일 1씩 느는지)",
+    "카운터 14일 + «프로덕션 신청» 버튼 활성 다음 날(≈ 12-15) 프로덕션 접근 신청(RELEASE-PLAN §3-4 «실제 도달» · §5-0 문항 대조)",
+    "새 빌드가 필요하면 scripts/sign-release.sh --expect <SHA>",
     "실기기 결과가 오면 DEVICE-QA 결과 칸 반영"
   ],
   "metrics": {
@@ -28,16 +28,19 @@
     "closed_track_version_code": 89,
     "testers_opted_in_target": 12,
     "device_qa_note": "3/15 = JVM 시험으로 핵심 기대값 확인(01 · 09 · 11) · 부분 8 · 실기기 전용 4 — 기기 결과 아님(DEVICE-QA «미리 본 것» 절)",
-    "testers_opted_in": 0,
-    "testers_opted_in_as_of": "2026-11-27 12:28 (의도된 0 — 모집 글 11-27 저녁)",
+    "testers_opted_in": 12,
+    "testers_opted_in_as_of": "2026-12-01 02:26 콘솔 «현재 1일 동안 참여를 선택한 테스터 12명»",
     "last_reach_date_for_0101": "2026-12-03",
     "schedule_slack_days_by_reach_date": {
       "11-28": 5,
       "12-01": 2,
       "12-03": 0,
       "12-05": -2
-    }
+    },
+    "t0_estimate": "2026-11-30",
+    "apply_recommended": "2026-12-15",
+    "public_estimate": "2026-12-29 (검토 7일씩 통상 상한 · 여유 +3일)"
   },
-  "last_commit": "f717fa2 (main, PR #53 squash) · #54 · #55 게이트 대기",
+  "last_commit": "d5020d4 (main, PR #56 squash)",
   "effort": "세션 medium(기본 · 올리지 않음) · 레포 정본 적용은 미적용 — 사용자 답 대기"
 }
