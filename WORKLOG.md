@@ -9,6 +9,23 @@
 ---
 
 ```yaml
+date: 2026-12-01
+project: power-of-habit
+agent: claude-code (LC TASK-2026-1201-habit-tester-count-and-schedule · 창 power-of-habit-01)
+summary: 콘솔(읽기만) 실측 — 비공개 테스트 참여자 12명 도달(«현재 1일 동안 … 12명», T0 ≈ 11-30) → 권장 신청 12-15 · 통상 공개 12-29(여유 +3일)
+status: on_track
+progress: "12-01 02:26 대시보드 카드 «12명 이상의 테스터가 비공개 테스트 참여를 선택» ✔ · «현재 1일 동안 참여를 선택한 테스터 12명» · 신청 버튼 비활성"
+changes: ["이 PR — OPTIN-LEDGER 3줄 · RELEASE-PLAN §3-4 실제 도달 표 · REPORT · AGENT_STATUS"]
+next: 장부 하루 1줄(카운터) → 카운터 14일 + 버튼 활성 다음 날(≈ 12-15) 접근 신청 → 여유 테스터 3 ~ 6명(사용자 선택)
+blockers: 없음(위험 — 딱 12명, 1명 이탈 시 재시작)
+learning_need: 12명이 된 뒤 콘솔이 연속 일수 카운터를 직접 보여 준다 — 수기 연속 판정 대신 그 글자를 장부 정본으로
+```
+## 의미
+01-01 공개의 마지막 도달일(12-03)보다 사흘 먼저 12명이 차, 새해 공개 일정에 처음으로 여유 3일이 생겼다.
+
+---
+
+```yaml
 date: 2026-11-27
 project: power-of-habit
 agent: claude-code (LC TASK-2026-1127-habit-pre-recruit-check-and-prep · 창 power-of-habit-bf)
