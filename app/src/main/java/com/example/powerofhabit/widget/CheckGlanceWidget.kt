@@ -3,6 +3,9 @@ package com.example.powerofhabit.widget
 import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -22,8 +25,8 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -39,12 +42,17 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.example.powerofhabit.R
+import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.data.RecordSideEffects
 import com.example.powerofhabit.domain.RecordOutcome
 import com.example.powerofhabit.domain.RecordOutcomes
 import com.example.powerofhabit.data.local.HabitEntity
 import com.example.powerofhabit.data.local.HabitRecordEntity
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 
 /**
@@ -57,16 +65,41 @@ class CheckGlanceWidget : GlanceAppWidget() {
 
     override val stateDefinition = PreferencesGlanceStateDefinition
 
+    /**
+     * 습관 선택(Glance 상태)과 DB는 반드시 provideContent **안에서** 읽는다.
+     * provideContent 앞의 코드는 세션마다 한 번만 돈다 — 위젯을 놓는 순간 시작된 세션이 살아 있는 동안
+     * 설정 화면이 습관을 골라도 «습관 선택»이 남던 문제(2026-12-01 릴리스 빌드 에뮬레이터에서 확인)를 막는다.
+     */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val prefs = getAppWidgetState(context, PreferencesGlanceStateDefinition, id)
-        val habitId = prefs[HabitWidgets.HABIT_ID]
         val repo = context.widgetRepository()
-        val habit = habitId?.let { repo.getHabitById(it).first() }
-        val today = LocalDate.now().toString()
-        val record = habit?.let { repo.getRecord(it.habitId, today) }
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        provideContent { CheckContent(habit, record, today, appWidgetId) }
+        provideContent {
+            val habitId = currentState(HabitWidgets.HABIT_ID)
+            val data by remember(habitId) { checkData(repo, habitId) }.collectAsState(initial = null)
+            val loaded = data
+            if (loaded == null) {
+                // 첫 읽기 전 한 프레임 — 빈 타일(로딩 고리 아님)
+                Box(modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_bg))) {}
+            } else {
+                CheckContent(loaded.habit, loaded.record, loaded.date, appWidgetId)
+            }
+        }
     }
+
+    private data class CheckData(val habit: HabitEntity?, val record: HabitRecordEntity?, val date: String)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun checkData(repo: DataRepository, habitId: Int?): Flow<CheckData> =
+        HabitWidgets.todayFlow().flatMapLatest { day ->
+            val date = day.toString()
+            if (habitId == null) {
+                flowOf(CheckData(null, null, date))
+            } else {
+                combine(repo.getHabitById(habitId), repo.getRecordsForHabitBetween(habitId, date, date)) { habit, records ->
+                    CheckData(habit, records.firstOrNull(), date)
+                }
+            }
+        }
 }
 
 class CheckWidgetReceiver : GlanceAppWidgetReceiver() {
