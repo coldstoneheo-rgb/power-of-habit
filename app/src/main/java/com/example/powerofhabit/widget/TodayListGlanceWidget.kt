@@ -68,7 +68,7 @@ class TodayListGlanceWidget : GlanceAppWidget() {
             val data by remember { todayData(repo) }.collectAsState(initial = null)
             val loaded = data
             if (loaded == null) {
-                Box(modifier = GlanceModifier.fillMaxSize().background(HabitWidgets.background(context))) {}
+                Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
             } else {
                 TodayListContent(loaded, appWidgetId)
             }
@@ -103,7 +103,7 @@ private fun TodayListContent(day: TodayListModel.Day, appWidgetId: Int) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(HabitWidgets.background(context))
+            .then(HabitWidgets.backgroundModifier(context))
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         // 머리 줄: «오늘» + 완료 수. 누르면 앱.

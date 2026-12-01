@@ -1,5 +1,8 @@
 package com.example.powerofhabit.ui.main
 
+import androidx.compose.ui.semantics.semantics
+import kotlin.math.roundToInt
+import androidx.compose.runtime.mutableFloatStateOf
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,6 +73,7 @@ fun MainScreen(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDarkMode = SettingsManager.usesDarkTheme(themeMode, isSystemInDarkTheme())
     val isDateDescending by viewModel.isDateDescending.collectAsStateWithLifecycle()
+    val widgetOpacity by viewModel.widgetOpacity.collectAsStateWithLifecycle()
     val transferBusy by viewModel.transferBusy.collectAsStateWithLifecycle()
     val driveBusy by viewModel.driveBusy.collectAsStateWithLifecycle()
     val driveEmail by viewModel.driveEmail.collectAsStateWithLifecycle()
@@ -159,6 +163,8 @@ fun MainScreen(
                     isDateDescending = isDateDescending,
                     onToggleDarkMode = { viewModel.setDarkMode(!isDarkMode) },
                     onToggleDateDescending = { viewModel.toggleDateDescending() },
+                    widgetOpacity = widgetOpacity,
+                    onSetWidgetOpacity = { viewModel.setWidgetOpacity(it) },
                     isTransferring = transferBusy,
                     onExportTo = { uri -> viewModel.exportTo(uri) },
                     onImportFrom = { uri -> viewModel.importFrom(uri) },
@@ -200,6 +206,9 @@ internal fun MainScreenContent(
     isDateDescending: Boolean,
     onToggleDarkMode: () -> Unit,
     onToggleDateDescending: () -> Unit,
+    /** 홈 위젯 바탕 불투명도(widget/WidgetOpacity 단계 값)와 바꾸기. */
+    widgetOpacity: Int = com.example.powerofhabit.widget.WidgetOpacity.DEFAULT,
+    onSetWidgetOpacity: (Int) -> Unit = {},
     /** 파일 이전 진행 중 여부(ViewModel 상태). 진행 중에는 백업·복원·닫기도 잠근다. */
     isTransferring: Boolean = false,
     /** JSON 내보내기: 대상 Uri. */
@@ -625,6 +634,8 @@ internal fun MainScreenContent(
                         )
                     }
 
+                    WidgetOpacitySetting(level = widgetOpacity, onChange = onSetWidgetOpacity)
+
                     Divider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
 
                     Text(
@@ -890,5 +901,51 @@ private fun HabitRow(
                 thickness = 0.5.dp
             )
         }
+    }
+}
+
+/**
+ * 홈 위젯 바탕 불투명도(전역 1개 · 6단계). 끌기를 놓을 때 한 번만 저장 · 위젯 다시 그리기.
+ * 바탕만 바뀌고 글자 · 표시는 그대로다(widget/WidgetOpacity).
+ */
+@Composable
+private fun WidgetOpacitySetting(level: Int, onChange: (Int) -> Unit) {
+    val levels = com.example.powerofhabit.widget.WidgetOpacity.levels
+    val savedIndex = levels.indexOf(com.example.powerofhabit.widget.WidgetOpacity.normalize(level))
+    var index by remember(savedIndex) { mutableFloatStateOf(savedIndex.toFloat()) }
+    val shown = levels[index.roundToInt().coerceIn(0, levels.lastIndex)]
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "위젯 바탕 불투명도",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = com.example.powerofhabit.widget.WidgetOpacity.label(shown),
+                color = HabitTheme.colors.primary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+        Slider(
+            value = index,
+            onValueChange = { index = it },
+            onValueChangeFinished = { onChange(levels[index.roundToInt().coerceIn(0, levels.lastIndex)]) },
+            valueRange = 0f..levels.lastIndex.toFloat(),
+            steps = levels.size - 2,
+            modifier = Modifier.semantics { contentDescription = "위젯 바탕 불투명도" }
+        )
+        Text(
+            text = "모든 홈 위젯의 바탕에 함께 적용됩니다. 글자와 표시는 그대로입니다.",
+            color = HabitTheme.colors.textSecondary,
+            fontSize = 12.sp,
+            lineHeight = 16.sp
+        )
     }
 }

@@ -54,6 +54,20 @@ class MainScreenViewModel @Inject constructor(
     settingsManager.setDarkMode(enabled)
   }
 
+  val widgetOpacity: StateFlow<Int> = settingsManager.widgetOpacity
+
+  /** 값을 저장하고 놓여 있는 위젯을 전부 다시 그린다(걸린 시간은 로그 «WidgetOpacity»). */
+  fun setWidgetOpacity(level: Int) {
+    if (level == widgetOpacity.value) return
+    settingsManager.setWidgetOpacity(level)
+    viewModelScope.launch {
+      val start = android.os.SystemClock.elapsedRealtime()
+      runCatching { com.example.powerofhabit.widget.HabitWidgets.updateAll(context) }
+        .onFailure { android.util.Log.w("WidgetOpacity", "redraw failed", it) }
+      android.util.Log.i("WidgetOpacity", "level=$level redraw=${android.os.SystemClock.elapsedRealtime() - start}ms")
+    }
+  }
+
   fun toggleDateDescending() {
     settingsManager.setDateDescending(!isDateDescending.value)
   }

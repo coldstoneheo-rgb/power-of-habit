@@ -78,7 +78,7 @@ class CheckGlanceWidget : GlanceAppWidget() {
             val loaded = data
             if (loaded == null) {
                 // 첫 읽기 전 한 프레임 — 빈 타일(로딩 고리 아님)
-                Box(modifier = GlanceModifier.fillMaxSize().background(HabitWidgets.background(context))) {}
+                Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
             } else {
                 CheckContent(loaded.habit, loaded.record, loaded.date, appWidgetId)
             }
@@ -110,7 +110,7 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
     val context = LocalContext.current
     val base = GlanceModifier
         .fillMaxSize()
-        .background(HabitWidgets.background(context))
+        .then(HabitWidgets.backgroundModifier(context))
         .padding(6.dp)
 
     if (habit == null) {

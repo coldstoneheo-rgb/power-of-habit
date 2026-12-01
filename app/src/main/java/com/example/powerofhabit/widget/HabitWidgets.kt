@@ -10,7 +10,11 @@ import android.os.Build
 import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.glance.GlanceModifier
 import androidx.glance.ImageProvider
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.background
+import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.unit.ColorProvider
@@ -141,10 +145,31 @@ object HabitWidgets {
      * API 31 미만은 글자색이 «그릴 때의 앱 설정»으로 정해지므로, 바탕도 같은 순간에 같은 기준으로 고른다 —
      * 그렇지 않으면 테마를 바꾼 뒤 다음 갱신까지 진한 바탕 위 진한 글자처럼 어긋난다(critic 지적 2026-12-01).
      */
+    private fun isNight(context: Context) =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
     fun background(context: Context): ImageProvider = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> ImageProvider(R.drawable.widget_bg)
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES -> ImageProvider(R.drawable.widget_bg_night)
+        isNight(context) -> ImageProvider(R.drawable.widget_bg_night)
         else -> ImageProvider(R.drawable.widget_bg_day)
+    }
+
+    /**
+     * 위젯 바탕 + 불투명도 설정([WidgetOpacity]). 모든 위젯은 이것으로 바탕을 깐다.
+     * - 기본(100)이면 지금까지와 같은 drawable 경로 — 모습 변화 0.
+     * - 다른 값: API 31+는 낮/밤 두 색 + 둥근 모서리(cornerRadius는 31+에서만 먹는다).
+     *   31 미만은 [background]와 같은 기준(그릴 때의 시스템 낮/밤)으로 한 색을 고르고, 모서리는 각지다(Glance 한계 · 인계 문서에 기록).
+     */
+    fun backgroundModifier(context: Context, modifier: GlanceModifier = GlanceModifier): GlanceModifier {
+        val level = WidgetOpacity.read(context)
+        if (level == WidgetOpacity.DEFAULT) return modifier.background(background(context))
+        val day = WidgetOpacity.apply(WidgetPalette.light.background, level)
+        val night = WidgetOpacity.apply(WidgetPalette.dark.background, level)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            modifier.background(DayNight(day = day, night = night)).cornerRadius(20.dp)
+        } else {
+            modifier.background(ColorProvider(if (isNight(context)) night else day))
+        }
     }
 
     fun parseThemeColor(hex: String?): Color =

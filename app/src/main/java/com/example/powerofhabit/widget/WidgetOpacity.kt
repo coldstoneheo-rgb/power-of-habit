@@ -1,0 +1,40 @@
+package com.example.powerofhabit.widget
+
+import android.content.Context
+import androidx.compose.ui.graphics.Color
+import com.example.powerofhabit.data.local.SettingsManager
+
+/**
+ * 홈 위젯 바탕 불투명도(2026-12-02 · 사용자 지시 «투명도 조절 기능»).
+ *
+ * - 앱 설정 **한 곳**의 값이 모든 위젯 바탕에 함께 적용된다(레퍼런스 앱도 전역 1개 · 6단계).
+ * - 바탕만 바뀐다. 글자 · 표시(체크 · 점 · 완료 타일)는 그대로다.
+ * - 값은 «지금 바탕 알파에 곱하는 비율(%)»이다. 기본 100 = 지금 모습(낮 92% · 밤 85%) 그대로이고,
+ *   불투명(200)은 곱한 값이 1을 넘어 완전히 불투명해진다. 낮/밤의 기본 진하기 차이는 모든 단계에서 유지된다.
+ */
+object WidgetOpacity {
+    const val DEFAULT = 100
+    const val OPAQUE = 200
+
+    /** 고르기 순서(투명 → 불투명). 설정 화면의 슬라이더 칸과 같은 순서. */
+    val levels: List<Int> = listOf(0, 25, 50, 75, DEFAULT, OPAQUE)
+
+    fun label(level: Int): String = when (level) {
+        0 -> "투명"
+        DEFAULT -> "기본"
+        OPAQUE -> "불투명"
+        else -> "$level%"
+    }
+
+    /** 저장된 값이 목록에 없으면(옛 값 · 손상) 기본으로 본다. */
+    fun normalize(level: Int): Int = if (level in levels) level else DEFAULT
+
+    /** 기본 바탕(알파 포함)에 단계를 적용한 색. */
+    fun apply(base: Color, level: Int): Color {
+        val l = normalize(level)
+        return base.copy(alpha = (base.alpha * l / 100f).coerceIn(0f, 1f))
+    }
+
+    /** Glance(컴포지션 밖)에서 읽는다 — 앱 설정과 같은 SharedPreferences. */
+    fun read(context: Context): Int = normalize(SettingsManager.readWidgetOpacity(context))
+}
