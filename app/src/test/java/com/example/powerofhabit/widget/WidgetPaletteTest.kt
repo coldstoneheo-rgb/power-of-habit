@@ -70,12 +70,17 @@ class WidgetPaletteTest {
 
     @Test
     fun backgroundResources_matchPalette() {
-        fun resColor(dir: String): String {
+        fun resColor(dir: String, name: String = "widget_bg"): String {
             val xml = File("src/main/res/$dir/widget_colors.xml").readText()
-            return Regex("""<color name="widget_bg">#([0-9A-Fa-f]{8})</color>""").find(xml)!!.groupValues[1].uppercase()
+            return Regex("""<color name="$name">#([0-9A-Fa-f]{8})</color>""").find(xml)!!.groupValues[1].uppercase()
         }
         assertEquals(hex8(WidgetPalette.light.background), resColor("values"))
         assertEquals(hex8(WidgetPalette.dark.background), resColor("values-night"))
+        // API 31 미만용 고정 바탕(HabitWidgets.background)
+        assertEquals(hex8(WidgetPalette.light.background), resColor("values", "widget_bg_day"))
+        assertEquals(hex8(WidgetPalette.dark.background), resColor("values", "widget_bg_night"))
+        assertTrue("@color/widget_bg_day" in File("src/main/res/drawable/widget_bg_day.xml").readText())
+        assertTrue("@color/widget_bg_night" in File("src/main/res/drawable/widget_bg_night.xml").readText())
         val shape = File("src/main/res/drawable/widget_bg.xml").readText()
         assertTrue("widget_bg.xml은 @color/widget_bg를 써야 낮/밤이 갈린다", "@color/widget_bg" in shape)
     }
@@ -90,6 +95,7 @@ class WidgetPaletteTest {
             val src = f.readText()
             assertFalse("${f.name}: ColorProvider(…)를 직접 만들지 말고 HabitWidgets.Colors", Regex("""\bColorProvider\(""").containsMatchIn(src))
             assertFalse("${f.name}: 다크 토큰 직접 사용", "DarkTokens" in src)
+            assertFalse("${f.name}: 바탕은 HabitWidgets.background(낮/밤 · API 31 미만 포함)", "R.drawable.widget_bg" in src)
         }
     }
 

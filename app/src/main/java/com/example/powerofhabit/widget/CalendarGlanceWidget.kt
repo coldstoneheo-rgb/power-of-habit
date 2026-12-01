@@ -69,7 +69,7 @@ class CalendarGlanceWidget : GlanceAppWidget() {
             val data by remember(habitId) { calendarData(repo, habitId) }.collectAsState(initial = null)
             val loaded = data
             if (loaded == null) {
-                Box(modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_bg))) {}
+                Box(modifier = GlanceModifier.fillMaxSize().background(HabitWidgets.background(context))) {}
             } else {
                 CalendarContent(loaded.habit, loaded.month, loaded.grid, loaded.today, appWidgetId)
             }
@@ -110,7 +110,7 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
     val context = LocalContext.current
     val base = GlanceModifier
         .fillMaxSize()
-        .background(ImageProvider(R.drawable.widget_bg))
+        .background(HabitWidgets.background(context))
         .padding(horizontal = 10.dp, vertical = 8.dp)
 
     if (habit == null) {

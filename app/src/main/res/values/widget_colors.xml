@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 위젯 바탕(시스템 낮). 값의 정본 = widget/WidgetPalette.kt `light.background` · 같은지 WidgetPaletteTest가 확인 -->
+<!-- 위젯 바탕. 값의 정본 = widget/WidgetPalette.kt(light · dark background) · 같은지 WidgetPaletteTest가 확인.
+     widget_bg = 시스템 낮/밤을 런처가 고름(API 31+) · _day/_night = API 31 미만에서 글자색과 같은 순간에 앱이 고름 -->
 <resources>
     <color name="widget_bg">#EBF4F4F6</color>
+    <color name="widget_bg_day">#EBF4F4F6</color>
+    <color name="widget_bg_night">#D9101012</color>
 </resources>

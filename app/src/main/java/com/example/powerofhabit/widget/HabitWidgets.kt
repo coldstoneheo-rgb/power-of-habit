@@ -4,15 +4,19 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.glance.ImageProvider
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.unit.ColorProvider
 import androidx.glance.color.ColorProvider as DayNight
 import com.example.powerofhabit.MainActivity
+import com.example.powerofhabit.R
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.ui.theme.DarkTokens
 import com.example.powerofhabit.ui.theme.parseHabitColorOr
@@ -129,6 +133,17 @@ object HabitWidgets {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
+
+    /**
+     * 위젯 바탕. API 31+는 낮/밤을 런처가 고르는 `widget_bg`(글자색도 DayNight라 둘이 함께 바뀐다).
+     * API 31 미만은 글자색이 «그릴 때의 앱 설정»으로 정해지므로, 바탕도 같은 순간에 같은 기준으로 고른다 —
+     * 그렇지 않으면 테마를 바꾼 뒤 다음 갱신까지 진한 바탕 위 진한 글자처럼 어긋난다(critic 지적 2026-12-01).
+     */
+    fun background(context: Context): ImageProvider = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> ImageProvider(R.drawable.widget_bg)
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES -> ImageProvider(R.drawable.widget_bg_night)
+        else -> ImageProvider(R.drawable.widget_bg_day)
+    }
 
     fun parseThemeColor(hex: String?): Color =
         parseHabitColorOr(hex, DarkTokens.primary) // Glance(컴포지션 밖) 전용 — 앱 화면은 habitAccent
