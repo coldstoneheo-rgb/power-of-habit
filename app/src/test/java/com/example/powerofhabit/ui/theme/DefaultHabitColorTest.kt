@@ -12,11 +12,32 @@ import org.junit.Test
  */
 class DefaultHabitColorTest {
     @Test
+    fun charcoalGoldSets_haveNoPureBlack_andMeetContrast() {
+        val sets = listOf(CharcoalGoldSets.titanium, CharcoalGoldSets.magnesium, CharcoalGoldSets.graphite)
+        for (t in sets) {
+            val all = listOf(t.bgBase, t.bgLayer1, t.bgLayer2, t.bgLayer3, t.textPrimary, t.textSecondary, t.textDisabled, t.primary)
+            assertTrue("순수 검정 0", all.none { it == Color.Black })
+            for (bg in listOf(t.bgBase, t.bgLayer2, t.bgLayer3)) {
+                assertTrue(HabitColorTokens.contrastRatio(t.textPrimary, bg) >= 4.5f)
+                assertTrue(HabitColorTokens.contrastRatio(t.textSecondary, bg) >= 4.5f)
+                assertTrue(HabitColorTokens.contrastRatio(t.textDisabled, bg) >= 3f) // 캡션 · 표시
+                assertTrue(HabitColorTokens.contrastRatio(t.primary, bg) >= 4.5f) // 차콜 위 골드 글자
+                assertTrue(HabitColorTokens.contrastRatio(t.statusError, bg) >= 4.5f)
+            }
+            // 습관색은 다크에서 accentForText로 4.5:1까지 밝게 당긴다
+            for ((hex, c) in PremiumMatteColors) {
+                val fixed = t.accentForText(c, t.bgLayer2)
+                assertTrue("$hex", HabitColorTokens.contrastRatio(fixed, t.bgLayer2) >= 4.5f)
+            }
+        }
+    }
+
+    @Test
     fun defaultThemeColorHex_matchesPrimaryToken_inBothThemes() {
         // android.graphics.Color.parseColor는 JVM 테스트에서 스텁이라 직접 파싱한다
         val rgb = HabitEntity.DEFAULT_THEME_COLOR_HEX.removePrefix("#").toLong(16)
         val fromHex = Color(0xFF000000L or rgb)
-        assertEquals(DarkTokens.primary, fromHex)
+        // 다크 primary는 샴페인골드(2026-12-02 기본 테마)라 데이터 기본 습관색과 같지 않다 — 라이트만 브랜드 오렌지
         assertEquals(LightTokens.primary, fromHex)
     }
 
@@ -24,8 +45,8 @@ class DefaultHabitColorTest {
     // 여기서 검증할 수 없다 — 파싱·폴백 동작은 androidTest 또는 실기기 몫. 규칙이 한 함수에 있다는 것만 코드 구조로 보장한다.
 
     @Test
-    fun primaryToken_isBrandOrange_inBothThemes_andReadableOnItself() {
-        assertEquals(HabitOrange, DarkTokens.primary)
+    fun primaryToken_isGoldDarkOrangeLight_andReadableOnItself() {
+        assertEquals(CharcoalGoldSets.selected.primary, DarkTokens.primary)
         assertEquals(HabitOrange, LightTokens.primary)
         for (tokens in listOf(DarkTokens, LightTokens)) {
             // 버튼 글자(onAccent) 대 primary 배경: AA 본문 기준 4.5:1

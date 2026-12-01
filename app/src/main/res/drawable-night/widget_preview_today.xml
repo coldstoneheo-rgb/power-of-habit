@@ -5,7 +5,7 @@
     android:height="120dp"
     android:viewportWidth="250"
     android:viewportHeight="120">
-    <path android:fillColor="#D9101012"
+    <path android:fillColor="#D916171A"
         android:pathData="M20,0 h210 a20,20 0 0 1 20,20 v80 a20,20 0 0 1 -20,20 h-210 a20,20 0 0 1 -20,-20 v-80 a20,20 0 0 1 20,-20 z" />
     <!-- 머리 줄 -->
     <path android:strokeColor="#CCFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"

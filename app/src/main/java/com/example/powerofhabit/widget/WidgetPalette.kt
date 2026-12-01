@@ -2,6 +2,7 @@ package com.example.powerofhabit.widget
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import com.example.powerofhabit.ui.theme.DarkTokens
 import com.example.powerofhabit.ui.theme.HabitColorTokens
 import com.example.powerofhabit.ui.theme.LightTokens
@@ -51,7 +52,8 @@ class WidgetTones internal constructor(
 object WidgetPalette {
     val dark = WidgetTones(
         isDark = true,
-        background = Color(0xD9101012), // 85% bgBase(다크) — 지금 모습
+        // 85% bgBase(다크 = 차콜 + 골드 기본 벌). res 값(widget_colors · drawable-night 미리보기)과 같은지 WidgetPaletteTest가 확인
+        background = Color((0xD9 shl 24) or (DarkTokens.bgBase.toArgb() and 0xFFFFFF)),
         ink = DarkTokens.textPrimary,
         inkMuted = DarkTokens.textSecondary,
         inkDisabled = DarkTokens.textDisabled,

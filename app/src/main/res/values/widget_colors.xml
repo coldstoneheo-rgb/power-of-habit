@@ -4,5 +4,5 @@
 <resources>
     <color name="widget_bg">#EBF4F4F6</color>
     <color name="widget_bg_day">#EBF4F4F6</color>
-    <color name="widget_bg_night">#D9101012</color>
+    <color name="widget_bg_night">#D916171A</color>
 </resources>

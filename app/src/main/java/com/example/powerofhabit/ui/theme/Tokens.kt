@@ -55,7 +55,7 @@ data class HabitColorTokens(
     val statusError: Color,
     /**
      * 브랜드 강조(primary): 버튼·스위치·로딩·오늘 날짜 등 **습관 컨텍스트 밖** 강조와, 습관색을 파싱할 수 없을 때의 폴백.
-     * 습관 하나의 색은 항상 `habit.themeColor`(accent)를 쓴다. M3 colorScheme.primary에 매핑. 두 테마 모두 브랜드 오렌지.
+     * 습관 하나의 색은 항상 `habit.themeColor`(accent)를 쓴다. M3 colorScheme.primary에 매핑. 다크 = 샴페인골드 · 라이트 = 브랜드 오렌지(그대로).
      */
     val primary: Color
 ) {
@@ -129,23 +129,73 @@ data class HabitColorTokens(
     }
 }
 
-val DarkTokens = HabitColorTokens(
-    isDark = true,
-    bgBase = Color(0xFF101012),
-    bgLayer1 = Color(0xFF17171A),
-    bgLayer2 = Color(0xFF1E1E22),
-    bgLayer3 = Color(0xFF26262B),
-    lineHair = Color(0xFFFFFFFF).copy(alpha = 0.08f),
-    lineFocus = Color(0xFFFFFFFF).copy(alpha = 0.16f),
-    lineStrong = Color(0xFFFFFFFF).copy(alpha = 0.28f),
-    textPrimary = Color(0xFFF2F2F7),
-    textSecondary = Color(0xFF9A9AA3),
-    textDisabled = Color(0xFF55555E),
-    statusSkip = Color(0xFF9A9AA3),
-    statusFail = Color(0xFFD26A6A),
-    statusError = Color(0xFFFF6B6B),
-    primary = HabitOrange
-)
+/**
+ * «딥 다크 차콜 + 샴페인골드»(2026-12-02 · 사용자 지시) — 다크 = 기본 테마.
+ * 순수 검정(#000000)은 쓰지 않는다. 무광 금속(마그네슘 · 티타늄) 느낌은 무늬 이미지가 아니라 바탕 → 카드 → 떠 있는 면의
+ * 작은 명도 계단(약 1.12 ~ 1.17배)과 8% 헤어라인으로 낸다. 광택 · 그라데이션은 넣지 않는다.
+ * 벌 3개를 남겨 두고 [selected] 한 줄로 고른다(값 · 대비 표 = docs/DESIGN_GUIDE.md B2 «차콜 + 골드 후보»).
+ */
+object CharcoalGoldSets {
+    /** A 티타늄 — 차가운 중성 차콜 · 표준 샴페인골드 */
+    val titanium = HabitColorTokens(
+        isDark = true,
+        bgBase = Color(0xFF16171A),
+        bgLayer1 = Color(0xFF1B1C20),
+        bgLayer2 = Color(0xFF212227),
+        bgLayer3 = Color(0xFF2A2B30),
+        lineHair = Color(0xFFFFFFFF).copy(alpha = 0.08f),
+        lineFocus = Color(0xFFFFFFFF).copy(alpha = 0.16f),
+        lineStrong = Color(0xFFFFFFFF).copy(alpha = 0.28f),
+        textPrimary = Color(0xFFECEBE7),
+        textSecondary = Color(0xFFA4A39E),
+        textDisabled = Color(0xFF78787D),
+        statusSkip = Color(0xFFA4A39E),
+        statusFail = Color(0xFFD0806F),
+        statusError = Color(0xFFF2786B),
+        primary = Color(0xFFD8C08E)
+    )
+    /** B 마그네슘 — 한 단 밝은 중성 회 차콜 · 밝은 샴페인골드 */
+    val magnesium = HabitColorTokens(
+        isDark = true,
+        bgBase = Color(0xFF1B1B1C),
+        bgLayer1 = Color(0xFF212122),
+        bgLayer2 = Color(0xFF28282A),
+        bgLayer3 = Color(0xFF313133),
+        lineHair = Color(0xFFFFFFFF).copy(alpha = 0.08f),
+        lineFocus = Color(0xFFFFFFFF).copy(alpha = 0.16f),
+        lineStrong = Color(0xFFFFFFFF).copy(alpha = 0.28f),
+        textPrimary = Color(0xFFEEEBE5),
+        textSecondary = Color(0xFFA9A59E),
+        textDisabled = Color(0xFF7E7C77),
+        statusSkip = Color(0xFFA9A59E),
+        statusFail = Color(0xFFD4846F),
+        statusError = Color(0xFFF47E6E),
+        primary = Color(0xFFE2C99B)
+    )
+    /** C 그라파이트 — 깊은 웜 차콜 · 진한 샴페인골드 */
+    val graphite = HabitColorTokens(
+        isDark = true,
+        bgBase = Color(0xFF131312),
+        bgLayer1 = Color(0xFF191918),
+        bgLayer2 = Color(0xFF1F1F1D),
+        bgLayer3 = Color(0xFF282826),
+        lineHair = Color(0xFFFFFFFF).copy(alpha = 0.08f),
+        lineFocus = Color(0xFFFFFFFF).copy(alpha = 0.16f),
+        lineStrong = Color(0xFFFFFFFF).copy(alpha = 0.28f),
+        textPrimary = Color(0xFFEFEAE0),
+        textSecondary = Color(0xFFA6A094),
+        textDisabled = Color(0xFF77746C),
+        statusSkip = Color(0xFFA6A094),
+        statusFail = Color(0xFFCC7B68),
+        statusError = Color(0xFFEE7666),
+        primary = Color(0xFFCFB07A)
+    )
+
+    /** 기본 테마로 쓰는 벌. 위젯 밤 바탕(res widget_colors · drawable-night 미리보기)도 이 벌의 bgBase 85%와 같아야 한다(WidgetPaletteTest). */
+    val selected: HabitColorTokens get() = titanium
+}
+
+val DarkTokens: HabitColorTokens = CharcoalGoldSets.selected
 
 val LightTokens = HabitColorTokens(
     isDark = false,

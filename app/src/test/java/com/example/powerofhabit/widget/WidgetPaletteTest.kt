@@ -55,9 +55,10 @@ class WidgetPaletteTest {
     }
 
     @Test
-    fun dark_isUnchanged() {
+    fun dark_followsDarkTokens() {
         val t = WidgetPalette.dark
-        assertEquals(Color(0xD9101012), t.background)
+        assertEquals(DarkTokens.bgBase.copy(alpha = 1f), t.background.copy(alpha = 1f))
+        assertEquals(0xD9, (t.background.toArgb() ushr 24) and 0xFF)
         assertEquals(DarkTokens.textPrimary, t.ink)
         assertEquals(DarkTokens.textSecondary, t.inkMuted)
         assertEquals(DarkTokens.textDisabled, t.inkDisabled)
@@ -126,7 +127,7 @@ class WidgetPaletteTest {
             sb.appendLine("| `$hex` | ${f2(raw)} | `#${hex6(a)}` | ${f2(ratio(a, lb))} | `#${hex6(p)}` | ${f2(ratio(p, lb))} | ${f2(ratio(c, db))} |")
         }
         sb.appendLine()
-        sb.appendLine("바탕(최악 합성): 낮 `#${hex6(lb)}`(92% `F4F4F6` over 검정) · 밤 `#${hex6(db)}`(85% `101012` over 흰색). 낮 원색이 4.5 미만인 색 $below / ${habitColors.size}.")
+        sb.appendLine("바탕(최악 합성): 낮 `#${hex6(lb)}`(92% `F4F4F6` over 검정) · 밤 `#${hex6(db)}`(85% 다크 bgBase over 흰색). 낮 원색이 4.5 미만인 색 $below / ${habitColors.size}.")
         sb.appendLine("잉크(낮): ink ${f2(ratio(light.ink, lb))} · inkMuted ${f2(ratio(light.inkMuted, lb))} · inkDisabled ${f2(ratio(light.inkDisabled, lb))} · fail ${f2(ratio(light.fail, lb))}")
         sb.appendLine("잉크(밤 · 지금): ink ${f2(ratio(dark.ink, db))} · inkMuted ${f2(ratio(dark.inkMuted, db))} · inkDisabled ${f2(ratio(dark.inkDisabled, db))} · fail ${f2(ratio(dark.fail, db))}")
         sb.appendLine("앱 라이트 토큰을 그대로 쓰면(참고): textSecondary ${f2(ratio(LightTokens.textSecondary, lb))} · textDisabled ${f2(ratio(LightTokens.textDisabled, lb))}")
