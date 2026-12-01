@@ -301,32 +301,98 @@ tasks.matching { it.name == "assembleDebug" || it.name == "assembleRelease" }.al
 }
 
 // ---------------------------------------------------------------------------
-// 재발 방지(2026-12-01 위젯 로딩 멈춤): 릴리스 R8 뒤에 «이름으로 만들어지는 클래스»의 생성자가 남았는지 확인한다.
-// WorkManager InputMerger · Glance ActionCallback은 클래스 이름 → 인자 없는 생성자로 만들어진다. 생성자가 지워지면
-// 기기에서 위젯이 로딩 고리에서 멈추거나 탭이 무시된다(디버그 빌드 · 단위 시험으로는 보이지 않는다).
+// 재발 방지(2026-12-01 위젯 로딩 멈춤): 릴리스 R8 뒤에 «이름으로 만들어지는 클래스»가 결과물에 살아 있는지 확인한다.
+// WorkManager InputMerger · Glance ActionCallback · Manifest 구성요소(액티비티 · 리시버 · 서비스 · 프로바이더)는
+// 클래스 이름 → 인자 없는 생성자로 만들어진다. 생성자가 지워지면 기기에서 위젯이 로딩 고리에서 멈추거나 탭이
+// 무시된다(디버그 빌드 · 단위 시험으로는 보이지 않는다).
+// 판정 근거 = R8이 실제로 내놓은 dex(2026-12-01 밤 보강). 예전에는 -printseeds 목록을 읽었는데 seeds는 «keep 규칙에
+// 걸렸다»는 기록일 뿐, 결과물에 그 생성자가 있다는 증거가 아니다. 그래서 R8 출력 dex를 build-tools `dexdump`로 읽는다.
+// Manifest 구성요소는 손 목록 대신 패키징되는 Manifest에서 직접 뽑는다 — Glance 내부 액티비티(ActionTrampolineActivity ·
+// InvisibleActionTrampolineActivity) · 업데이트 뒤 위젯을 다시 그리는 MyPackageReplacedReceiver까지 빠짐없이 들어간다.
 // ---------------------------------------------------------------------------
-val releaseSeeds = layout.projectDirectory.file("build/outputs/r8/release-seeds.txt")
-val requiredReleaseSeeds = listOf(
-    "androidx.work.OverwritingInputMerger: OverwritingInputMerger()",
-    "com.example.powerofhabit.widget.ToggleCheckAction: ToggleCheckAction()"
+val releaseR8DexDir = layout.buildDirectory.dir("intermediates/dex/release/minifyReleaseWithR8")
+val releasePackagedManifest = layout.buildDirectory.file(
+    "intermediates/packaged_manifests/release/processReleaseManifestForPackage/AndroidManifest.xml"
 )
+// Manifest에 없지만 이름으로 만들어지는 클래스(손 목록)
+val requiredReleaseNoArgCtorsExtra = listOf(
+    "androidx.work.OverwritingInputMerger",
+    "com.example.powerofhabit.widget.ToggleCheckAction"
+)
+val dexdumpExe = androidComponents.sdkComponents.sdkDirectory.map { sdk ->
+    sdk.asFile.resolve("build-tools/${android.buildToolsVersion}")
+        .resolve(if (System.getProperty("os.name").startsWith("Windows")) "dexdump.exe" else "dexdump")
+}
 val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
-    description = "R8 seeds에 위젯 · WorkManager가 이름으로 만드는 클래스의 생성자가 남았는지 확인"
-    val seedsFile = releaseSeeds.asFile
-    val required = requiredReleaseSeeds
+    description = "R8 결과 dex에 Manifest 구성요소 · 이름으로 만드는 클래스와 인자 없는 생성자가 남았는지 확인(dexdump)"
+    val dexDir = releaseR8DexDir.get().asFile
+    val manifestFile = releasePackagedManifest.get().asFile
+    val dexdump = dexdumpExe.get()
+    val extra = requiredReleaseNoArgCtorsExtra
+    val namespaceName = android.namespace ?: ""
     doLast {
-        if (!seedsFile.exists()) throw GradleException("R8 seeds 파일이 없습니다: $seedsFile (proguard-rules.pro -printseeds)")
-        val lines = seedsFile.readLines().map { it.trim() }.toSet()
-        val missing = required.filterNot { it in lines }
-        if (missing.isNotEmpty()) {
-            throw GradleException("R8이 생성자를 지웠습니다 — 위젯이 로딩에서 멈춥니다: $missing (proguard-rules.pro keep 규칙 확인)")
+        if (!dexdump.exists()) throw GradleException("dexdump가 없습니다: $dexdump (build-tools 설치 확인)")
+        if (!manifestFile.exists()) throw GradleException("패키징 Manifest가 없습니다: $manifestFile")
+        val dexFiles = dexDir.walkTopDown().filter { it.isFile && it.name.endsWith(".dex") }.sortedBy { it.path }.toList()
+        if (dexFiles.isEmpty()) throw GradleException("R8 결과 dex가 없습니다: $dexDir")
+
+        // 1) Manifest 구성요소 이름(activity-alias는 클래스가 아니므로 뺀다)
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+            .apply { isNamespaceAware = true }.newDocumentBuilder().parse(manifestFile)
+        val components = sortedSetOf<String>()
+        for (tag in listOf("activity", "receiver", "service", "provider")) {
+            val nodes = doc.getElementsByTagName(tag)
+            for (i in 0 until nodes.length) {
+                val el = nodes.item(i) as org.w3c.dom.Element
+                val raw = el.getAttributeNS(androidNs, "name")
+                if (raw.isBlank()) continue
+                components += if (raw.startsWith(".")) namespaceName + raw else raw
+            }
         }
-        println("verifyReleaseKeeps: ${required.size}개 생성자 유지 확인")
+
+        // 2) dex에서 «클래스 + 인자 없는 <init>()V»와 그 생성자가 public인지
+        val ctorAccess = HashMap<String, Boolean>() // 클래스 → public 여부
+        val nameRe = Regex("""^name\s*:\s*'(.*)'$""")
+        val typeRe = Regex("""^type\s*:\s*'(.*)'$""")
+        for (dex in dexFiles) {
+            val proc = ProcessBuilder(dexdump.absolutePath, dex.absolutePath).redirectErrorStream(true).start()
+            var current: String? = null
+            var state = 0 // 0 평소 · 1 <init> 이름 봄 · 2 ()V 타입 봄(다음 access 줄 대기)
+            proc.inputStream.bufferedReader().forEachLine { raw ->
+                val line = raw.trim()
+                when {
+                    line.startsWith("Class descriptor") -> {
+                        current = line.substringAfter("'L").substringBefore(";'").replace('/', '.')
+                        state = 0
+                    }
+                    nameRe.matches(line) -> state = if (nameRe.find(line)!!.groupValues[1] == "<init>") 1 else 0
+                    state == 1 && typeRe.matches(line) -> state = if (typeRe.find(line)!!.groupValues[1] == "()V") 2 else 0
+                    state == 2 && line.startsWith("access") -> {
+                        current?.let { c -> ctorAccess[c] = (ctorAccess[c] ?: false) || line.contains("PUBLIC") }
+                        state = 0
+                    }
+                }
+            }
+            if (proc.waitFor() != 0) throw GradleException("dexdump 실패: $dex")
+        }
+
+        val required = (components + extra).toSortedSet()
+        val missing = required.filterNot { it in ctorAccess }
+        val notPublic = components.filter { ctorAccess[it] == false }
+        if (missing.isNotEmpty() || notPublic.isNotEmpty()) {
+            throw GradleException(
+                "R8 결과 dex 검사 실패 — 위젯이 로딩에서 멈추거나 탭이 무시됩니다 (proguard-rules.pro keep 규칙 확인)\n" +
+                    "  클래스(원래 이름) 또는 인자 없는 생성자 없음: $missing\n" +
+                    "  생성자가 public이 아닌 Manifest 구성요소: $notPublic"
+            )
+        }
+        println(
+            "verifyReleaseKeeps: dex ${dexFiles.size}개에서 ${required.size}개 클래스 · 인자 없는 생성자 확인 " +
+                "(Manifest 구성요소 ${components.size} + 손 목록 ${extra.size})"
+        )
     }
 }
 tasks.matching { it.name == "minifyReleaseWithR8" }.all {
-    // 지난 빌드의 seeds로 통과하지 않도록 R8 직전에 지운다(R8이 새로 쓴 파일만 검사).
-    val staleSeeds = releaseSeeds.asFile
-    doFirst { staleSeeds.delete() }
     finalizedBy(verifyReleaseKeeps)
 }

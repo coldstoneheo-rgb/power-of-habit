@@ -35,5 +35,4 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# --- 재발 방지: R8이 남긴 클래스 · 멤버 목록. verifyReleaseKeeps 태스크가 읽는다(app/build.gradle.kts) ---
--printseeds build/outputs/r8/release-seeds.txt
+# --- 재발 방지: verifyReleaseKeeps 태스크(app/build.gradle.kts)가 R8 결과 dex를 dexdump로 읽어 위 생성자들이 남았는지 본다 ---
