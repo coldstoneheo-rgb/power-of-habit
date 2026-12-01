@@ -286,3 +286,59 @@ class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
 class FrequencyWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = FrequencyGlanceWidget()
 }
+
+// ───────────────────────── ⑥ 점수 ─────────────────────────
+
+/**
+ * 레퍼런스 «점수»: 최근 점수 꺾은선 + 지금 점수. 점수 = 앱 상세 «점수 추이»와 같은 HabitStats.dailyScores(EMA 0 ~ 100).
+ * Glance는 선을 못 그리므로 흰색 비트맵([WidgetBitmaps.line])에 습관색 tint — 낮/밤은 tint가 따라간다.
+ */
+class ScoreGlanceWidget : StatsGlanceWidget(StatsKind.SCORE) {
+    @Composable
+    override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
+        val context = LocalContext.current
+        val sc = StatsWidgetModel.score(habit, data.records, data.today, SCORE_DAYS)
+        val density = context.resources.displayMetrics.density
+        val w = (CHART_W_DP * density).toInt()
+        val h = (CHART_H_DP * density).toInt()
+        Column(modifier = GlanceModifier.fillMaxSize()) {
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = "${sc.latest}점",
+                    style = TextStyle(color = HabitWidgets.Colors.accent(accent), fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1
+                )
+                Spacer(modifier = GlanceModifier.width(6.dp))
+                Text(text = "최근 ${SCORE_DAYS}일", style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp), maxLines = 1)
+            }
+            Spacer(modifier = GlanceModifier.height(4.dp))
+            Box(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                Image(
+                    provider = ImageProvider(WidgetBitmaps.gridLines(w, h, 1f * density, listOf(0f, 50f, 100f))),
+                    contentDescription = null,
+                    contentScale = ContentScale.FillBounds,
+                    colorFilter = ColorFilter.tint(HabitWidgets.Colors.dotEmpty),
+                    modifier = GlanceModifier.fillMaxSize()
+                )
+                Image(
+                    provider = ImageProvider(WidgetBitmaps.line(w, h, 2.5f * density, sc.values)),
+                    contentDescription = "점수 추이 · 지금 ${sc.latest}점",
+                    contentScale = ContentScale.FillBounds,
+                    colorFilter = ColorFilter.tint(HabitWidgets.Colors.accent(accent)),
+                    modifier = GlanceModifier.fillMaxSize()
+                )
+            }
+        }
+    }
+
+    companion object {
+        const val SCORE_DAYS = 30
+        /** 비트맵 크기(2x2 본문 크기 근처 · FillBounds로 늘린다). RemoteViews로 넘어가므로 작게. */
+        private const val CHART_W_DP = 150
+        private const val CHART_H_DP = 80
+    }
+}
+
+class ScoreWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = ScoreGlanceWidget()
+}

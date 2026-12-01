@@ -136,6 +136,19 @@
                 android:resource="@xml/widget_frequency_info" />
         </receiver>
 
+        <!-- 레퍼런스 6종 ⑥ 점수 -->
+        <receiver
+            android:name=".widget.ScoreWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_score_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_score_info" />
+        </receiver>
+
         <receiver
             android:name=".reminder.HabitReminderReceiver"
             android:enabled="true"

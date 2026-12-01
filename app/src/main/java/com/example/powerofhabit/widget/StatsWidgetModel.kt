@@ -118,4 +118,13 @@ object StatsWidgetModel {
 
     /** 점 지름(dp): 0회 = 3(희미한 자리) · 1 ~ 5회 = 5.5 ~ 11.5(5회 이상은 같음). */
     fun frequencyDotDp(n: Int): Float = if (n <= 0) 3f else 4f + 1.5f * n.coerceAtMost(5)
+
+    data class Score(val values: List<Float>, val latest: Int)
+
+    /** 점수: 최근 [days]일의 일별 점수(앱 «점수 추이»와 같은 dailyScores)와 지금 점수(상세 도넛 «N점»과 같은 toInt). */
+    fun score(habit: HabitEntity, records: List<HabitRecordEntity>, today: LocalDate, days: Int): Score {
+        val st = HabitStatsCalculator.compute(habit, records, today)
+        val values = st.dailyScores.sortedBy { it.first }.takeLast(days).map { it.second }
+        return Score(values, scoreLabel(st.latestScore))
+    }
 }

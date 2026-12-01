@@ -100,4 +100,15 @@ class StatsWidgetModelTest {
         assertEquals(3f, StatsWidgetModel.frequencyDotDp(0), 0f)
         assertEquals(11.5f, StatsWidgetModel.frequencyDotDp(9), 0f)
     }
+
+    @Test
+    fun score_lastDays_andLatestLikeDetail() {
+        val recs = (0 until 50).filter { it % 2 == 0 }.map { rec(today.minusDays(it.toLong())) }
+        val sc = StatsWidgetModel.score(habit(), recs, today, ScoreGlanceWidget.SCORE_DAYS)
+        val st = com.example.powerofhabit.domain.stats.HabitStatsCalculator.compute(habit(), recs, today)
+        assertTrue(sc.values.size <= ScoreGlanceWidget.SCORE_DAYS)
+        assertEquals(st.dailyScores.last().second, sc.values.last(), 1e-6f)
+        val detail = com.example.powerofhabit.domain.stats.HabitStatsCalculator.groupScores(st.dailyScores, "주").first.last().toInt()
+        assertEquals(detail, sc.latest)
+    }
 }
