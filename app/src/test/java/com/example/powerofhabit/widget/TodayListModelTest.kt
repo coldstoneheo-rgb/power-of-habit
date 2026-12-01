@@ -37,6 +37,15 @@ class TodayListModelTest {
     }
 
     @Test
+    fun pendingFirst_movesDoneAndSkippedDown_keepingAppOrder() {
+        val habits = listOf(habit(1), habit(2), habit(3), habit(4))
+        val records = listOf(rec(1, "2026-12-01", "COMPLETED"), rec(3, "2026-12-01", "SKIPPED"))
+        val day = TodayListModel.build("2026-12-01", habits, records, TodayListModel.Order.PENDING_FIRST)
+        assertEquals(listOf(2, 4, 1, 3), day.rows.map { it.habit.habitId })
+        assertEquals(TodayListModel.Order.APP, TodayListModel.DEFAULT_ORDER)
+    }
+
+    @Test
     fun singleHabit_oneRow() {
         val day = TodayListModel.build("2026-12-01", listOf(habit(7)), emptyList())
         assertEquals(1, day.rows.size)
