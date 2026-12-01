@@ -123,6 +123,19 @@
                 android:resource="@xml/widget_targetgoal_info" />
         </receiver>
 
+        <!-- 레퍼런스 6종 ⑤ 빈도 -->
+        <receiver
+            android:name=".widget.FrequencyWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_frequency_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_frequency_info" />
+        </receiver>
+
         <receiver
             android:name=".reminder.HabitReminderReceiver"
             android:enabled="true"

@@ -33,6 +33,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
@@ -233,4 +234,55 @@ class TargetGoalGlanceWidget : StatsGlanceWidget(StatsKind.TARGET) {
 
 class TargetGoalWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = TargetGoalGlanceWidget()
+}
+
+// ───────────────────────── ⑤ 빈도 ─────────────────────────
+
+/** 레퍼런스 «빈도»: 요일(행) × 최근 달(열) 점 격자 — 점 크기 = 그 달 그 요일에 해낸 횟수. */
+class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
+    @Composable
+    override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
+        val f = StatsWidgetModel.frequency(habit, data.records, data.today, FREQUENCY_MONTHS)
+        Column(modifier = GlanceModifier.fillMaxSize()) {
+            f.counts.forEachIndexed { dow, row ->
+                Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = WEEKDAY_LABELS[dow],
+                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp),
+                        modifier = GlanceModifier.width(14.dp)
+                    )
+                    row.forEach { n ->
+                        Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight(), contentAlignment = Alignment.Center) {
+                            Image(
+                                provider = ImageProvider(R.drawable.widget_dot),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(if (n > 0) HabitWidgets.Colors.accent(accent) else HabitWidgets.Colors.dotEmpty),
+                                modifier = GlanceModifier.size(StatsWidgetModel.frequencyDotDp(n).dp)
+                            )
+                        }
+                    }
+                }
+            }
+            Row(modifier = GlanceModifier.fillMaxWidth()) {
+                Spacer(modifier = GlanceModifier.width(14.dp))
+                f.monthLabels.forEach { m ->
+                    Text(
+                        text = m,
+                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp, textAlign = TextAlign.Center),
+                        modifier = GlanceModifier.defaultWeight()
+                    )
+                }
+            }
+        }
+    }
+
+    companion object {
+        /** 요일 행 7 + 달 이름 줄 1 = 8(Glance 자식 상한 10 안) · 한 줄 = 요일 이름 1 + 달 6 = 7. */
+        const val FREQUENCY_MONTHS = 6
+        private val WEEKDAY_LABELS = listOf("일", "월", "화", "수", "목", "금", "토")
+    }
+}
+
+class FrequencyWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = FrequencyGlanceWidget()
 }

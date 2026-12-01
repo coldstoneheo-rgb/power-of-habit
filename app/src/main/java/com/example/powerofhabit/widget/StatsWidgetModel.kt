@@ -95,4 +95,27 @@ object StatsWidgetModel {
         val p = st.currentPeriod
         return Target(todayText, todayFraction, p.label, "${p.completed}/${p.required}회", p.fraction, st.monthProgress.coerceIn(0f, 1f))
     }
+
+    data class Frequency(val counts: List<List<Int>>, val monthLabels: List<String>)
+
+    /**
+     * 빈도: [months]개 달(열 · 왼쪽 = 오래됨 · 마지막 = 이번 달) × 요일(행 · 일요일 = 0)의 «해낸 날»(RecordOutcome SUCCESS) 수.
+     */
+    fun frequency(habit: HabitEntity, records: List<HabitRecordEntity>, today: LocalDate, months: Int): Frequency {
+        val first = java.time.YearMonth.from(today).minusMonths((months - 1).toLong())
+        val counts = List(7) { IntArray(months) }
+        for (r in records) {
+            val d = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: continue
+            if (d.isAfter(today)) continue
+            val m = java.time.temporal.ChronoUnit.MONTHS.between(first, java.time.YearMonth.from(d)).toInt()
+            if (m !in 0 until months) continue
+            if (RecordOutcomes.of(habit.habitType, r.status, r.inputValue, habit.targetValue, habit.targetType) == com.example.powerofhabit.domain.RecordOutcome.SUCCESS) {
+                counts[d.dayOfWeek.value % 7][m]++
+            }
+        }
+        return Frequency(counts.map { it.toList() }, List(months) { "${first.plusMonths(it.toLong()).monthValue}월" })
+    }
+
+    /** 점 지름(dp): 0회 = 3(희미한 자리) · 1 ~ 5회 = 5.5 ~ 11.5(5회 이상은 같음). */
+    fun frequencyDotDp(n: Int): Float = if (n <= 0) 3f else 4f + 1.5f * n.coerceAtMost(5)
 }

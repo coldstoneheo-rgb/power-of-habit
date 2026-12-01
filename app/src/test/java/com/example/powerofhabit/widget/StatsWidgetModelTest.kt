@@ -85,4 +85,19 @@ class StatsWidgetModelTest {
         // 기록 없음
         assertEquals("– / 8 cup", StatsWidgetModel.target(h, emptyList(), today).todayText)
     }
+
+    @Test
+    fun frequency_countsSuccessByWeekdayAndMonth() {
+        // 12-02(수) 성공 · 11-25(수) 성공 · 11-18(수) 성공 · 11-11(수) 실패 · 5월(범위 밖)
+        val recs = listOf(rec(today), rec(LocalDate.of(2026, 11, 25)), rec(LocalDate.of(2026, 11, 18)),
+            rec(LocalDate.of(2026, 11, 11), "FAILED"), rec(LocalDate.of(2026, 5, 5)))
+        val f = StatsWidgetModel.frequency(habit(), recs, today, FrequencyGlanceWidget.FREQUENCY_MONTHS)
+        assertEquals(listOf("7월", "8월", "9월", "10월", "11월", "12월"), f.monthLabels)
+        assertEquals(2, f.counts[3][4]) // 수 · 11월(실패는 세지 않음)
+        assertEquals(1, f.counts[3][5]) // 수 · 12월
+        assertEquals(3, f.counts.sumOf { it.sum() })
+        assertTrue(f.counts.size + 1 <= 10 && f.monthLabels.size + 1 <= 10) // Glance 자식 상한
+        assertEquals(3f, StatsWidgetModel.frequencyDotDp(0), 0f)
+        assertEquals(11.5f, StatsWidgetModel.frequencyDotDp(9), 0f)
+    }
 }
