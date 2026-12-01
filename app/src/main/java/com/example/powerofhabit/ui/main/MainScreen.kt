@@ -26,6 +26,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -401,7 +403,8 @@ internal fun MainScreenContent(
                         .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surface)
                 ) {
-                    Text("🏆", fontSize = 18.sp)
+                    // 이모지를 그대로 읽지 않게: 화면 읽기는 «업적 배지 보관함, 버튼»으로 듣는다
+                    Text("🏆", fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics { contentDescription = "업적 배지 보관함" })
                 }
 
                 // Settings Button
