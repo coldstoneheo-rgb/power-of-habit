@@ -11,6 +11,23 @@
 ```yaml
 date: 2026-12-01
 project: power-of-habit
+agent: claude-code (LC TASK-2026-1201 머지·서명 준비 · 창 power-of-habit-2f)
+summary: 위젯 수리 #59 · 업로드 준비 #60 머지 → 서명 빌드 직전까지 준비(처리방침 사실 확인 · 🏆 이름 draft #61 · 사용자 손 1쪽 · 남은 worktree 폴더 정리)
+status: on_track
+progress: "main 666931d = origin/main · sign-release.sh --self-test EXIT=0(verifyReleaseKeeps 통과) · #61 testDebugUnitTest 132/0 · 빨강 확인"
+changes: ["#59 → dddf8ff", "#60 → 666931d", "#61 draft(fa7890c)", "이 PR — REPORT · WORKLOG"]
+next: 사용자 🏆 답 → (같이면 #61 게이트·머지) → 사용자 서명 → 비공개 업로드 지시 대기
+blockers: 사용자 손(🏆 답 · 서명 비밀번호 · 업로드 지시)
+learning_need: 스쿼시 머지 SHA는 머지 전엔 알 수 없다 — 서명 --expect 값은 마지막 머지 뒤에 정하고, 문서 PR은 서명 뒤로 미룬다
+```
+## 의미
+테스터 12명에게 나갈 위젯 수리 빌드가 사용자 명령 한 줄과 비밀번호만 남은 상태가 됐다.
+
+---
+
+```yaml
+date: 2026-12-01
+project: power-of-habit
 agent: claude-code (LC TASK-2026-1201-habit-widget-stuck-loading · 창 power-of-habit-01)
 summary: 홈 위젯 로딩 멈춤 — 릴리스 R8에서 WorkManager InputMerger · Glance ActionCallback 생성자가 지워진 것 + 위젯이 습관 선택을 세션당 한 번만 읽던 것을 고침 · 레퍼런스 위젯 조사표
 status: on_track
