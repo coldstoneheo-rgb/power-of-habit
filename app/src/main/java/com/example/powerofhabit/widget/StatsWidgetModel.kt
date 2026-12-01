@@ -3,6 +3,7 @@ package com.example.powerofhabit.widget
 import com.example.powerofhabit.data.local.HabitEntity
 import com.example.powerofhabit.data.local.HabitRecordEntity
 import com.example.powerofhabit.domain.RecordOutcomes
+import com.example.powerofhabit.domain.stats.HabitStatsCalculator
 import java.time.LocalDate
 
 /**
@@ -52,5 +53,16 @@ object StatsWidgetModel {
                 } ?: ""
             }
         }
+    }
+
+    data class Streak(val current: Int, val best: Int, val unit: String) {
+        /** 현재 막대 = 현재 / 최고(앱 상세 StreakBar와 같은 비율). */
+        val currentFraction: Float get() = if (best > 0) current.toFloat() / best else 0f
+    }
+
+    /** 연속: 앱 상세와 같은 계산(빈도 인지 · 단위 = 일/주/달 등 HabitStats.streakUnit). */
+    fun streak(habit: HabitEntity, records: List<HabitRecordEntity>, today: LocalDate): Streak {
+        val st = HabitStatsCalculator.compute(habit, records, today)
+        return Streak(st.currentStreak, st.maxStreak, st.streakUnit)
     }
 }

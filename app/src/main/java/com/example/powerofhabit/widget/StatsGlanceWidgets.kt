@@ -18,6 +18,7 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
@@ -165,4 +166,41 @@ class HistoryGlanceWidget : StatsGlanceWidget(StatsKind.HISTORY) {
 
 class HistoryWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = HistoryGlanceWidget()
+}
+
+/** 이름 · 값 한 줄 + 진행 막대(앱 상세 «연속» · «목표» 카드의 위젯판). */
+@Composable
+private fun StatBar(label: String, value: String, fraction: Float, color: ColorProvider) {
+    Column(modifier = GlanceModifier.fillMaxWidth()) {
+        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(text = label, style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 10.sp), maxLines = 1, modifier = GlanceModifier.defaultWeight())
+            Text(text = value, style = TextStyle(color = HabitWidgets.Colors.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+        }
+        Spacer(modifier = GlanceModifier.height(3.dp))
+        LinearProgressIndicator(
+            progress = fraction.coerceIn(0f, 1f),
+            modifier = GlanceModifier.fillMaxWidth().height(6.dp),
+            color = color,
+            backgroundColor = HabitWidgets.Colors.dotEmpty
+        )
+    }
+}
+
+// ───────────────────────── ③ 연속 ─────────────────────────
+
+/** 레퍼런스 «연속»(체크형만): 현재 연속 · 최고 연속 막대 — 앱 상세 «연속» 카드와 같은 값(HabitStatsCalculator). */
+class StreakGlanceWidget : StatsGlanceWidget(StatsKind.STREAK) {
+    @Composable
+    override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
+        val s = StatsWidgetModel.streak(habit, data.records, data.today)
+        Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            StatBar("현재 연속", "${s.current}${s.unit}", s.currentFraction, HabitWidgets.Colors.partial(accent))
+            Spacer(modifier = GlanceModifier.height(8.dp))
+            StatBar("최고 연속", "${s.best}${s.unit}", if (s.best > 0) 1f else 0f, HabitWidgets.Colors.accent(accent))
+        }
+    }
+}
+
+class StreakWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = StreakGlanceWidget()
 }

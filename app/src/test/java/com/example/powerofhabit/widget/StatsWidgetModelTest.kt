@@ -54,4 +54,17 @@ class StatsWidgetModelTest {
         val inManifest = Regex("""\.widget\.(\w+WidgetReceiver)""").findAll(manifest).map { it.groupValues[1] }.toSet()
         assertEquals(inManifest, registered.toSet())
     }
+
+    @Test
+    fun streak_matchesDetailCalculator() {
+        val recs = listOf(0L, 1L, 2L, 4L, 5L, 6L, 7L).map { rec(today.minusDays(it)) }
+        val s = StatsWidgetModel.streak(habit(), recs, today)
+        val st = com.example.powerofhabit.domain.stats.HabitStatsCalculator.compute(habit(), recs, today)
+        assertEquals(st.currentStreak, s.current)
+        assertEquals(st.maxStreak, s.best)
+        assertEquals("일", s.unit)
+        assertEquals(3, s.current)
+        assertEquals(4, s.best)
+        assertEquals(0.75f, s.currentFraction, 1e-6f)
+    }
 }

@@ -75,6 +75,7 @@ object HabitWidgets {
         CalendarWidgetReceiver::class.java to { CalendarGlanceWidget() },
         TodayListWidgetReceiver::class.java to { TodayListGlanceWidget() },
         HistoryWidgetReceiver::class.java to { HistoryGlanceWidget() },
+        StreakWidgetReceiver::class.java to { StreakGlanceWidget() },
     )
 
     /** appWidgetId의 provider가 통계 위젯이면 그 종(설정 화면의 습관 유형 거르기용). */
