@@ -56,6 +56,19 @@ class DefaultHabitColorTest {
     // parseHabitColorOr는 android.graphics.Color.parseColor에 의존하는데 JVM 단위 테스트에서는 스텁(항상 0, 예외 없음)이라
     // 여기서 검증할 수 없다 — 파싱·폴백 동작은 androidTest 또는 실기기 몫. 규칙이 한 함수에 있다는 것만 코드 구조로 보장한다.
 
+    /** 고른 벌 = A 티타늄의 값 자체를 고정한다(LC 게이트 관찰 11-b). B로 바꾸는 커밋은 이 시험도 함께 고친다. */
+    @Test
+    fun darkTokens_areTitaniumA() {
+        assertEquals(Color(0xFF16171A), DarkTokens.bgBase)
+        assertEquals(Color(0xFF1B1C20), DarkTokens.bgLayer1)
+        assertEquals(Color(0xFF212227), DarkTokens.bgLayer2)
+        assertEquals(Color(0xFF2A2B30), DarkTokens.bgLayer3)
+        assertEquals(Color(0xFFECEBE7), DarkTokens.textPrimary)
+        assertEquals(Color(0xFFA4A39E), DarkTokens.textSecondary)
+        assertEquals(Color(0xFF78787D), DarkTokens.textDisabled)
+        assertEquals(Color(0xFFD8C08E), DarkTokens.primary)
+    }
+
     @Test
     fun primaryToken_isGoldDarkOrangeLight_andReadableOnItself() {
         assertEquals(CharcoalGoldSets.selected.primary, DarkTokens.primary)

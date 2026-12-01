@@ -50,7 +50,7 @@
 - `assembleDebug`는 `copyApkToGoogleDrive`가 붙는다 → `-x copyApkToGoogleDrive`.
 - 한글은 `adb input text`로 못 넣는다(습관 이름은 Run · Read · Water).
 - 에뮬레이터 데이터: 습관 3개(Run · Read 체크, Water 수치) · 홈에 1×1(Run) · 2×2 달력(Read) 놓임 · 시스템 밤 켬(`cmd uimode night yes`).
-- 스크립트 사본(레포 밖 · 지워질 수 있음): `C:\Users\colds\AppData\Local\Temp\claude\e9bd344fc09ded72\a94bce4f-3818-4cf4-ac20-7d845afb7c16\scratchpad\`의 `ui.sh` · `cap.sh` · `apply_set.sh` · `build3.sh` · `contrast.py` · `mkdoc.py`.
+- 스크립트 사본(레포 밖 · 지워질 수 있음): `%TEMP%\claude\e9bd344fc09ded72\a94bce4f-3818-4cf4-ac20-7d845afb7c16\scratchpad\`의 `ui.sh` · `cap.sh` · `apply_set.sh` · `build3.sh` · `contrast.py` · `mkdoc.py`.
 
 ## LC 사실 질문 답
 - 습관 상세 맨 위 넓은 금색 면 = **그 습관의 색**(Run에 무작위로 뽑힌 `#C2B280` 샌드)이다. 테마 강조색이 아니다 — Read 상세는 시안색으로 채워진다.
