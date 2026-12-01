@@ -15,14 +15,18 @@ class SettingsManager @Inject constructor(
 ) {
     private val prefs: SharedPreferences = context.getSharedPreferences("settings_prefs", Context.MODE_PRIVATE)
 
-    private val _themeMode = MutableStateFlow(prefs.getString("key_theme_mode", "SYSTEM") ?: "SYSTEM")
+    // 처음 설치 값 = 다크(«딥 다크 차콜 + 샴페인골드»가 기본 테마 · 2026-12-02). 고른 적이 없는 기존 사용자도 이 값을 따른다.
+    // 위젯은 이 설정과 따로 시스템 낮/밤을 따른다.
+    private val _themeMode = MutableStateFlow(prefs.getString("key_theme_mode", DEFAULT_THEME_MODE) ?: DEFAULT_THEME_MODE)
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
     private val _isDateDescending = MutableStateFlow(prefs.getBoolean("key_date_descending", true))
     val isDateDescending: StateFlow<Boolean> = _isDateDescending.asStateFlow()
 
     companion object {
-        /** 저장된 테마 설정을 실제 테마로. 고른 적이 없으면(SYSTEM) 시스템 테마를 따른다. */
+        const val DEFAULT_THEME_MODE = "DARK"
+
+        /** 저장된 테마 설정을 실제 테마로. SYSTEM이면 시스템 테마를 따른다. */
         fun usesDarkTheme(themeMode: String, systemInDark: Boolean): Boolean = when (themeMode) {
             "LIGHT" -> false
             "DARK" -> true
