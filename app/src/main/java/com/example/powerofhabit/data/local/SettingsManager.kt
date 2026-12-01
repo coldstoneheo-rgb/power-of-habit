@@ -3,7 +3,11 @@ package com.example.powerofhabit.data.local
 import android.content.Context
 import android.content.SharedPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
@@ -36,6 +40,21 @@ class SettingsManager @Inject constructor(
         /** 위젯(Glance)처럼 Hilt 밖에서 읽을 때. */
         fun readWidgetOpacity(context: Context): Int =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_WIDGET_OPACITY, WIDGET_OPACITY_DEFAULT)
+
+        /**
+         * 위젯 불투명도의 변화를 흘려보낸다(지금 값부터). Glance 세션이 살아 있는 동안 [GlanceAppWidget.update]만으로는
+         * 상태가 바뀌지 않은 컴포지션이 다시 그려지지 않으므로(2026-12-02 에뮬레이터 실측 — 값 0을 저장해도 바탕 그대로),
+         * 위젯 컴포지션이 이 흐름을 구독해 값이 바뀌면 스스로 다시 그린다.
+         */
+        fun widgetOpacityFlow(context: Context): Flow<Int> = callbackFlow {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+                if (key == KEY_WIDGET_OPACITY) trySend(p.getInt(KEY_WIDGET_OPACITY, WIDGET_OPACITY_DEFAULT))
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            trySend(prefs.getInt(KEY_WIDGET_OPACITY, WIDGET_OPACITY_DEFAULT))
+            awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.distinctUntilChanged()
 
         /** 저장된 테마 설정을 실제 테마로. SYSTEM이면 시스템 테마를 따른다. */
         fun usesDarkTheme(themeMode: String, systemInDark: Boolean): Boolean = when (themeMode) {

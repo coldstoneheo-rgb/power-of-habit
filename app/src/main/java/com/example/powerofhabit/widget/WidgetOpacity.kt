@@ -1,6 +1,10 @@
 package com.example.powerofhabit.widget
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.example.powerofhabit.data.local.SettingsManager
 
@@ -37,4 +41,15 @@ object WidgetOpacity {
 
     /** Glance(컴포지션 밖)에서 읽는다 — 앱 설정과 같은 SharedPreferences. */
     fun read(context: Context): Int = normalize(SettingsManager.readWidgetOpacity(context))
+
+    /**
+     * 위젯 컴포지션 안에서 지금 단계를 구독한다 — 설정을 바꾸면 살아 있는 Glance 세션도 다시 그린다.
+     * (update() 호출만으로는 상태 변화가 없는 세션이 다시 그려지지 않는다 · 2026-12-02 실측.)
+     */
+    @Composable
+    fun current(context: Context): Int {
+        val level by remember { SettingsManager.widgetOpacityFlow(context.applicationContext) }
+            .collectAsState(initial = read(context))
+        return normalize(level)
+    }
 }

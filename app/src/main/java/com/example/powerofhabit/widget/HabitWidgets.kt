@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.util.Log
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.glance.GlanceModifier
@@ -160,8 +161,9 @@ object HabitWidgets {
      * - 다른 값: API 31+는 낮/밤 두 색 + 둥근 모서리(cornerRadius는 31+에서만 먹는다).
      *   31 미만은 [background]와 같은 기준(그릴 때의 시스템 낮/밤)으로 한 색을 고르고, 모서리는 각지다(Glance 한계 · 인계 문서에 기록).
      */
+    @Composable
     fun backgroundModifier(context: Context, modifier: GlanceModifier = GlanceModifier): GlanceModifier {
-        val level = WidgetOpacity.read(context)
+        val level = WidgetOpacity.current(context)
         if (level == WidgetOpacity.DEFAULT) return modifier.background(background(context))
         val day = WidgetOpacity.apply(WidgetPalette.light.background, level)
         val night = WidgetOpacity.apply(WidgetPalette.dark.background, level)
