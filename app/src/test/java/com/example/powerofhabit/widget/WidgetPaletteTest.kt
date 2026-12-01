@@ -70,6 +70,20 @@ class WidgetPaletteTest {
         }
     }
 
+    /**
+     * 위젯 고르기 화면의 밤 미리보기 3장도 고른 벌의 바탕(85%)을 쓴다 — 벌을 바꿀 때 이 3곳을 빠뜨리면 실패한다(LC 게이트 관찰 11-a).
+     * 옛 다크 글자색(9A9AA3 · 55555E)이 남아 있어도 실패한다.
+     */
+    @Test
+    fun nightPreviews_useSelectedBackground() {
+        val bg = "#" + hex8(WidgetPalette.dark.background)
+        for (name in listOf("widget_preview_calendar", "widget_preview_check", "widget_preview_today")) {
+            val xml = File("src/main/res/drawable-night/$name.xml").readText().uppercase()
+            assertTrue("$name: 밤 바탕 $bg", bg in xml)
+            assertFalse("$name: 옛 다크 글자색", "9A9AA3" in xml || "55555E" in xml)
+        }
+    }
+
     @Test
     fun backgroundResources_matchPalette() {
         fun resColor(dir: String, name: String = "widget_bg"): String {

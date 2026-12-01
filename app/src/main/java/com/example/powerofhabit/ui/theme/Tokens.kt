@@ -276,8 +276,8 @@ val HabitShapes = Shapes(
 )
 
 /**
- * 습관색 hex → Color. 파싱할 수 없으면 테마의 primary(브랜드 오렌지)로 폴백한다. 메인 목록·상세·입력 다이얼로그가 공용.
- * (위젯은 컴포지션 밖이라 `HabitWidgets.parseThemeColor`가 `DarkTokens.primary`로 같은 규칙을 쓴다.)
+ * 습관색 hex → Color. 파싱할 수 없으면 테마의 primary(라이트 = 브랜드 오렌지 · 다크 = 샴페인골드)로 폴백한다. 메인 목록·상세·입력 다이얼로그가 공용.
+ * (위젯은 컴포지션 밖이라 `HabitWidgets.parseThemeColor`가 그릴 때의 시스템 낮/밤으로 `LightTokens` · `DarkTokens`의 primary를 골라 같은 규칙을 쓴다.)
  */
 @Composable
 fun habitAccent(hex: String?): Color {

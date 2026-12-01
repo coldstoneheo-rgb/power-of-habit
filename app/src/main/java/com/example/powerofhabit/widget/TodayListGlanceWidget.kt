@@ -151,7 +151,7 @@ private fun TodayListContent(day: TodayListModel.Day, appWidgetId: Int) {
 @Composable
 private fun TodayRow(context: Context, row: TodayListModel.Row, renderedDate: String, appWidgetId: Int) {
     val habit = row.habit
-    val accent = HabitWidgets.parseThemeColor(habit.themeColor)
+    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor)
     val action = if (row.isValue) {
         actionStartActivity(HabitWidgets.valueInputIntent(context, habit.habitId, renderedDate, appWidgetId))
     } else {

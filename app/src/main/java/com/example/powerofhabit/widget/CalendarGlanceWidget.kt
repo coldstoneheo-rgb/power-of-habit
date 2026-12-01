@@ -123,7 +123,7 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
         return
     }
 
-    val accent = HabitWidgets.parseThemeColor(habit.themeColor)
+    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor)
     Column(modifier = base.clickable(actionStartActivity(HabitWidgets.openHabitIntent(context, habit.habitId)))) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(

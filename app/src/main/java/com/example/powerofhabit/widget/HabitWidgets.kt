@@ -24,6 +24,7 @@ import com.example.powerofhabit.MainActivity
 import com.example.powerofhabit.R
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.ui.theme.DarkTokens
+import com.example.powerofhabit.ui.theme.LightTokens
 import com.example.powerofhabit.ui.theme.parseHabitColorOr
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -174,8 +175,13 @@ object HabitWidgets {
         }
     }
 
-    fun parseThemeColor(hex: String?): Color =
-        parseHabitColorOr(hex, DarkTokens.primary) // Glance(컴포지션 밖) 전용 — 앱 화면은 habitAccent
+    /**
+     * Glance(컴포지션 밖) 전용 습관색 — 앱 화면은 habitAccent. 습관색 hex를 못 읽을 때만 대체 색을 쓰는데,
+     * 그 값은 그릴 때의 시스템 낮/밤에 맞춘 테마 primary다(낮 = 오렌지 · 밤 = 샴페인골드 · LC 게이트 관찰 2026-12-02).
+     */
+    fun parseThemeColor(context: Context, hex: String?): Color {
+        return parseHabitColorOr(hex, if (isNight(context)) DarkTokens.primary else LightTokens.primary)
+    }
 
     /**
      * 위젯 색: 낮/밤 두 값을 묶은 Glance ColorProvider(시스템 테마를 따른다 · 2026-12-01 테마 A).
