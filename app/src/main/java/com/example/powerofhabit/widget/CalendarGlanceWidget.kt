@@ -118,7 +118,7 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
             modifier = base.clickable(actionStartActivity(HabitWidgets.reconfigureIntent(context, appWidgetId))),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "습관 선택", style = TextStyle(color = ColorProvider(HabitWidgets.Colors.inkMuted), fontSize = 12.sp))
+            Text(text = "습관 선택", style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 12.sp))
         }
         return
     }
@@ -128,13 +128,13 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = habit.title,
-                style = TextStyle(color = ColorProvider(accent), fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = HabitWidgets.Colors.accent(accent), fontSize = 11.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1
             )
             Spacer(modifier = GlanceModifier.width(6.dp))
             Text(
                 text = "${month.monthValue}월",
-                style = TextStyle(color = ColorProvider(HabitWidgets.Colors.inkMuted), fontSize = 10.sp),
+                style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 10.sp),
                 maxLines = 1
             )
         }
@@ -153,7 +153,7 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
                             Image(
                                 provider = ImageProvider(if (ring) R.drawable.widget_ring else R.drawable.widget_dot),
                                 contentDescription = null,
-                                colorFilter = ColorFilter.tint(ColorProvider(if (ring) accent else color)),
+                                colorFilter = ColorFilter.tint(if (ring) HabitWidgets.Colors.accent(accent) else color),
                                 modifier = GlanceModifier.size(if (isToday) 9.dp else dotSize)
                             )
                         }
@@ -165,8 +165,8 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
 }
 
 /** status = RecordOutcome 이름. 성공 큰 습관색 / 기준미달 중간 어두운 습관색 / 미수행(기록 있음) 작은 적색 / 건너뜀 작은 회색 / 기록 없음 희미 */
-private fun dotStyle(status: String?, accent: Color): Pair<Color, Dp> = when (status) {
-    "SUCCESS" -> accent to 9.dp
+private fun dotStyle(status: String?, accent: Color): Pair<ColorProvider, Dp> = when (status) {
+    "SUCCESS" -> HabitWidgets.Colors.accent(accent) to 9.dp
     "PARTIAL" -> HabitWidgets.Colors.partial(accent) to 7.dp
     "NONE" -> HabitWidgets.Colors.fail to 5.dp
     "SKIPPED" -> HabitWidgets.Colors.skip to 5.dp

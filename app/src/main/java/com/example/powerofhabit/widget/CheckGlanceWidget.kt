@@ -40,7 +40,6 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import com.example.powerofhabit.R
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.data.RecordSideEffects
@@ -56,7 +55,7 @@ import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 
 /**
- * 1x1 체크 위젯 (PRD §4-1): 어두운 반투명 사각형 위에 마크 하나.
+ * 1x1 체크 위젯 (PRD §4-1): 반투명 사각형(시스템 낮 = 옅음 · 밤 = 어두움, [WidgetPalette]) 위에 마크 하나.
  * 체크형은 탭으로 오늘 기록 토글(메인 화면 셀과 동일 규칙: 없음→완료, 완료→실패, 실패/건너뜀→완료),
  * 수치형은 값+단위를 보여주고 탭하면 투명 입력 액티비티([ValueInputActivity])에서 값만 넣는다. 습관이 없으면 탭으로 다시 고른다.
  * 성공한 날은 타일 전체를 습관색으로 채운다(API 31+).
@@ -121,7 +120,7 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
         ) {
             Text(
                 text = "습관 선택",
-                style = TextStyle(color = ColorProvider(HabitWidgets.Colors.inkMuted), fontSize = 11.sp, textAlign = TextAlign.Center)
+                style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 11.sp, textAlign = TextAlign.Center)
             )
         }
         return
@@ -144,8 +143,9 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
     // 레퍼런스 앱처럼 성공한 날은 타일 전체를 습관색으로 채운다(API 31+에서 둥근 모서리 배경 가능). 그 위 잉크는 onAccent.
     val fillTile = completed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val onTile = HabitWidgets.Colors.onAccent(accent)
+    val accentInk = HabitWidgets.Colors.accent(accent) // 낮: 옅은 바탕 대비 보정 · 밤: 원색
     val tileModifier = if (fillTile) {
-        GlanceModifier.fillMaxSize().background(ColorProvider(accent)).cornerRadius(20.dp).padding(6.dp)
+        GlanceModifier.fillMaxSize().background(HabitWidgets.Colors.fill(accent)).cornerRadius(20.dp).padding(6.dp)
     } else base
 
     Box(modifier = tileModifier.clickable(action), contentAlignment = Alignment.Center) {
@@ -159,26 +159,26 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
                 }
                 // 3상태: 성공 = 습관색(채운 타일에서는 onAccent) / 기준미달 = 어두운 습관색 / 미수행(0·없음) = 비활성
                 val color = when (outcome) {
-                    RecordOutcome.SUCCESS -> if (fillTile) onTile else accent
+                    RecordOutcome.SUCCESS -> if (fillTile) onTile else accentInk
                     RecordOutcome.PARTIAL -> HabitWidgets.Colors.partial(accent)
                     else -> HabitWidgets.Colors.inkDisabled
                 }
                 Text(
                     text = valueText + (habit.unit?.let { " $it" } ?: ""),
-                    style = TextStyle(color = ColorProvider(color), fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                    style = TextStyle(color = color, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
                     maxLines = 1
                 )
             } else if (outcome == RecordOutcome.SKIPPED) {
                 Text(
                     text = "–",
-                    style = TextStyle(color = ColorProvider(HabitWidgets.Colors.skip), fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                    style = TextStyle(color = HabitWidgets.Colors.skip, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
                     maxLines = 1
                 )
             } else {
                 Image(
                     provider = ImageProvider(if (completed) R.drawable.ic_widget_check else R.drawable.ic_widget_close),
                     contentDescription = if (completed) "완료" else "미완료",
-                    colorFilter = ColorFilter.tint(ColorProvider(if (completed) (if (fillTile) onTile else accent) else HabitWidgets.Colors.inkDisabled)),
+                    colorFilter = ColorFilter.tint(if (completed) (if (fillTile) onTile else accentInk) else HabitWidgets.Colors.inkDisabled),
                     modifier = GlanceModifier.size(26.dp)
                 )
             }
@@ -186,13 +186,11 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
             Text(
                 text = habit.title,
                 style = TextStyle(
-                    color = ColorProvider(
-                        when (outcome) {
-                            RecordOutcome.SUCCESS -> if (fillTile) onTile else accent
-                            RecordOutcome.PARTIAL -> HabitWidgets.Colors.partial(accent)
-                            else -> HabitWidgets.Colors.inkMuted
-                        }
-                    ),
+                    color = when (outcome) {
+                        RecordOutcome.SUCCESS -> if (fillTile) onTile else accentInk
+                        RecordOutcome.PARTIAL -> HabitWidgets.Colors.partial(accent)
+                        else -> HabitWidgets.Colors.inkMuted
+                    },
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center

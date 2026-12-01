@@ -17,13 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.data.RecordSideEffects
 import com.example.powerofhabit.data.local.HabitEntity
 import com.example.powerofhabit.data.local.HabitRecordEntity
-import com.example.powerofhabit.data.local.SettingsManager
 import com.example.powerofhabit.domain.RecordOutcome
 import com.example.powerofhabit.domain.RecordOutcomes
 import com.example.powerofhabit.ui.components.SuccessBurst
@@ -42,6 +40,7 @@ import javax.inject.Inject
  * 1x1 위젯의 수치형 습관 탭 → 앱을 열지 않고 값만 입력하는 투명 액티비티 (결정 기록 2026-09-05 결정 2, 선택지 A).
  * - 메인 화면과 같은 [ValueInputDialog]와 저장 규칙([RecordOutcomes.statusForValue])을 쓴다.
  * - 위젯이 그려진 날짜(EXTRA_RENDERED_DATE)와 오늘이 다르면 기록하지 않고 위젯만 다시 그린다(자정 가드, ToggleCheckAction과 동일).
+ * - 테마는 위젯과 같이 시스템 낮/밤을 따른다(앱 테마 설정 무관).
  * - 저장 후 해당 위젯만 즉시 갱신하고, 성공이면 폭죽을 잠깐 보여준 뒤 닫는다.
  */
 @AndroidEntryPoint
@@ -54,7 +53,6 @@ class ValueInputActivity : ComponentActivity() {
     }
 
     @Inject lateinit var repository: DataRepository
-    @Inject lateinit var settingsManager: SettingsManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,12 +69,9 @@ class ValueInputActivity : ComponentActivity() {
         }
 
         setContent {
-            val themeMode by settingsManager.themeMode.collectAsStateWithLifecycle()
-            val darkTheme = when (themeMode) {
-                "LIGHT" -> false
-                "DARK" -> true
-                else -> isSystemInDarkTheme()
-            }
+            // 위젯과 같은 기준(시스템 낮/밤)으로 그린다 — 앱 안 테마 설정을 따르면 «옅은 위젯 → 진한 창»처럼 어긋난다(2026-12-01).
+            // 앱 안 습관 목록에서 여는 입력 창은 이 액티비티가 아니라 MainScreen의 ValueInputDialog라 앱 테마 그대로다.
+            val darkTheme = isSystemInDarkTheme()
             var habit by remember { mutableStateOf<HabitEntity?>(null) }
             var existing by remember { mutableStateOf<HabitRecordEntity?>(null) }
             var loaded by remember { mutableStateOf(false) }

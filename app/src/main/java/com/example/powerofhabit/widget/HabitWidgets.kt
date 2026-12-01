@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.unit.ColorProvider
+import androidx.glance.color.ColorProvider as DayNight
 import com.example.powerofhabit.MainActivity
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.ui.theme.DarkTokens
@@ -40,7 +42,7 @@ internal fun Context.widgetRepository(): DataRepository =
  * 홈 화면 위젯 공통 진입점 (PRD §1.1.4 · §4-1).
  * - 위젯당 상태: `HABIT_ID` (Glance Preferences). 설정 액티비티가 기록한다.
  * - 갱신은 [WidgetRefreshObserver]가 DB 변화를 관찰해 자동으로 한다. 위젯 액션은 즉시성을 위해 [updateAll]을 직접 부른다.
- * - 위젯은 항상 다크(PRD "어두운 반투명 사각형") — 라이트 테마와 무관하게 [Colors]를 쓴다.
+ * - 위젯 색은 시스템 낮/밤을 따른다(앱 안 테마 설정과는 무관) — [Colors] · [WidgetPalette].
  */
 object HabitWidgets {
     val HABIT_ID = intPreferencesKey("habit_id")
@@ -131,19 +133,28 @@ object HabitWidgets {
     fun parseThemeColor(hex: String?): Color =
         parseHabitColorOr(hex, DarkTokens.primary) // Glance(컴포지션 밖) 전용 — 앱 화면은 habitAccent
 
-    /** 위젯 전용 다크 팔레트(디자인 토큰 다크 값). 배경은 drawable `widget_bg`(85% 불투명 웜 블랙). */
+    /**
+     * 위젯 색: 낮/밤 두 값을 묶은 Glance ColorProvider(시스템 테마를 따른다 · 2026-12-01 테마 A).
+     * 값의 정의는 [WidgetPalette] 한 곳. 바탕은 drawable `widget_bg`(values · values-night).
+     */
     object Colors {
-        val ink: Color = DarkTokens.textPrimary
-        val inkMuted: Color = DarkTokens.textSecondary
-        val inkDisabled: Color = DarkTokens.textDisabled
-        val skip: Color = DarkTokens.statusSkip
-        val fail: Color = DarkTokens.statusFail
-        val dotEmpty: Color = DarkTokens.textDisabled.copy(alpha = 0.45f)
+        val ink: ColorProvider = DayNight(day = WidgetPalette.light.ink, night = WidgetPalette.dark.ink)
+        val inkMuted: ColorProvider = DayNight(day = WidgetPalette.light.inkMuted, night = WidgetPalette.dark.inkMuted)
+        val inkDisabled: ColorProvider = DayNight(day = WidgetPalette.light.inkDisabled, night = WidgetPalette.dark.inkDisabled)
+        val skip: ColorProvider = DayNight(day = WidgetPalette.light.skip, night = WidgetPalette.dark.skip)
+        val fail: ColorProvider = DayNight(day = WidgetPalette.light.fail, night = WidgetPalette.dark.fail)
+        val dotEmpty: ColorProvider = DayNight(day = WidgetPalette.light.dotEmpty, night = WidgetPalette.dark.dotEmpty)
 
-        /** 기준미달 수행: 앱과 완전히 같은 함수(다크 토큰, 위젯 배경 ≈ bg.base 기준 AA 보정). */
-        fun partial(accent: Color): Color = DarkTokens.partialAccent(accent)
+        /** 습관색 글자 · 완료 표시 · 성공 점(낮은 옅은 바탕 대비 보정, 밤은 원색). */
+        fun accent(accent: Color): ColorProvider =
+            DayNight(day = WidgetPalette.light.accent(accent), night = WidgetPalette.dark.accent(accent))
 
-        /** 습관색으로 채운 타일 위의 잉크(성공 타일). */
-        fun onAccent(accent: Color): Color = DarkTokens.onAccent(accent)
+        /** 기준미달 수행: 앱과 완전히 같은 함수(테마별 토큰). */
+        fun partial(accent: Color): ColorProvider =
+            DayNight(day = WidgetPalette.light.partial(accent), night = WidgetPalette.dark.partial(accent))
+
+        /** 습관색으로 채운 타일(낮 · 밤 같은 원색)과 그 위의 잉크. */
+        fun fill(accent: Color): ColorProvider = ColorProvider(accent)
+        fun onAccent(accent: Color): ColorProvider = ColorProvider(WidgetPalette.dark.onAccent(accent))
     }
 }

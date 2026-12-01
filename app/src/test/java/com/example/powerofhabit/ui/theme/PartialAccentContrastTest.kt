@@ -2,7 +2,7 @@ package com.example.powerofhabit.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import com.example.powerofhabit.widget.HabitWidgets
+import com.example.powerofhabit.widget.WidgetPalette
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -35,9 +35,9 @@ class PartialAccentContrastTest {
 
     @Test
     fun widgetPartial_isReadableOnWidgetBackground() {
-        // 실제로 위젯이 그리는 함수(HabitWidgets.Colors.partial)를 검사한다
+        // 실제로 위젯이 그리는 함수(WidgetPalette — HabitWidgets.Colors.partial의 밤 값)를 검사한다. 낮 값은 WidgetPaletteTest.
         for ((_, accent) in PremiumMatteColors) {
-            val partial = HabitWidgets.Colors.partial(accent)
+            val partial = WidgetPalette.dark.partial(accent)
             val ratio = HabitColorTokens.contrastRatio(partial, DarkTokens.bgBase)
             assertTrue("accent=$accent ratio=$ratio", ratio >= 3f)
         }

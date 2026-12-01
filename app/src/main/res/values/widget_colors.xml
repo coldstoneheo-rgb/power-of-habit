@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 바탕(시스템 낮). 값의 정본 = widget/WidgetPalette.kt `light.background` · 같은지 WidgetPaletteTest가 확인 -->
+<resources>
+    <color name="widget_bg">#EBF4F4F6</color>
+</resources>
