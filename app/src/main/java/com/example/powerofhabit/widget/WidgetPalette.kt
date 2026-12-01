@@ -33,7 +33,11 @@ class WidgetTones internal constructor(
     val fail: Color,
     private val tokens: HabitColorTokens
 ) {
-    val dotEmpty: Color get() = inkDisabled.copy(alpha = 0.45f)
+    /**
+     * 빈 칸 · 빈 점. 반투명(45%)을 **바탕 위에 미리 섞은 불투명 색**으로 둔다 — Glance 낮/밤 tint에 알파가 있으면
+     * 시스템 밤에서도 낮 색으로 그려졌다(2026-12-02 R8 에뮬레이터: 밤 빈 칸이 낮과 같은 밝은 회색 194).
+     */
+    val dotEmpty: Color get() = inkDisabled.copy(alpha = 0.45f).compositeOver(background.copy(alpha = 1f))
 
     /** 대비를 잴 때 쓰는 가장 나쁜 경우의 바탕(반투명 바탕을 반대색 배경화면 위에 합성). */
     val worstBackdrop: Color get() = background.compositeOver(if (isDark) Color.White else Color.Black)

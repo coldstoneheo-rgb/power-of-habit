@@ -84,6 +84,15 @@ class WidgetPaletteTest {
         }
     }
 
+    /** 낮/밤 tint로 쓰는 빈 칸 색은 불투명이어야 밤에 밤 색으로 그려진다(알파가 있으면 낮 색으로 굳음 · 에뮬레이터 실측). */
+    @Test
+    fun dotEmpty_isOpaque_andDarkerAtNight() {
+        assertEquals(1f, WidgetPalette.light.dotEmpty.alpha, 0f)
+        assertEquals(1f, WidgetPalette.dark.dotEmpty.alpha, 0f)
+        assertTrue(WidgetPalette.dark.dotEmpty.red < 0.4f)
+        assertTrue(WidgetPalette.light.dotEmpty.red > 0.6f)
+    }
+
     @Test
     fun backgroundResources_matchPalette() {
         fun resColor(dir: String, name: String = "widget_bg"): String {

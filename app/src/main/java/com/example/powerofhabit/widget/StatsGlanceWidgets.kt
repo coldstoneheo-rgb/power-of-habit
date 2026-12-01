@@ -298,9 +298,11 @@ class ScoreGlanceWidget : StatsGlanceWidget(StatsKind.SCORE) {
     override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
         val context = LocalContext.current
         val sc = StatsWidgetModel.score(habit, data.records, data.today, SCORE_DAYS)
+        // 비트맵은 RemoteViews로 넘어가므로 px 상한(480 × 200 · WidgetBitmaps 주석)을 둔다 — 밀도가 높으면 비율을 지켜 줄인다.
         val density = context.resources.displayMetrics.density
-        val w = (CHART_W_DP * density).toInt()
-        val h = (CHART_H_DP * density).toInt()
+        val scale = minOf(density, MAX_W_PX.toFloat() / CHART_W_DP, MAX_H_PX.toFloat() / CHART_H_DP)
+        val w = (CHART_W_DP * scale).toInt()
+        val h = (CHART_H_DP * scale).toInt()
         Column(modifier = GlanceModifier.fillMaxSize()) {
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Text(
@@ -314,14 +316,14 @@ class ScoreGlanceWidget : StatsGlanceWidget(StatsKind.SCORE) {
             Spacer(modifier = GlanceModifier.height(4.dp))
             Box(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
                 Image(
-                    provider = ImageProvider(WidgetBitmaps.gridLines(w, h, 1f * density, listOf(0f, 50f, 100f))),
+                    provider = ImageProvider(WidgetBitmaps.gridLines(w, h, 1f * scale, listOf(0f, 50f, 100f))),
                     contentDescription = null,
                     contentScale = ContentScale.FillBounds,
                     colorFilter = ColorFilter.tint(HabitWidgets.Colors.dotEmpty),
                     modifier = GlanceModifier.fillMaxSize()
                 )
                 Image(
-                    provider = ImageProvider(WidgetBitmaps.line(w, h, 2.5f * density, sc.values)),
+                    provider = ImageProvider(WidgetBitmaps.line(w, h, 2.5f * scale, sc.values)),
                     contentDescription = "점수 추이 · 지금 ${sc.latest}점",
                     contentScale = ContentScale.FillBounds,
                     colorFilter = ColorFilter.tint(HabitWidgets.Colors.accent(accent)),
@@ -336,6 +338,8 @@ class ScoreGlanceWidget : StatsGlanceWidget(StatsKind.SCORE) {
         /** 비트맵 크기(2x2 본문 크기 근처 · FillBounds로 늘린다). RemoteViews로 넘어가므로 작게. */
         private const val CHART_W_DP = 150
         private const val CHART_H_DP = 80
+        const val MAX_W_PX = 480
+        const val MAX_H_PX = 200
     }
 }
 
