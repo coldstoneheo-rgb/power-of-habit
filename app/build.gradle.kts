@@ -314,62 +314,95 @@ val releaseR8DexDir = layout.buildDirectory.dir("intermediates/dex/release/minif
 val releasePackagedManifest = layout.buildDirectory.file(
     "intermediates/packaged_manifests/release/processReleaseManifestForPackage/AndroidManifest.xml"
 )
-// Manifest에 없지만 이름으로 만들어지는 클래스(손 목록)
+// Manifest 밖에서 이름으로 만들어지는 클래스(손 목록) — 인자 없는 생성자
 val requiredReleaseNoArgCtorsExtra = listOf(
     "androidx.work.OverwritingInputMerger",
-    "com.example.powerofhabit.widget.ToggleCheckAction"
+    "com.example.powerofhabit.widget.ToggleCheckAction",
+    // Room은 데이터베이스 구현을 «이름 + _Impl»로 찾아 인자 없는 생성자로 만든다
+    "com.example.powerofhabit.data.local.AppDatabase_Impl"
 )
 val dexdumpExe = androidComponents.sdkComponents.sdkDirectory.map { sdk ->
     sdk.asFile.resolve("build-tools/${android.buildToolsVersion}")
         .resolve(if (System.getProperty("os.name").startsWith("Windows")) "dexdump.exe" else "dexdump")
 }
 val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
-    description = "R8 결과 dex에 Manifest 구성요소 · 이름으로 만드는 클래스와 인자 없는 생성자가 남았는지 확인(dexdump)"
+    description = "R8 결과 dex에 이름으로 만들어지는 클래스와 그 생성자가 남았는지 확인(dexdump)"
     val dexDir = releaseR8DexDir.get().asFile
     val manifestFile = releasePackagedManifest.get().asFile
     val dexdump = dexdumpExe.get()
     val extra = requiredReleaseNoArgCtorsExtra
     val namespaceName = android.namespace ?: ""
+    fun listProp(n: String) = (project.findProperty(n) as String?).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val dropCtors = listProp("verifyReleaseKeeps.dropCtors")
+    val dropClasses = listProp("verifyReleaseKeeps.dropClasses")
+    // 출력이 없는 태스크라 UP-TO-DATE가 되지 않는다 — 불릴 때마다 돈다.
+    // 순서: R8 · 패키징 Manifest 뒤. 결과물을 만드는 쪽(packageRelease · bundle)이 이 태스크에 의존한다(아래).
+    dependsOn("minifyReleaseWithR8", "processReleaseManifestForPackage")
     doLast {
         if (!dexdump.exists()) throw GradleException("dexdump가 없습니다: $dexdump (build-tools 설치 확인)")
         if (!manifestFile.exists()) throw GradleException("패키징 Manifest가 없습니다: $manifestFile")
         val dexFiles = dexDir.walkTopDown().filter { it.isFile && it.name.endsWith(".dex") }.sortedBy { it.path }.toList()
         if (dexFiles.isEmpty()) throw GradleException("R8 결과 dex가 없습니다: $dexDir")
 
-        // 1) Manifest 구성요소 이름(activity-alias는 클래스가 아니므로 뺀다)
+        // 1) Manifest에서 이름으로 만들어지는 것: 구성요소(activity-alias 제외) · <application name · appComponentFactory>
+        //    · androidx.startup Initializer(InitializationProvider 아래 meta-data, value = "androidx.startup")
         val androidNs = "http://schemas.android.com/apk/res/android"
         val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance()
             .apply { isNamespaceAware = true }.newDocumentBuilder().parse(manifestFile)
+        fun full(raw: String) = if (raw.startsWith(".")) namespaceName + raw else raw
         val components = sortedSetOf<String>()
         for (tag in listOf("activity", "receiver", "service", "provider")) {
             val nodes = doc.getElementsByTagName(tag)
             for (i in 0 until nodes.length) {
-                val el = nodes.item(i) as org.w3c.dom.Element
-                val raw = el.getAttributeNS(androidNs, "name")
-                if (raw.isBlank()) continue
-                components += if (raw.startsWith(".")) namespaceName + raw else raw
+                val raw = (nodes.item(i) as org.w3c.dom.Element).getAttributeNS(androidNs, "name")
+                if (raw.isNotBlank()) components += full(raw)
             }
         }
+        val appLevel = sortedSetOf<String>()
+        (doc.getElementsByTagName("application").item(0) as? org.w3c.dom.Element)?.let { app ->
+            for (attr in listOf("name", "appComponentFactory")) {
+                val raw = app.getAttributeNS(androidNs, attr)
+                if (raw.isNotBlank()) appLevel += full(raw)
+            }
+        }
+        val initializers = sortedSetOf<String>()
+        val metas = doc.getElementsByTagName("meta-data")
+        for (i in 0 until metas.length) {
+            val el = metas.item(i) as org.w3c.dom.Element
+            if (el.getAttributeNS(androidNs, "value") == "androidx.startup") initializers += full(el.getAttributeNS(androidNs, "name"))
+        }
+        // Manifest에서 아무것도 못 뽑으면(경로 · 형식이 바뀐 것) 손 목록만으로 통과하지 않는다
+        if (components.isEmpty()) throw GradleException("패키징 Manifest에서 구성요소를 0개 뽑았습니다 — 검사 근거가 비었습니다: $manifestFile")
 
-        // 2) dex에서 «클래스 + 인자 없는 <init>()V»와 그 생성자가 public인지
-        val ctorAccess = HashMap<String, Boolean>() // 클래스 → public 여부
+        // 2) dex: 클래스별 생성자(서명 → public 여부) · 상위 클래스 · abstract 여부
+        val ctors = HashMap<String, HashMap<String, Boolean>>()
+        val allClasses = HashSet<String>() // 생성자 유무와 상관없이 dex에 든 모든 클래스
+        val superOf = HashMap<String, String>()
+        val abstractClasses = HashSet<String>()
         val nameRe = Regex("""^name\s*:\s*'(.*)'$""")
         val typeRe = Regex("""^type\s*:\s*'(.*)'$""")
+        fun cls(desc: String) = desc.substringAfter("'L").substringBefore(";'").replace('/', '.')
         for (dex in dexFiles) {
             val proc = ProcessBuilder(dexdump.absolutePath, dex.absolutePath).redirectErrorStream(true).start()
             var current: String? = null
-            var state = 0 // 0 평소 · 1 <init> 이름 봄 · 2 ()V 타입 봄(다음 access 줄 대기)
+            var inClassHeader = false
+            var state = 0 // 0 평소 · 1 <init> 이름 봄 · 2 타입 봄(다음 access 줄 대기)
+            var sig = ""
             proc.inputStream.bufferedReader().forEachLine { raw ->
                 val line = raw.trim()
                 when {
-                    line.startsWith("Class descriptor") -> {
-                        current = line.substringAfter("'L").substringBefore(";'").replace('/', '.')
-                        state = 0
+                    line.startsWith("Class descriptor") -> { current = cls(line).also { allClasses += it }; inClassHeader = true; state = 0 }
+                    inClassHeader && line.startsWith("Access flags") -> {
+                        if (line.contains("ABSTRACT") || line.contains("INTERFACE")) current?.let { abstractClasses += it }
                     }
+                    inClassHeader && line.startsWith("Superclass") -> { current?.let { superOf[it] = cls(line) }; inClassHeader = false }
                     nameRe.matches(line) -> state = if (nameRe.find(line)!!.groupValues[1] == "<init>") 1 else 0
-                    state == 1 && typeRe.matches(line) -> state = if (typeRe.find(line)!!.groupValues[1] == "()V") 2 else 0
+                    state == 1 && typeRe.matches(line) -> { sig = typeRe.find(line)!!.groupValues[1]; state = 2 }
                     state == 2 && line.startsWith("access") -> {
-                        current?.let { c -> ctorAccess[c] = (ctorAccess[c] ?: false) || line.contains("PUBLIC") }
+                        current?.let { c ->
+                            val m = ctors.getOrPut(c) { HashMap() }
+                            m[sig] = (m[sig] ?: false) || line.contains("PUBLIC")
+                        }
                         state = 0
                     }
                 }
@@ -377,22 +410,74 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
             if (proc.waitFor() != 0) throw GradleException("dexdump 실패: $dex")
         }
 
-        val required = (components + extra).toSortedSet()
-        val missing = required.filterNot { it in ctorAccess }
-        val notPublic = components.filter { ctorAccess[it] == false }
-        if (missing.isNotEmpty() || notPublic.isNotEmpty()) {
+        // 고장 주입(검사가 실제로 잡는지 증명용 · 평소 빌드에서는 비어 있다): R8이 생성자만 지운 꼴 · 클래스째 지운 꼴을 흉내 낸다.
+        //   -PverifyReleaseKeeps.dropCtors=a.B,c.D  → 그 클래스의 생성자 전부를 없는 것으로 본다
+        //   -PverifyReleaseKeeps.dropClasses=a.B    → 그 클래스를 dex에 없는 것으로 본다
+        for (c in dropCtors) ctors.remove(c)
+        for (c in dropClasses) { ctors.remove(c); allClasses.remove(c); superOf.remove(c) }
+        if (dropCtors.isNotEmpty() || dropClasses.isNotEmpty())
+            logger.quiet("verifyReleaseKeeps: 고장 주입 — 생성자 제거 $dropCtors · 클래스 제거 $dropClasses")
+
+        // 3) 판정
+        val noArgRequired = (components + appLevel + initializers + extra).toSortedSet()
+        val missing = noArgRequired.filterNot { ctors[it]?.containsKey("()V") == true }
+        val notPublic = (components + appLevel).filter { ctors[it]?.get("()V") == false }
+        // WorkManager 기본 WorkerFactory는 Worker를 이름 → (Context, WorkerParameters) 생성자로 만든다(Glance SessionWorker 등).
+        // 이 앱에는 Hilt Worker가 없어, dex 안의 구체 ListenableWorker 하위 클래스 전부에 이 생성자가 있어야 한다.
+        fun isWorker(c: String): Boolean {
+            var k: String? = superOf[c]
+            var guard = 0
+            while (k != null && guard++ < 50) {
+                if (k == "androidx.work.ListenableWorker") return true
+                k = superOf[k]
+            }
+            return false
+        }
+        val workerSig = "(Landroid/content/Context;Landroidx/work/WorkerParameters;)V"
+        // 후보는 dex의 «모든» 클래스에서 고른다 — 생성자가 하나도 없는(R8이 생성자만 지운) Worker도 후보에 들어 실패로 잡힌다.
+        val workers = allClasses.filter { it !in abstractClasses && isWorker(it) }.sorted()
+        val badWorkers = workers.filterNot { ctors[it]?.containsKey(workerSig) == true }
+        // Worker를 0개로 잡았거나 Glance가 반드시 쓰는 SessionWorker가 없으면 판정 근거가 빈 것이다
+        val requiredWorker = "androidx.glance.session.SessionWorker"
+        val workerGap = buildList {
+            if (workers.isEmpty()) add("dex에서 Worker를 0개 잡았습니다(상위 클래스 추적 · dexdump 형식 확인)")
+            if (requiredWorker !in workers) add("$requiredWorker 가 dex의 Worker 목록에 없습니다")
+        }
+        if (missing.isNotEmpty() || notPublic.isNotEmpty() || badWorkers.isNotEmpty() || workerGap.isNotEmpty()) {
             throw GradleException(
                 "R8 결과 dex 검사 실패 — 위젯이 로딩에서 멈추거나 탭이 무시됩니다 (proguard-rules.pro keep 규칙 확인)\n" +
                     "  클래스(원래 이름) 또는 인자 없는 생성자 없음: $missing\n" +
-                    "  생성자가 public이 아닌 Manifest 구성요소: $notPublic"
+                    "  생성자가 public이 아닌 Manifest 구성요소: $notPublic\n" +
+                    "  (Context, WorkerParameters) 생성자가 없는 Worker: $badWorkers\n" +
+                    "  Worker 근거: $workerGap"
             )
         }
-        println(
-            "verifyReleaseKeeps: dex ${dexFiles.size}개에서 ${required.size}개 클래스 · 인자 없는 생성자 확인 " +
-                "(Manifest 구성요소 ${components.size} + 손 목록 ${extra.size})"
+        // quiet 수준 — scripts/sign-release.sh의 -q 빌드 로그에도 통과 줄이 남는다
+        logger.quiet(
+            "verifyReleaseKeeps: dex ${dexFiles.size}개에서 ${noArgRequired.size}개 클래스 · 인자 없는 생성자 확인 " +
+                "(Manifest 구성요소 ${components.size} + application ${appLevel.size} + startup ${initializers.size} + 손 목록 ${extra.size}) · " +
+                "Worker ${workers.size}개 (Context, WorkerParameters) 생성자 확인 $workers"
         )
     }
 }
 tasks.matching { it.name == "minifyReleaseWithR8" }.all {
-    finalizedBy(verifyReleaseKeeps)
+    // 지난 실행의 dex가 남아 검사를 속이지 않게 R8이 실제로 돌 때 출력 폴더를 먼저 비운다(UP-TO-DATE면 그대로가 맞는 결과물).
+    val staleDex = releaseR8DexDir.get().asFile
+    doFirst { staleDex.deleteRecursively() }
+}
+// 결과물을 만드는 쪽이 검사에 의존한다 — R8이 UP-TO-DATE · FROM-CACHE여도, 검사가 실패한 직후 다시 쳐도 검사가 돈다.
+// (예전 finalizedBy는 R8이 일을 하지 않으면 건너뛰어질 수 있었다.) APK = packageRelease · AAB = signReleaseBundle 경로.
+val releaseOutputTasks = setOf("packageRelease", "signReleaseBundle", "packageReleaseBundle")
+tasks.matching { it.name in releaseOutputTasks }.all {
+    dependsOn(verifyReleaseKeeps)
+}
+// AGP가 위 태스크 이름을 바꾸면 dependsOn이 아무 데도 걸리지 않아 검사가 조용히 꺼진다 — R8이 도는 빌드에 검사가 없으면 멈춘다.
+gradle.taskGraph.whenReady {
+    val names = allTasks.filter { it.project.path == ":app" }.map { it.name }.toSet()
+    if ("minifyReleaseWithR8" in names && "verifyReleaseKeeps" !in names) {
+        throw GradleException(
+            "minifyReleaseWithR8이 실행 그래프에 있는데 verifyReleaseKeeps가 없습니다 — " +
+                "결과물 태스크 이름($releaseOutputTasks)이 바뀌었는지 확인하세요"
+        )
+    }
 }
