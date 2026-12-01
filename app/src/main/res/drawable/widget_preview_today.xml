@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 선택기 미리보기(4x2 오늘 목록 · 낮): 머리 줄 «오늘 2/3» + 같은 높이 3줄(✓ ✓ 빈 고리) — 1×1 여러 개를 한 위젯으로. 실제 위젯은 Glance가 그린다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="120dp"
+    android:viewportWidth="250"
+    android:viewportHeight="120">
+    <path android:fillColor="#EBF4F4F6"
+        android:pathData="M20,0 h210 a20,20 0 0 1 20,20 v80 a20,20 0 0 1 -20,20 h-210 a20,20 0 0 1 -20,-20 v-80 a20,20 0 0 1 20,-20 z" />
+    <!-- 머리 줄 -->
+    <path android:strokeColor="#CC1C1C1E" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M16,17 h22" />
+    <path android:strokeColor="#995E5E68" android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M216,17 h16" />
+    <!-- 줄 1 · 2: ✓ + 이름 -->
+    <path android:strokeColor="#FFB86E00" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M17,42 l5,5 l9,-10" />
+    <path android:strokeColor="#CC1C1C1E" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M44,42 h90" />
+    <path android:strokeColor="#FF2E7D32" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M17,72 l5,5 l9,-10" />
+    <path android:strokeColor="#CC1C1C1E" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M44,72 h70" />
+    <path android:strokeColor="#FF2E7D32" android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M206,72 h26" />
+    <!-- 줄 3: 빈 고리 + 이름 -->
+    <path android:strokeColor="#FF7A7A84" android:strokeWidth="1.8" android:fillColor="#00000000"
+        android:pathData="M24,102 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+    <path android:strokeColor="#CC1C1C1E" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M44,102 h100" />
+</vector>

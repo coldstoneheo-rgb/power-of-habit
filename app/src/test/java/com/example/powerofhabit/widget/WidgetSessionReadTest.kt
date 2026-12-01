@@ -16,7 +16,7 @@ class WidgetSessionReadTest {
 
     @Test
     fun glanceWidgetsExist() {
-        assertTrue("위젯 파일을 못 찾음: ${widgetDir.absolutePath}", glanceWidgets.size >= 2)
+        assertTrue("위젯 파일을 못 찾음: ${widgetDir.absolutePath}", glanceWidgets.size >= 3)
     }
 
     @Test
@@ -24,7 +24,9 @@ class WidgetSessionReadTest {
         for (f in glanceWidgets) {
             val src = f.readText()
             assertTrue("${f.name}: getAppWidgetState는 세션 시작 때 한 번만 읽힌다 — currentState를 쓴다", "getAppWidgetState(" !in src)
-            assertTrue("${f.name}: 습관 선택은 provideContent 안 currentState로 읽는다", "currentState(HabitWidgets.HABIT_ID)" in src)
+            if ("HabitWidgets.HABIT_ID" in src) { // 위젯마다 습관을 고르는 위젯(1×1 · 2×2). «오늘 목록»은 전체 습관이라 상태가 없다
+                assertTrue("${f.name}: 습관 선택은 provideContent 안 currentState로 읽는다", "currentState(HabitWidgets.HABIT_ID)" in src)
+            }
             assertTrue("${f.name}: Flow.first()로 한 번 읽으면 갱신이 안 된다", ".first()" !in src)
         }
     }

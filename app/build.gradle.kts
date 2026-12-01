@@ -308,7 +308,13 @@ tasks.matching { it.name == "assembleDebug" || it.name == "assembleRelease" }.al
 val releaseSeeds = layout.projectDirectory.file("build/outputs/r8/release-seeds.txt")
 val requiredReleaseSeeds = listOf(
     "androidx.work.OverwritingInputMerger: OverwritingInputMerger()",
-    "com.example.powerofhabit.widget.ToggleCheckAction: ToggleCheckAction()"
+    "com.example.powerofhabit.widget.ToggleCheckAction: ToggleCheckAction()",
+    // 런처 · 시스템이 Manifest 이름으로 만드는 위젯 receiver와 목록 위젯 서비스(2026-12-01 «오늘 목록» 추가 때 함께 고정)
+    "com.example.powerofhabit.widget.CheckWidgetReceiver: CheckWidgetReceiver()",
+    "com.example.powerofhabit.widget.CalendarWidgetReceiver: CalendarWidgetReceiver()",
+    "com.example.powerofhabit.widget.TodayListWidgetReceiver: TodayListWidgetReceiver()",
+    "androidx.glance.appwidget.GlanceRemoteViewsService: GlanceRemoteViewsService()",
+    "androidx.glance.appwidget.action.ActionCallbackBroadcastReceiver: ActionCallbackBroadcastReceiver()"
 )
 val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
     description = "R8 seeds에 위젯 · WorkManager가 이름으로 만드는 클래스의 생성자가 남았는지 확인"

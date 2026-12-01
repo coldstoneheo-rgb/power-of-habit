@@ -61,6 +61,7 @@ object HabitWidgets {
     suspend fun updateAll(context: Context) {
         updateProvider(context, CheckWidgetReceiver::class.java, CheckGlanceWidget())
         updateProvider(context, CalendarWidgetReceiver::class.java, CalendarGlanceWidget())
+        updateProvider(context, TodayListWidgetReceiver::class.java, TodayListGlanceWidget())
     }
 
     /** 특정 appWidgetId 하나만 갱신(설정 액티비티에서 즉시 반영용). provider를 보고 어떤 위젯인지 결정한다. */
@@ -69,6 +70,7 @@ object HabitWidgets {
         val widget: GlanceAppWidget = when (info?.provider?.className) {
             CheckWidgetReceiver::class.java.name -> CheckGlanceWidget()
             CalendarWidgetReceiver::class.java.name -> CalendarGlanceWidget()
+            TodayListWidgetReceiver::class.java.name -> TodayListGlanceWidget()
             else -> { updateAll(context); return }
         }
         try {

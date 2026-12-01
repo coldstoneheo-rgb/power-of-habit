@@ -71,6 +71,19 @@
                 android:resource="@xml/widget_calendar_info" />
         </receiver>
 
+        <!-- «오늘 목록» 4×2 위젯(설정 화면 없음 · 전체 습관) -->
+        <receiver
+            android:name=".widget.TodayListWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_today_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
         <receiver
             android:name=".reminder.HabitReminderReceiver"
             android:enabled="true"

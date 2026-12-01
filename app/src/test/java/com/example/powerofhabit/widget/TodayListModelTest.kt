@@ -1,0 +1,62 @@
+package com.example.powerofhabit.widget
+
+import com.example.powerofhabit.data.local.HabitEntity
+import com.example.powerofhabit.data.local.HabitRecordEntity
+import com.example.powerofhabit.domain.RecordOutcome
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class TodayListModelTest {
+
+    private fun habit(id: Int, type: String = "CHECK", target: Float? = null, targetType: String = "AT_LEAST", unit: String? = null) =
+        HabitEntity(
+            habitId = id, title = "습관$id", question = "", frequencyType = "DAILY", frequencyValue = "",
+            reminderTime = null, themeColor = "#4DB6AC", habitType = type, unit = unit,
+            targetValue = target, targetType = targetType
+        )
+
+    private fun rec(id: Int, date: String, status: String, value: Float? = null) =
+        HabitRecordEntity(habitId = id, date = date, status = status, inputValue = value)
+
+    @Test
+    fun empty_hasNoRows() {
+        val day = TodayListModel.build("2026-12-01", emptyList(), emptyList())
+        assertEquals(0, day.rows.size)
+        assertEquals(0, day.doneCount)
+    }
+
+    @Test
+    fun keepsHabitOrder_andUsesOnlyToday() {
+        val habits = listOf(habit(3), habit(1), habit(2))
+        val records = listOf(rec(1, "2026-12-01", "COMPLETED"), rec(2, "2026-11-30", "COMPLETED"))
+        val day = TodayListModel.build("2026-12-01", habits, records)
+        assertEquals(listOf(3, 1, 2), day.rows.map { it.habit.habitId })
+        assertEquals(listOf(RecordOutcome.NONE, RecordOutcome.SUCCESS, RecordOutcome.NONE), day.rows.map { it.outcome })
+        assertEquals(1, day.doneCount)
+    }
+
+    @Test
+    fun singleHabit_oneRow() {
+        val day = TodayListModel.build("2026-12-01", listOf(habit(7)), emptyList())
+        assertEquals(1, day.rows.size)
+        assertNull(day.rows[0].valueText)
+    }
+
+    @Test
+    fun valueHabit_textMatches1x1Rule() {
+        val atLeast = habit(1, "VALUE", target = 30f, unit = "분")
+        val atMost = habit(2, "VALUE", target = 2f, targetType = "AT_MOST", unit = "잔")
+        val day = TodayListModel.build("2026-12-01", listOf(atLeast, atMost), listOf(rec(1, "2026-12-01", "COMPLETED", 12.5f)))
+        assertEquals("12.5 분", day.rows[0].valueText)
+        assertEquals(RecordOutcome.PARTIAL, day.rows[0].outcome)
+        assertEquals("– 잔", day.rows[1].valueText) // 이하 목표 미기록은 «–»(기록한 0과 구분)
+    }
+
+    @Test
+    fun skipped_isNotDone() {
+        val day = TodayListModel.build("2026-12-01", listOf(habit(1)), listOf(rec(1, "2026-12-01", "SKIPPED")))
+        assertEquals(RecordOutcome.SKIPPED, day.rows[0].outcome)
+        assertEquals(0, day.doneCount)
+    }
+}
