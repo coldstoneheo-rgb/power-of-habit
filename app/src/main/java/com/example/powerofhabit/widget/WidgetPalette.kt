@@ -14,7 +14,7 @@ import com.example.powerofhabit.ui.theme.LightTokens
  *   ([HabitColorTokens.accentForText] — 앱 라이트 화면과 같은 규칙).
  * - 바탕은 반투명이라 뒤의 배경화면에 따라 실제 색이 바뀐다. 대비는 **가장 나쁜 배경화면**(낮 바탕 뒤 검정 · 밤 바탕 뒤 흰색)에
  *   합성한 색으로 잰다([worstBackdrop]).
- * - 위젯 바탕 drawable(`res/values*/widget_colors.xml` → `drawable/widget_bg.xml`)은 여기 [WidgetTones.background] 값을 옮겨 적은 것이다.
+ * - 위젯 바탕 drawable(`res/values` · `values-night`의 `widget_colors.xml` → `drawable/widget_bg.xml`)은 여기 [WidgetTones.background] 값을 옮겨 적은 것이다.
  *   두 값이 같은지는 단위 시험(WidgetPaletteTest)이 지킨다.
  *
  * Glance에서는 [HabitWidgets.Colors]가 낮/밤 두 값을 `ColorProvider(day, night)`로 묶어 넘긴다.
