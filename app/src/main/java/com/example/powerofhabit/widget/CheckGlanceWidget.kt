@@ -47,6 +47,10 @@ import com.example.powerofhabit.domain.RecordOutcome
 import com.example.powerofhabit.domain.RecordOutcomes
 import com.example.powerofhabit.data.local.HabitEntity
 import com.example.powerofhabit.data.local.HabitRecordEntity
+import com.example.powerofhabit.domain.stats.HabitStatsCalculator
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
+import androidx.glance.unit.ColorProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -80,12 +84,13 @@ class CheckGlanceWidget : GlanceAppWidget() {
                 // 첫 읽기 전 한 프레임 — 빈 타일(로딩 고리 아님)
                 Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
             } else {
-                CheckContent(loaded.habit, loaded.record, loaded.date, appWidgetId)
+                CheckContent(loaded.habit, loaded.record, loaded.date, loaded.score, appWidgetId)
             }
         }
     }
 
-    private data class CheckData(val habit: HabitEntity?, val record: HabitRecordEntity?, val date: String)
+    /** [score] = 앱 상세 · 홈 고리와 같은 함수([HabitStatsCalculator.compute])의 오늘 점수(0..100). */
+    private data class CheckData(val habit: HabitEntity?, val record: HabitRecordEntity?, val date: String, val score: Float = 0f)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun checkData(repo: DataRepository, habitId: Int?): Flow<CheckData> =
@@ -94,8 +99,10 @@ class CheckGlanceWidget : GlanceAppWidget() {
             if (habitId == null) {
                 flowOf(CheckData(null, null, date))
             } else {
-                combine(repo.getHabitById(habitId), repo.getRecordsForHabitBetween(habitId, date, date)) { habit, records ->
-                    CheckData(habit, records.firstOrNull(), date)
+                // 점수 고리(레퍼런스와 같은 «체크 둘레 점수»)는 전체 기록이 있어야 앱과 같은 값이 나온다.
+                combine(repo.getHabitById(habitId), repo.getRecordsForHabit(habitId)) { habit, records ->
+                    val score = habit?.let { HabitStatsCalculator.compute(it, records, day).latestScore } ?: 0f
+                    CheckData(habit, records.firstOrNull { it.date == date }, date, score)
                 }
             }
         }
@@ -106,7 +113,7 @@ class CheckWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, renderedDate: String, appWidgetId: Int) {
+private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, renderedDate: String, score: Float, appWidgetId: Int) {
     val context = LocalContext.current
     val base = GlanceModifier
         .fillMaxSize()
@@ -150,6 +157,7 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
 
     Box(modifier = tileModifier.clickable(action), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          ScoreRing(score = score, ringColor = if (fillTile) onTile else accentInk, trackColor = if (fillTile) HabitWidgets.Colors.onAccentTrack(accent) else HabitWidgets.Colors.dotEmpty) {
             if (isValue) {
                 val value = record?.inputValue
                 val valueText = when {
@@ -163,15 +171,17 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
                     RecordOutcome.PARTIAL -> HabitWidgets.Colors.partial(accent)
                     else -> HabitWidgets.Colors.inkDisabled
                 }
+                // 고리 안은 좁아 숫자만 — 단위는 읽기 이름에 남긴다.
                 Text(
-                    text = valueText + (habit.unit?.let { " $it" } ?: ""),
-                    style = TextStyle(color = color, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-                    maxLines = 1
+                    text = valueText,
+                    style = TextStyle(color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                    maxLines = 1,
+                    modifier = GlanceModifier.semantics { contentDescription = valueText + (habit.unit?.let { " $it" } ?: "") }
                 )
             } else if (outcome == RecordOutcome.SKIPPED) {
                 Text(
                     text = "–",
-                    style = TextStyle(color = HabitWidgets.Colors.skip, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                    style = TextStyle(color = HabitWidgets.Colors.skip, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
                     maxLines = 1
                 )
             } else {
@@ -179,9 +189,10 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
                     provider = ImageProvider(if (completed) R.drawable.ic_widget_check else R.drawable.ic_widget_close),
                     contentDescription = if (completed) "완료" else "미완료",
                     colorFilter = ColorFilter.tint(if (completed) (if (fillTile) onTile else accentInk) else HabitWidgets.Colors.inkDisabled),
-                    modifier = GlanceModifier.size(26.dp)
+                    modifier = GlanceModifier.size(22.dp)
                 )
             }
+          }
             Spacer(modifier = GlanceModifier.height(3.dp))
             Text(
                 text = habit.title,
@@ -225,3 +236,46 @@ class ToggleCheckAction : ActionCallback {
         HabitWidgets.updateAll(context)
     }
 }
+
+/** 점수 고리 크기 · 굵기. 고리 비트맵은 흰색이고 색은 tint로 입힌다([WidgetBitmaps]). */
+private const val RING_DP = 42
+private const val RING_STROKE_DP = 3.5f
+
+/**
+ * 레퍼런스 1×1 체크처럼 표시 둘레에 습관 점수 고리를 두른다. 점수는 앱 상세 «EMA 점수»와 같은 값(조건 9).
+ * 읽기 이름 «점수 N점»으로 화면 읽기 · 자동 대조(uiautomator)가 값을 본다.
+ */
+@Composable
+private fun ScoreRing(score: Float, ringColor: ColorProvider, trackColor: ColorProvider, content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val density = context.resources.displayMetrics.density
+    val sizePx = (RING_DP * density).toInt()
+    val strokePx = RING_STROKE_DP * density
+    val fraction = scoreToFraction(score)
+    val points = scoreLabel(score)
+    Box(modifier = GlanceModifier.size(RING_DP.dp), contentAlignment = Alignment.Center) {
+        Image(
+            provider = ImageProvider(WidgetBitmaps.ring(sizePx, strokePx, 1f)),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(trackColor),
+            modifier = GlanceModifier.size(RING_DP.dp)
+        )
+        if (fraction > 0f) {
+            Image(
+                provider = ImageProvider(WidgetBitmaps.ring(sizePx, strokePx, fraction)),
+                contentDescription = "점수 ${points}점",
+                colorFilter = ColorFilter.tint(ringColor),
+                modifier = GlanceModifier.size(RING_DP.dp)
+            )
+        } else {
+            Box(modifier = GlanceModifier.size(1.dp).semantics { contentDescription = "점수 ${points}점" }) {}
+        }
+        content()
+    }
+}
+
+/** 고리 채움(0..1). 홈 목록 고리(`scoreToRingProgress`)와 같은 규칙. */
+internal fun scoreToFraction(score: Float): Float = if (score.isNaN()) 0f else (score / 100f).coerceIn(0f, 1f)
+
+/** 앱 상세 도넛의 «N점»과 같은 정수(소수 버림 · `Float.toInt()`). */
+internal fun scoreLabel(score: Float): Int = if (score.isNaN()) 0 else score.toInt()

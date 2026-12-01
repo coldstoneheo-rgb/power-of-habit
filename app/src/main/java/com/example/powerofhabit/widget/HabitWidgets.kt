@@ -206,5 +206,8 @@ object HabitWidgets {
         /** 습관색으로 채운 타일(낮 · 밤 같은 원색)과 그 위의 잉크. */
         fun fill(accent: Color): ColorProvider = ColorProvider(accent)
         fun onAccent(accent: Color): ColorProvider = ColorProvider(WidgetPalette.dark.onAccent(accent))
+
+        /** 습관색 타일 위 점수 고리의 트랙(onAccent 28%). */
+        fun onAccentTrack(accent: Color): ColorProvider = ColorProvider(WidgetPalette.dark.onAccent(accent).copy(alpha = 0.28f))
     }
 }
