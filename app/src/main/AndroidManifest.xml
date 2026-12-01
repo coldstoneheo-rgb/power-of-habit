@@ -84,7 +84,7 @@
                 android:resource="@xml/widget_today_info" />
         </receiver>
 
-        <!-- 레퍼런스 6종 ② 이력(습관 하나 · 13주 칸 격자) -->
+        <!-- 레퍼런스 6종 ② 이력(습관 하나 · 10주 칸 격자) -->
         <receiver
             android:name=".widget.HistoryWidgetReceiver"
             android:exported="true"

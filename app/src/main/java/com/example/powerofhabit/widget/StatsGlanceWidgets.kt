@@ -135,7 +135,10 @@ private fun cellColor(status: String, accent: Color): ColorProvider = when (stat
 
 // ───────────────────────── ② 이력 ─────────────────────────
 
-/** 레퍼런스 «이력»: 최근 주들을 열로, 요일을 행으로 놓은 칸 격자(앱 상세 «빈도 히트맵»의 위젯판). 2×2 = 13주. */
+/**
+ * 레퍼런스 «이력»: 최근 주들을 열로, 요일을 행으로 놓은 칸 격자(앱 상세 «빈도 히트맵»의 위젯판).
+ * 10주 = Glance Row/Column 자식 상한(10)과 같다 — 13주로 두었더니 앞(오래된) 10주만 그려졌다(2026-12-02 에뮬레이터).
+ */
 class HistoryGlanceWidget : StatsGlanceWidget(StatsKind.HISTORY) {
     @Composable
     override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
@@ -161,7 +164,7 @@ class HistoryGlanceWidget : StatsGlanceWidget(StatsKind.HISTORY) {
         }
     }
 
-    companion object { const val HISTORY_WEEKS = 13 }
+    companion object { const val HISTORY_WEEKS = 10 }
 }
 
 class HistoryWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -218,8 +221,11 @@ class TargetGoalGlanceWidget : StatsGlanceWidget(StatsKind.TARGET) {
         Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             StatBar("오늘", t.todayText, t.todayFraction, HabitWidgets.Colors.accent(accent))
             Spacer(modifier = GlanceModifier.height(6.dp))
-            StatBar(t.periodLabel, t.periodText, t.periodFraction, HabitWidgets.Colors.accent(accent))
-            Spacer(modifier = GlanceModifier.height(6.dp))
+            // 매일 습관은 «이번 기간» = 오늘이라 첫 줄과 겹친다 — 그때는 빼고 이번 달만.
+            if (t.periodLabel != "오늘") {
+                StatBar(t.periodLabel, t.periodText, t.periodFraction, HabitWidgets.Colors.accent(accent))
+                Spacer(modifier = GlanceModifier.height(6.dp))
+            }
             StatBar("이번 달", "${(t.monthFraction * 100).toInt()}%", t.monthFraction, HabitWidgets.Colors.partial(accent))
         }
     }

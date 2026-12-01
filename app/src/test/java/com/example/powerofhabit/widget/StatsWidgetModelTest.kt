@@ -32,8 +32,9 @@ class StatsWidgetModelTest {
 
     @Test
     fun historyGrid_weeksAsColumns_sundayFirst_futureNull() {
-        val g = StatsWidgetModel.historyGrid(habit(), listOf(rec(today), rec(today.minusDays(1), "FAILED")), today, 13)
-        assertEquals(13, g.size)
+        val g = StatsWidgetModel.historyGrid(habit(), listOf(rec(today), rec(today.minusDays(1), "FAILED")), today, HistoryGlanceWidget.HISTORY_WEEKS)
+        assertTrue("Glance Row 자식 상한 10", HistoryGlanceWidget.HISTORY_WEEKS <= 10)
+        assertEquals(HistoryGlanceWidget.HISTORY_WEEKS, g.size)
         assertTrue(g.all { it.size == 7 })
         val last = g.last() // 이번 주(일 11-29 … 토 12-05)
         assertEquals("SUCCESS", last[3])  // 수 12-02
