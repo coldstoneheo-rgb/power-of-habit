@@ -7,7 +7,7 @@ import com.example.powerofhabit.ui.theme.DarkTokens
 import com.example.powerofhabit.ui.theme.HabitColorTokens
 import com.example.powerofhabit.ui.theme.LightTokens
 import com.example.powerofhabit.ui.theme.PremiumMatteColors
-import com.example.powerofhabit.ui.theme.parseHabitColorOr
+import com.example.powerofhabit.ui.theme.HabitOrange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,7 +25,8 @@ import java.io.File
 class WidgetPaletteTest {
 
     private val habitColors: List<Pair<String, Color>> =
-        listOf(HabitEntity.DEFAULT_THEME_COLOR_HEX to parseHabitColorOr(HabitEntity.DEFAULT_THEME_COLOR_HEX, DarkTokens.primary)) +
+        // JVM 시험에서는 android.graphics.Color.parseColor가 0을 돌려주므로 기본색은 상수로 둔다(HabitEntity ↔ HabitOrange 일치는 DefaultHabitColorTest)
+        listOf(HabitEntity.DEFAULT_THEME_COLOR_HEX to HabitOrange) +
             PremiumMatteColors
 
     private fun ratio(fg: Color, bg: Color) = HabitColorTokens.contrastRatio(fg, bg)
@@ -130,7 +131,7 @@ class WidgetPaletteTest {
         sb.appendLine("잉크(밤 · 지금): ink ${f2(ratio(dark.ink, db))} · inkMuted ${f2(ratio(dark.inkMuted, db))} · inkDisabled ${f2(ratio(dark.inkDisabled, db))} · fail ${f2(ratio(dark.fail, db))}")
         sb.appendLine("앱 라이트 토큰을 그대로 쓰면(참고): textSecondary ${f2(ratio(LightTokens.textSecondary, lb))} · textDisabled ${f2(ratio(LightTokens.textDisabled, lb))}")
         val out = File("build/reports/widget-contrast.md")
-        out.parentFile.mkdirs()
+        out.parentFile?.mkdirs()
         out.writeText(sb.toString())
         println(sb)
     }
