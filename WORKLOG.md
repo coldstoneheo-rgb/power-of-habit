@@ -11,6 +11,23 @@
 ```yaml
 date: 2026-12-01
 project: power-of-habit
+agent: claude-code (LC TASK-2026-1201 릴리스 유지 검사 dex 대조 · 위젯 실측 보강)
+summary: verifyReleaseKeeps를 R8 seeds → 결과 dex(dexdump) 대조로 바꿔 머지(#67), 재실행 · bundleRelease에서도 반드시 돌게 하는 후속 PR · #66 7 ~ 9 코드 · 에뮬레이터 실측은 인계
+status: on_track
+progress: "#67 → f5f2ec4 · 규칙 뺀 빌드 2회 연속 실패(2회차 R8 FROM-CACHE) · bundleRelease에서 검사 41개 + Worker 5개 통과 · 단위 시험 132/0"
+changes: ["#67 → f5f2ec4", "#65 daec72e(REPORT 닫기 · main merge)", "#66 02e4366(7 ~ 9 · main merge)", "이 PR — 검사 매번 실행 · 범위 보강 · REPORT · WORKLOG"]
+next: 다음 창 — 짝 빌드 → 업데이트 덮어쓰기 · API 30 · 10번 실측(REPORT «인계») → #65 · #66 게이트
+blockers: 없음(서명 · 업로드는 이 묶음 밖)
+learning_need: Gradle finalizedBy는 앞 태스크가 일을 안 하면(UP-TO-DATE) 건너뛸 수 있다 — 배포 검사는 결과물을 만드는 태스크의 dependsOn으로 건다
+```
+## 의미
+테스터 12명에게 나갈 서명 빌드가 «위젯이 깨지는 결과물»이면 이제 빌드 단계에서 멈춘다 — 재실행 · 캐시 · 번들 경로 모두.
+
+---
+
+```yaml
+date: 2026-12-01
+project: power-of-habit
 agent: claude-code (LC TASK-2026-1201 머지·서명 준비 · 창 power-of-habit-2f)
 summary: 위젯 수리 #59 · 업로드 준비 #60 머지 → 서명 빌드 직전까지 준비(처리방침 사실 확인 · 🏆 이름 draft #61 · 사용자 손 1쪽 · 남은 worktree 폴더 정리)
 status: on_track
