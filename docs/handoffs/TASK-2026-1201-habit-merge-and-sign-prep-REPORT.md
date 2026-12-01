@@ -25,6 +25,8 @@
 - [x] 서명 명령 확정(위 5의 A줄은 폐기): `scripts/sign-release.sh --expect 2466418161c100b39745167bdca93daabf5296bb` · versionCode 102
   - 보내기 전 확인: 가지 main · HEAD=origin/main · 빌드 파일 미커밋 0 · `--check-only --expect 2466418…` → «[커밋] 확인 끝» EXIT=0
 
+- [ ] 처리방침 개정 PR #63(head `7885c4e` · LC PASS-관찰): **머지 = 콘솔에서 versionCode 102 테스터 게시(검토 통과) 확인 직후** → `docs/privacy/DEPLOY.md` §5로 gh-pages 게시. 그날이 12-01이 아니면 시행일 고쳐 push → 재게이트. 89는 로그인 파일을 백업에서 빼지 않으므로 그 전 게시 금지.
+
 ## 멈춘 곳(발주서 «멈출 곳»)
 - (a) 콘솔 쓰기 · AAB 업로드 · 검토 보내기 · 처리방침 게시 — 하지 않음(사용자 지시 전)
 - (b) #61 머지 — 사용자 «🏆 같이» 답 + LC 게이트 대기
