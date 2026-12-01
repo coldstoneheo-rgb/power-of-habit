@@ -18,6 +18,13 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 /** Glance 위젯은 Hilt 주입을 받지 못하므로 EntryPoint로 저장소를 꺼낸다. */
 @EntryPoint
@@ -79,6 +86,16 @@ object HabitWidgets {
             } catch (e: Exception) {
                 Log.w(TAG, "widget update failed for id=$id", e)
             }
+        }
+    }
+
+    /** 오늘 날짜를 내보내고 자정 1초 뒤에 다음 날을 다시 내보낸다(세션이 살아 있는 동안 위젯의 «오늘» 갱신). */
+    fun todayFlow(): Flow<LocalDate> = flow {
+        while (true) {
+            val today = LocalDate.now()
+            emit(today)
+            val nextMidnight = LocalDateTime.of(today.plusDays(1), LocalTime.MIDNIGHT)
+            delay(Duration.between(LocalDateTime.now(), nextMidnight).toMillis().coerceAtLeast(0) + 1_000)
         }
     }
 

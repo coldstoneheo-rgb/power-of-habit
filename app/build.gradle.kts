@@ -299,3 +299,34 @@ tasks.register("copyApkToGoogleDrive") {
 tasks.matching { it.name == "assembleDebug" || it.name == "assembleRelease" }.all {
     finalizedBy("copyApkToGoogleDrive")
 }
+
+// ---------------------------------------------------------------------------
+// 재발 방지(2026-12-01 위젯 로딩 멈춤): 릴리스 R8 뒤에 «이름으로 만들어지는 클래스»의 생성자가 남았는지 확인한다.
+// WorkManager InputMerger · Glance ActionCallback은 클래스 이름 → 인자 없는 생성자로 만들어진다. 생성자가 지워지면
+// 기기에서 위젯이 로딩 고리에서 멈추거나 탭이 무시된다(디버그 빌드 · 단위 시험으로는 보이지 않는다).
+// ---------------------------------------------------------------------------
+val releaseSeeds = layout.projectDirectory.file("build/outputs/r8/release-seeds.txt")
+val requiredReleaseSeeds = listOf(
+    "androidx.work.OverwritingInputMerger: OverwritingInputMerger()",
+    "com.example.powerofhabit.widget.ToggleCheckAction: ToggleCheckAction()"
+)
+val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
+    description = "R8 seeds에 위젯 · WorkManager가 이름으로 만드는 클래스의 생성자가 남았는지 확인"
+    val seedsFile = releaseSeeds.asFile
+    val required = requiredReleaseSeeds
+    doLast {
+        if (!seedsFile.exists()) throw GradleException("R8 seeds 파일이 없습니다: $seedsFile (proguard-rules.pro -printseeds)")
+        val lines = seedsFile.readLines().map { it.trim() }.toSet()
+        val missing = required.filterNot { it in lines }
+        if (missing.isNotEmpty()) {
+            throw GradleException("R8이 생성자를 지웠습니다 — 위젯이 로딩에서 멈춥니다: $missing (proguard-rules.pro keep 규칙 확인)")
+        }
+        println("verifyReleaseKeeps: ${required.size}개 생성자 유지 확인")
+    }
+}
+tasks.matching { it.name == "minifyReleaseWithR8" }.all {
+    // 지난 빌드의 seeds로 통과하지 않도록 R8 직전에 지운다(R8이 새로 쓴 파일만 검사).
+    val staleSeeds = releaseSeeds.asFile
+    doFirst { staleSeeds.delete() }
+    finalizedBy(verifyReleaseKeeps)
+}

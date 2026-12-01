@@ -11,6 +11,23 @@
 ```yaml
 date: 2026-12-01
 project: power-of-habit
+agent: claude-code (LC TASK-2026-1201-habit-widget-stuck-loading · 창 power-of-habit-01)
+summary: 홈 위젯 로딩 멈춤 — 릴리스 R8에서 WorkManager InputMerger · Glance ActionCallback 생성자가 지워진 것 + 위젯이 습관 선택을 세션당 한 번만 읽던 것을 고침 · 레퍼런스 위젯 조사표
+status: on_track
+progress: "R8 릴리스 APK 에뮬레이터 재현(logcat Could not create Input Merger) → 수정 뒤 (a)~(e) 통과 · 캡처 13장 · assembleRelease + verifyReleaseKeeps exit 0 · 음성 시험 FAILED 확인 · testDebugUnitTest 131/0"
+changes: ["이 PR — proguard keep 2 · 위젯 2개 composition 안 읽기 · verifyReleaseKeeps · WidgetSessionReadTest · WIDGET-REFERENCE · DEVICE-QA · REPORT"]
+next: 게이트 → 머지 → 새 서명 빌드 · 비공개 업로드(사용자) → 실기기 06 · 07
+blockers: 없음(업로드는 사용자 손)
+learning_need: 이름으로 만들어지는 클래스(WorkManager · Glance 콜백)는 R8 full mode에서 생성자가 지워질 수 있다 — 위젯은 반드시 릴리스 빌드로 확인한다
+```
+## 의미
+비공개 테스터 12명이 보는 위젯이 새 빌드부터 바로 그려지고 눌리며, 같은 고장은 릴리스 빌드 단계에서 멈춰 다시 나가지 않는다.
+
+---
+
+```yaml
+date: 2026-12-01
+project: power-of-habit
 agent: claude-code (LC TASK-2026-1201-habit-tester-count-and-schedule · 창 power-of-habit-01)
 summary: 콘솔(읽기만) 실측 — 비공개 테스트 참여자 12명 도달(«현재 1일 동안 … 12명», T0 ≈ 11-30) → 권장 신청 12-15 · 통상 공개 12-29(여유 +3일)
 status: on_track

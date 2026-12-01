@@ -2,6 +2,9 @@ package com.example.powerofhabit.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -18,8 +21,8 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -38,9 +41,14 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.example.powerofhabit.R
+import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.data.local.HabitEntity
 import com.example.powerofhabit.domain.RecordOutcomes
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -52,24 +60,45 @@ class CalendarGlanceWidget : GlanceAppWidget() {
 
     override val stateDefinition = PreferencesGlanceStateDefinition
 
+    /** 상태 · DB는 provideContent 안에서 읽는다 — 까닭은 [CheckGlanceWidget.provideGlance]. */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val prefs = getAppWidgetState(context, PreferencesGlanceStateDefinition, id)
-        val habitId = prefs[HabitWidgets.HABIT_ID]
         val repo = context.widgetRepository()
-        val habit = habitId?.let { repo.getHabitById(it).first() }
-        val today = LocalDate.now()
-        val month = YearMonth.from(today)
-        // 이번 달 범위만 읽는다(전체 이력 파싱 방지).
-        val statusByDate = habit?.let { h ->
-            WidgetCalendarModel.statusByDate(
-                repo.getRecordsForHabitBetween(h.habitId, month.atDay(1).toString(), month.atEndOfMonth().toString())
-                    .first().map { it.date to RecordOutcomes.of(h.habitType, it.status, it.inputValue, h.targetValue, h.targetType).name }
-            )
-        }.orEmpty()
-        val grid = WidgetCalendarModel.monthGrid(month, statusByDate)
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        provideContent { CalendarContent(habit, month, grid, today, appWidgetId) }
+        provideContent {
+            val habitId = currentState(HabitWidgets.HABIT_ID)
+            val data by remember(habitId) { calendarData(repo, habitId) }.collectAsState(initial = null)
+            val loaded = data
+            if (loaded == null) {
+                Box(modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_bg))) {}
+            } else {
+                CalendarContent(loaded.habit, loaded.month, loaded.grid, loaded.today, appWidgetId)
+            }
+        }
     }
+
+    private data class CalendarData(val habit: HabitEntity?, val month: YearMonth, val grid: List<List<CalendarCell?>>, val today: LocalDate)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun calendarData(repo: DataRepository, habitId: Int?): Flow<CalendarData> =
+        HabitWidgets.todayFlow().flatMapLatest { today ->
+            val month = YearMonth.from(today)
+            if (habitId == null) {
+                flowOf(CalendarData(null, month, WidgetCalendarModel.monthGrid(month, emptyMap()), today))
+            } else {
+                // 이번 달 범위만 읽는다(전체 이력 파싱 방지).
+                combine(
+                    repo.getHabitById(habitId),
+                    repo.getRecordsForHabitBetween(habitId, month.atDay(1).toString(), month.atEndOfMonth().toString())
+                ) { habit, records ->
+                    val statusByDate = habit?.let { h ->
+                        WidgetCalendarModel.statusByDate(
+                            records.map { it.date to RecordOutcomes.of(h.habitType, it.status, it.inputValue, h.targetValue, h.targetType).name }
+                        )
+                    }.orEmpty()
+                    CalendarData(habit, month, WidgetCalendarModel.monthGrid(month, statusByDate), today)
+                }
+            }
+        }
 }
 
 class CalendarWidgetReceiver : GlanceAppWidgetReceiver() {
