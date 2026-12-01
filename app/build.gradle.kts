@@ -332,6 +332,9 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
     val dexdump = dexdumpExe.get()
     val extra = requiredReleaseNoArgCtorsExtra
     val namespaceName = android.namespace ?: ""
+    fun listProp(n: String) = (project.findProperty(n) as String?).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val dropCtors = listProp("verifyReleaseKeeps.dropCtors")
+    val dropClasses = listProp("verifyReleaseKeeps.dropClasses")
     // 출력이 없는 태스크라 UP-TO-DATE가 되지 않는다 — 불릴 때마다 돈다.
     // 순서: R8 · 패키징 Manifest 뒤. 결과물을 만드는 쪽(packageRelease · bundle)이 이 태스크에 의존한다(아래).
     dependsOn("minifyReleaseWithR8", "processReleaseManifestForPackage")
@@ -373,6 +376,7 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
 
         // 2) dex: 클래스별 생성자(서명 → public 여부) · 상위 클래스 · abstract 여부
         val ctors = HashMap<String, HashMap<String, Boolean>>()
+        val allClasses = HashSet<String>() // 생성자 유무와 상관없이 dex에 든 모든 클래스
         val superOf = HashMap<String, String>()
         val abstractClasses = HashSet<String>()
         val nameRe = Regex("""^name\s*:\s*'(.*)'$""")
@@ -387,7 +391,7 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
             proc.inputStream.bufferedReader().forEachLine { raw ->
                 val line = raw.trim()
                 when {
-                    line.startsWith("Class descriptor") -> { current = cls(line); inClassHeader = true; state = 0 }
+                    line.startsWith("Class descriptor") -> { current = cls(line).also { allClasses += it }; inClassHeader = true; state = 0 }
                     inClassHeader && line.startsWith("Access flags") -> {
                         if (line.contains("ABSTRACT") || line.contains("INTERFACE")) current?.let { abstractClasses += it }
                     }
@@ -406,6 +410,14 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
             if (proc.waitFor() != 0) throw GradleException("dexdump 실패: $dex")
         }
 
+        // 고장 주입(검사가 실제로 잡는지 증명용 · 평소 빌드에서는 비어 있다): R8이 생성자만 지운 꼴 · 클래스째 지운 꼴을 흉내 낸다.
+        //   -PverifyReleaseKeeps.dropCtors=a.B,c.D  → 그 클래스의 생성자 전부를 없는 것으로 본다
+        //   -PverifyReleaseKeeps.dropClasses=a.B    → 그 클래스를 dex에 없는 것으로 본다
+        for (c in dropCtors) ctors.remove(c)
+        for (c in dropClasses) { ctors.remove(c); allClasses.remove(c); superOf.remove(c) }
+        if (dropCtors.isNotEmpty() || dropClasses.isNotEmpty())
+            logger.quiet("verifyReleaseKeeps: 고장 주입 — 생성자 제거 $dropCtors · 클래스 제거 $dropClasses")
+
         // 3) 판정
         val noArgRequired = (components + appLevel + initializers + extra).toSortedSet()
         val missing = noArgRequired.filterNot { ctors[it]?.containsKey("()V") == true }
@@ -422,17 +434,26 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
             return false
         }
         val workerSig = "(Landroid/content/Context;Landroidx/work/WorkerParameters;)V"
-        val workers = ctors.keys.filter { it !in abstractClasses && isWorker(it) }.sorted()
+        // 후보는 dex의 «모든» 클래스에서 고른다 — 생성자가 하나도 없는(R8이 생성자만 지운) Worker도 후보에 들어 실패로 잡힌다.
+        val workers = allClasses.filter { it !in abstractClasses && isWorker(it) }.sorted()
         val badWorkers = workers.filterNot { ctors[it]?.containsKey(workerSig) == true }
-        if (missing.isNotEmpty() || notPublic.isNotEmpty() || badWorkers.isNotEmpty()) {
+        // Worker를 0개로 잡았거나 Glance가 반드시 쓰는 SessionWorker가 없으면 판정 근거가 빈 것이다
+        val requiredWorker = "androidx.glance.session.SessionWorker"
+        val workerGap = buildList {
+            if (workers.isEmpty()) add("dex에서 Worker를 0개 잡았습니다(상위 클래스 추적 · dexdump 형식 확인)")
+            if (requiredWorker !in workers) add("$requiredWorker 가 dex의 Worker 목록에 없습니다")
+        }
+        if (missing.isNotEmpty() || notPublic.isNotEmpty() || badWorkers.isNotEmpty() || workerGap.isNotEmpty()) {
             throw GradleException(
                 "R8 결과 dex 검사 실패 — 위젯이 로딩에서 멈추거나 탭이 무시됩니다 (proguard-rules.pro keep 규칙 확인)\n" +
                     "  클래스(원래 이름) 또는 인자 없는 생성자 없음: $missing\n" +
                     "  생성자가 public이 아닌 Manifest 구성요소: $notPublic\n" +
-                    "  (Context, WorkerParameters) 생성자가 없는 Worker: $badWorkers"
+                    "  (Context, WorkerParameters) 생성자가 없는 Worker: $badWorkers\n" +
+                    "  Worker 근거: $workerGap"
             )
         }
-        logger.lifecycle(
+        // quiet 수준 — scripts/sign-release.sh의 -q 빌드 로그에도 통과 줄이 남는다
+        logger.quiet(
             "verifyReleaseKeeps: dex ${dexFiles.size}개에서 ${noArgRequired.size}개 클래스 · 인자 없는 생성자 확인 " +
                 "(Manifest 구성요소 ${components.size} + application ${appLevel.size} + startup ${initializers.size} + 손 목록 ${extra.size}) · " +
                 "Worker ${workers.size}개 (Context, WorkerParameters) 생성자 확인 $workers"
@@ -446,6 +467,17 @@ tasks.matching { it.name == "minifyReleaseWithR8" }.all {
 }
 // 결과물을 만드는 쪽이 검사에 의존한다 — R8이 UP-TO-DATE · FROM-CACHE여도, 검사가 실패한 직후 다시 쳐도 검사가 돈다.
 // (예전 finalizedBy는 R8이 일을 하지 않으면 건너뛰어질 수 있었다.) APK = packageRelease · AAB = signReleaseBundle 경로.
-tasks.matching { it.name in setOf("packageRelease", "signReleaseBundle", "packageReleaseBundle") }.all {
+val releaseOutputTasks = setOf("packageRelease", "signReleaseBundle", "packageReleaseBundle")
+tasks.matching { it.name in releaseOutputTasks }.all {
     dependsOn(verifyReleaseKeeps)
+}
+// AGP가 위 태스크 이름을 바꾸면 dependsOn이 아무 데도 걸리지 않아 검사가 조용히 꺼진다 — R8이 도는 빌드에 검사가 없으면 멈춘다.
+gradle.taskGraph.whenReady {
+    val names = allTasks.filter { it.project.path == ":app" }.map { it.name }.toSet()
+    if ("minifyReleaseWithR8" in names && "verifyReleaseKeeps" !in names) {
+        throw GradleException(
+            "minifyReleaseWithR8이 실행 그래프에 있는데 verifyReleaseKeeps가 없습니다 — " +
+                "결과물 태스크 이름($releaseOutputTasks)이 바뀌었는지 확인하세요"
+        )
+    }
 }
