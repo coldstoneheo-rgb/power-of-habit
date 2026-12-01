@@ -8,10 +8,26 @@ import com.example.powerofhabit.domain.RecordOutcomes
 /** «오늘 목록» 위젯의 줄 모델(순수 · 단위 시험 대상). 판정은 다른 렌더러와 같은 [RecordOutcomes.of]. */
 object TodayListModel {
 
-    data class Row(val habit: HabitEntity, val outcome: RecordOutcome, val isValue: Boolean, val valueText: String?)
+    /**
+     * [valueText] = 줄 오른쪽 값(수치형만 · 건너뜀 줄은 없음 — 머리 «–»와 값 «–»가 한 줄에 겹치지 않게).
+     * [valueSpoken] = 값이 «–»(이하 목표 미기록)일 때 화면 읽기가 읽을 말. 그 밖에는 null(보이는 글자를 그대로 읽는다).
+     */
+    data class Row(
+        val habit: HabitEntity,
+        val outcome: RecordOutcome,
+        val isValue: Boolean,
+        val valueText: String?,
+        val valueSpoken: String? = null
+    )
 
+    /**
+     * 머리 줄 «n/m»: n = 완료 · m = 오늘 판정 대상. 건너뜀은 분자에도 분모에도 넣지 않는다 —
+     * 앱 통계와 같은 규칙(`HabitStatsCalculator.evaluatePeriod`: 건너뜀만 있는 날은 성공도 실패도 아닌 NEUTRAL).
+     * 앱 메인 화면에는 하루 완료 수 표시가 없어 이 규칙을 기준으로 삼는다.
+     */
     data class Day(val date: String, val rows: List<Row>) {
         val doneCount: Int get() = rows.count { it.outcome == RecordOutcome.SUCCESS }
+        val countedTotal: Int get() = rows.count { it.outcome != RecordOutcome.SKIPPED }
     }
 
     /** 줄 순서. 기본은 앱 메인과 같은 순서. [PENDING_FIRST] = 안 한 것 먼저(완료 · 건너뜀은 아래로, 같은 무리 안은 앱 순서). */
@@ -26,11 +42,15 @@ object TodayListModel {
         val rows = habits.map { h ->
             val r = byHabit[h.habitId]
             val isValue = h.habitType == "VALUE"
+            val outcome = RecordOutcomes.of(h.habitType, r?.status, r?.inputValue, h.targetValue, h.targetType)
+            val showValue = isValue && outcome != RecordOutcome.SKIPPED
+            val missingDash = showValue && r?.inputValue == null && RecordOutcomes.isAtMost(h.targetType)
             Row(
                 habit = h,
-                outcome = RecordOutcomes.of(h.habitType, r?.status, r?.inputValue, h.targetValue, h.targetType),
+                outcome = outcome,
                 isValue = isValue,
-                valueText = if (isValue) valueText(h, r?.inputValue) else null
+                valueText = if (showValue) valueText(h, r?.inputValue) else null,
+                valueSpoken = if (missingDash) "아직 값 없음" else null
             )
         }
         val ordered = when (order) {

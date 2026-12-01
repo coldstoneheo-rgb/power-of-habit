@@ -36,6 +36,8 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
@@ -115,14 +117,20 @@ private fun TodayListContent(day: TodayListModel.Day, appWidgetId: Int) {
                 maxLines = 1
             )
             Spacer(modifier = GlanceModifier.defaultWeight())
-            if (day.rows.isNotEmpty()) {
+            // n/m: 건너뜀은 분자 · 분모 모두에서 뺀다(TodayListModel.Day 주석). 모두 건너뜀이면 숫자를 쓰지 않는다.
+            if (day.countedTotal > 0) {
                 Text(
-                    text = "${day.doneCount}/${day.rows.size}",
+                    text = "${day.doneCount}/${day.countedTotal}",
                     style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium),
-                    maxLines = 1
+                    maxLines = 1,
+                    modifier = GlanceModifier.semantics { contentDescription = "${day.countedTotal}개 중 ${day.doneCount}개 완료" }
                 )
             }
         }
+        // 머리 줄과 목록 사이 경계 — 스크롤한 첫 줄이 머리 줄에 붙어 보이지 않게(2026-12-01 다크 캡처 16번)
+        Spacer(modifier = GlanceModifier.height(4.dp))
+        Box(modifier = GlanceModifier.fillMaxWidth().height(1.dp).background(HabitWidgets.Colors.inkDisabled)) {}
+        Spacer(modifier = GlanceModifier.height(2.dp))
         if (day.rows.isEmpty()) {
             Box(modifier = GlanceModifier.fillMaxSize().clickable(openApp), contentAlignment = Alignment.Center) {
                 Text(
@@ -167,7 +175,9 @@ private fun TodayRow(context: Context, row: TodayListModel.Row, renderedDate: St
                 RecordOutcome.SKIPPED -> Text(
                     text = "–",
                     style = TextStyle(color = HabitWidgets.Colors.skip, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-                    maxLines = 1
+                    maxLines = 1,
+                    // 화면 읽기가 «줄표»가 아니라 뜻을 읽게(다른 표시의 contentDescription과 같은 낱말 무리)
+                    modifier = GlanceModifier.semantics { contentDescription = "건너뜀" }
                 )
                 // 기준미달(수치형): 작은 채운 점 — 빈 고리(미완료)와 모양이 다르다
                 RecordOutcome.PARTIAL -> Image(
@@ -205,7 +215,8 @@ private fun TodayRow(context: Context, row: TodayListModel.Row, renderedDate: St
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 ),
-                maxLines = 1
+                maxLines = 1,
+                modifier = row.valueSpoken?.let { spoken -> GlanceModifier.semantics { contentDescription = spoken } } ?: GlanceModifier
             )
         }
     }
