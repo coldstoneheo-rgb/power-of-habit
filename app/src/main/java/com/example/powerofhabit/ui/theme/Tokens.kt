@@ -112,7 +112,25 @@ data class HabitColorTokens(
             outlineVariant = lineStrong,
             error = statusError,
             onError = onAccent(statusError)
-        )
+        ).let { scheme ->
+            if (!isDark) scheme // 라이트는 그대로(2026-12-02 사용자: 라이트 테마는 바꾸지 않는다)
+            // 다크: M3 기본 보라(secondary · tertiary 계열)가 선택 칩 등에 새지 않게 골드 · 차콜 계단으로 묶는다
+            else scheme.copy(
+                secondary = primary,
+                onSecondary = onAccent(primary),
+                secondaryContainer = lerp(bgLayer3, primary, 0.22f),
+                onSecondaryContainer = textPrimary,
+                tertiary = primary,
+                onTertiary = onAccent(primary),
+                tertiaryContainer = lerp(bgLayer3, primary, 0.22f),
+                onTertiaryContainer = textPrimary,
+                primaryContainer = lerp(bgLayer3, primary, 0.22f),
+                onPrimaryContainer = textPrimary,
+                inverseSurface = textPrimary,
+                inverseOnSurface = bgBase,
+                inversePrimary = primary
+            )
+        }
     }
 
     companion object {

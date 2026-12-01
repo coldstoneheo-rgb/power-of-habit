@@ -12,6 +12,13 @@ import org.junit.Test
  */
 class DefaultHabitColorTest {
     @Test
+    fun windowBackground_matchesDarkBase() {
+        val xml = java.io.File("src/main/res/values/app_colors.xml").readText()
+        val hex = Regex("""<color name="app_window_bg">#([0-9A-Fa-f]{8})</color>""").find(xml)!!.groupValues[1]
+        assertEquals(DarkTokens.bgBase, Color(hex.toLong(16)))
+    }
+
+    @Test
     fun charcoalGoldSets_haveNoPureBlack_andMeetContrast() {
         val sets = listOf(CharcoalGoldSets.titanium, CharcoalGoldSets.magnesium, CharcoalGoldSets.graphite)
         for (t in sets) {
@@ -24,6 +31,11 @@ class DefaultHabitColorTest {
                 assertTrue(HabitColorTokens.contrastRatio(t.primary, bg) >= 4.5f) // 차콜 위 골드 글자
                 assertTrue(HabitColorTokens.contrastRatio(t.statusError, bg) >= 4.5f)
             }
+            // M3 기본 보라가 새지 않는다: 선택 칩(secondaryContainer) 위 글자 4.5:1
+            val scheme = t.toColorScheme()
+            assertTrue(HabitColorTokens.contrastRatio(scheme.onSecondaryContainer, scheme.secondaryContainer) >= 4.5f)
+            assertEquals(t.primary, scheme.secondary)
+            assertEquals(t.primary, scheme.tertiary)
             // 습관색은 다크에서 accentForText로 4.5:1까지 밝게 당긴다
             for ((hex, c) in PremiumMatteColors) {
                 val fixed = t.accentForText(c, t.bgLayer2)
