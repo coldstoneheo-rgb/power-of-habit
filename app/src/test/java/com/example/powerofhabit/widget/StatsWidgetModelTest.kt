@@ -67,4 +67,21 @@ class StatsWidgetModelTest {
         assertEquals(4, s.best)
         assertEquals(0.75f, s.currentFraction, 1e-6f)
     }
+
+    @Test
+    fun target_todayValue_period_month_likeDetail() {
+        val h = habit("VALUE", 8f).copy(unit = "cup")
+        val recs = listOf(rec(today, "COMPLETED", 6f), rec(today.minusDays(1), "COMPLETED", 9f))
+        val t = StatsWidgetModel.target(h, recs, today)
+        val st = com.example.powerofhabit.domain.stats.HabitStatsCalculator.compute(h, recs, today)
+        assertEquals("6 / 8 cup", t.todayText)
+        assertEquals(0.75f, t.todayFraction, 1e-6f)
+        assertEquals(st.currentPeriod.fraction, t.periodFraction, 1e-6f)
+        assertEquals(st.monthProgress, t.monthFraction, 1e-6f)
+        // 이하 목표: 값 ≤ 목표면 가득
+        val atMost = StatsWidgetModel.target(h.copy(targetType = "AT_MOST"), recs, today)
+        assertEquals(1f, atMost.todayFraction, 0f)
+        // 기록 없음
+        assertEquals("– / 8 cup", StatsWidgetModel.target(h, emptyList(), today).todayText)
+    }
 }

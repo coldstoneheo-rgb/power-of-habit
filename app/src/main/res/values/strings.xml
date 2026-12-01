@@ -10,4 +10,6 @@
     <string name="widget_history_description">최근 13주의 실행 기록을 칸으로 보여주는 2x2 위젯</string>
     <string name="widget_streak_label">습관 연속</string>
     <string name="widget_streak_description">현재 연속과 최고 연속을 막대로 보여주는 2x1 위젯(체크형 습관)</string>
+    <string name="widget_targetgoal_label">습관 목표</string>
+    <string name="widget_targetgoal_description">수치형 습관의 오늘 값과 기간 목표 진행을 막대로 보여주는 2x2 위젯</string>
 </resources>

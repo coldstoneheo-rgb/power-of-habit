@@ -65,4 +65,34 @@ object StatsWidgetModel {
         val st = HabitStatsCalculator.compute(habit, records, today)
         return Streak(st.currentStreak, st.maxStreak, st.streakUnit)
     }
+
+    data class Target(
+        val todayText: String,
+        val todayFraction: Float,
+        val periodLabel: String,
+        val periodText: String,
+        val periodFraction: Float,
+        val monthFraction: Float
+    )
+
+    /**
+     * 목표: 오늘 값/목표(이하 목표는 «값 ≤ 목표»면 가득) · 이번 기간 n/m회 · 이번 달 달성률 — 앱 상세 «목표 달성» 카드와 같은 계산.
+     */
+    fun target(habit: HabitEntity, records: List<HabitRecordEntity>, today: LocalDate): Target {
+        val st = HabitStatsCalculator.compute(habit, records, today)
+        val rec = records.firstOrNull { it.date == today.toString() }
+        val value = rec?.inputValue
+        val goal = habit.targetValue
+        val unit = habit.unit?.let { " $it" } ?: ""
+        val v = value?.let { RecordOutcomes.formatNumber(it) } ?: "–"
+        val todayText = if (goal != null) "$v / ${RecordOutcomes.formatNumber(goal)}$unit" else "$v$unit"
+        val todayFraction = when {
+            value == null || goal == null -> 0f
+            RecordOutcomes.isAtMost(habit.targetType) -> if (value <= goal) 1f else (goal / value).coerceIn(0f, 1f)
+            goal <= 0f -> 1f
+            else -> (value / goal).coerceIn(0f, 1f)
+        }
+        val p = st.currentPeriod
+        return Target(todayText, todayFraction, p.label, "${p.completed}/${p.required}회", p.fraction, st.monthProgress.coerceIn(0f, 1f))
+    }
 }

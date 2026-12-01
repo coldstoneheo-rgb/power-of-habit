@@ -204,3 +204,27 @@ class StreakGlanceWidget : StatsGlanceWidget(StatsKind.STREAK) {
 class StreakWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = StreakGlanceWidget()
 }
+
+// ───────────────────────── ④ 목표 ─────────────────────────
+
+/**
+ * 레퍼런스 «목표»(수치형만): 오늘 값 / 목표와 기간 진행 막대 — 앱 상세 «목표 달성» 카드와 같은 값
+ * (이번 달 달성률 = HabitStats.monthProgress · 이번 기간 = HabitStats.currentPeriod).
+ */
+class TargetGoalGlanceWidget : StatsGlanceWidget(StatsKind.TARGET) {
+    @Composable
+    override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
+        val t = StatsWidgetModel.target(habit, data.records, data.today)
+        Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            StatBar("오늘", t.todayText, t.todayFraction, HabitWidgets.Colors.accent(accent))
+            Spacer(modifier = GlanceModifier.height(6.dp))
+            StatBar(t.periodLabel, t.periodText, t.periodFraction, HabitWidgets.Colors.accent(accent))
+            Spacer(modifier = GlanceModifier.height(6.dp))
+            StatBar("이번 달", "${(t.monthFraction * 100).toInt()}%", t.monthFraction, HabitWidgets.Colors.partial(accent))
+        }
+    }
+}
+
+class TargetGoalWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = TargetGoalGlanceWidget()
+}

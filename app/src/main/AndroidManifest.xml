@@ -110,6 +110,19 @@
                 android:resource="@xml/widget_streak_info" />
         </receiver>
 
+        <!-- 레퍼런스 6종 ④ 목표(수치형만) -->
+        <receiver
+            android:name=".widget.TargetGoalWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_targetgoal_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_targetgoal_info" />
+        </receiver>
+
         <receiver
             android:name=".reminder.HabitReminderReceiver"
             android:enabled="true"
