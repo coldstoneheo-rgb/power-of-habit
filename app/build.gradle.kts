@@ -452,6 +452,14 @@ val verifyReleaseKeeps = tasks.register("verifyReleaseKeeps") {
                     "  Worker 근거: $workerGap"
             )
         }
+        // 고장 주입이 하나라도 켜진 실행은 판정이 통과해도 끝에서 반드시 실패한다(재게이트 관찰 A · 2026-12-02):
+        // 사슬 중간 상위 클래스를 빼면 Worker 후보에서 사라져 «통과»할 수 있으므로, 주입 실행의 통과는 근거가 될 수 없다.
+        if (dropCtors.isNotEmpty() || dropClasses.isNotEmpty()) {
+            throw GradleException(
+                "verifyReleaseKeeps: 고장 주입이 켜진 실행입니다(생성자 제거 $dropCtors · 클래스 제거 $dropClasses) — " +
+                    "검사가 위 주입을 실패로 잡지 못했습니다. 주입 실행은 통과로 끝나지 않습니다."
+            )
+        }
         // quiet 수준 — scripts/sign-release.sh의 -q 빌드 로그에도 통과 줄이 남는다
         logger.quiet(
             "verifyReleaseKeeps: dex ${dexFiles.size}개에서 ${noArgRequired.size}개 클래스 · 인자 없는 생성자 확인 " +
