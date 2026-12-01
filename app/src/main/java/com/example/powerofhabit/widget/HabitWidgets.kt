@@ -18,6 +18,7 @@ import androidx.glance.background
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.unit.ColorProvider
 import androidx.glance.color.ColorProvider as DayNight
 import com.example.powerofhabit.MainActivity
@@ -65,20 +66,30 @@ object HabitWidgets {
      * (실기기 관찰: 설정 후 30분 주기까지 미반영), AppWidgetManager에서 provider별 appWidgetId를 직접 나열해 하나씩 갱신한다.
      */
     suspend fun updateAll(context: Context) {
-        updateProvider(context, CheckWidgetReceiver::class.java, CheckGlanceWidget())
-        updateProvider(context, CalendarWidgetReceiver::class.java, CalendarGlanceWidget())
-        updateProvider(context, TodayListWidgetReceiver::class.java, TodayListGlanceWidget())
+        for ((receiver, make) in providers) updateProvider(context, receiver, make())
+    }
+
+    /** 위젯 종 등록 한 곳(receiver → 위젯). 새 종은 여기 · 매니페스트 · xml/widget_*_info에 함께 넣는다. */
+    private val providers: List<Pair<Class<out GlanceAppWidgetReceiver>, () -> GlanceAppWidget>> = listOf(
+        CheckWidgetReceiver::class.java to { CheckGlanceWidget() },
+        CalendarWidgetReceiver::class.java to { CalendarGlanceWidget() },
+        TodayListWidgetReceiver::class.java to { TodayListGlanceWidget() },
+        HistoryWidgetReceiver::class.java to { HistoryGlanceWidget() },
+    )
+
+    /** appWidgetId의 provider가 통계 위젯이면 그 종(설정 화면의 습관 유형 거르기용). */
+    fun statsKindOf(context: Context, appWidgetId: Int): StatsKind? {
+        val cls = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)?.provider?.className ?: return null
+        val widget = providers.firstOrNull { it.first.name == cls }?.second?.invoke()
+        return (widget as? StatsGlanceWidget)?.kind
     }
 
     /** 특정 appWidgetId 하나만 갱신(설정 액티비티에서 즉시 반영용). provider를 보고 어떤 위젯인지 결정한다. */
     suspend fun updateOne(context: Context, appWidgetId: Int) {
         val info = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)
-        val widget: GlanceAppWidget = when (info?.provider?.className) {
-            CheckWidgetReceiver::class.java.name -> CheckGlanceWidget()
-            CalendarWidgetReceiver::class.java.name -> CalendarGlanceWidget()
-            TodayListWidgetReceiver::class.java.name -> TodayListGlanceWidget()
-            else -> { updateAll(context); return }
-        }
+        val cls = info?.provider?.className
+        val widget: GlanceAppWidget = providers.firstOrNull { it.first.name == cls }?.second?.invoke()
+            ?: run { updateAll(context); return }
         try {
             widget.update(context, GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId))
         } catch (e: Exception) {

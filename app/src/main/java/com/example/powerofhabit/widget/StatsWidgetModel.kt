@@ -1,0 +1,56 @@
+package com.example.powerofhabit.widget
+
+import com.example.powerofhabit.data.local.HabitEntity
+import com.example.powerofhabit.data.local.HabitRecordEntity
+import com.example.powerofhabit.domain.RecordOutcomes
+import java.time.LocalDate
+
+/**
+ * 레퍼런스 6종 가운데 «습관 하나의 통계»를 보여 주는 홈 위젯들(이력 · 연속 · 목표 · 빈도 · 점수)의 공통 정의.
+ * 계산은 앱 상세 화면과 같은 함수(HabitStatsCalculator · RecordOutcomes)를 쓰고, 여기에는 위젯 모양에 맞춘 순수 변환만 둔다.
+ * 설계: docs/WIDGET-DESIGN-2026-12.md.
+ */
+enum class StatsKind(val label: String) {
+    HISTORY("이력"),
+    STREAK("연속"),
+    TARGET("목표"),
+    FREQUENCY("빈도"),
+    SCORE("점수");
+
+    /** 위젯 설정에서 고를 수 있는 습관 유형(레퍼런스와 같게: 연속 = 체크형만 · 목표 = 수치형만). */
+    fun accepts(habitType: String): Boolean = when (this) {
+        STREAK -> habitType != "VALUE"
+        TARGET -> habitType == "VALUE"
+        else -> true
+    }
+
+    /** 고를 습관이 없을 때 설정 화면 안내. */
+    val emptyHint: String
+        get() = when (this) {
+            STREAK -> "체크형 습관이 없습니다. 연속 위젯은 체크형 습관만 보여 줍니다."
+            TARGET -> "수치형 습관이 없습니다. 목표 위젯은 수치형 습관만 보여 줍니다."
+            else -> "등록된 습관이 없습니다. 앱에서 먼저 습관을 추가하세요."
+        }
+}
+
+object StatsWidgetModel {
+
+    /**
+     * 이력 격자: [weeks]개 주(열 · 왼쪽 = 오래됨) × 7일(행 · 일요일 = 0 — 앱 상세 «빈도 히트맵»과 같은 배치).
+     * 칸 값 = RecordOutcome 이름(SUCCESS · PARTIAL · NONE · SKIPPED) · 기록 없음 = "" · 오늘 뒤 = null(그리지 않음).
+     */
+    fun historyGrid(habit: HabitEntity, records: List<HabitRecordEntity>, today: LocalDate, weeks: Int): List<List<String?>> {
+        val byDate = records.associateBy { it.date }
+        val thisWeekStart = today.minusDays((today.dayOfWeek.value % 7).toLong())
+        val firstWeekStart = thisWeekStart.minusWeeks((weeks - 1).toLong())
+        return List(weeks) { w ->
+            List(7) { d ->
+                val date = firstWeekStart.plusWeeks(w.toLong()).plusDays(d.toLong())
+                if (date.isAfter(today)) null
+                else byDate[date.toString()]?.let {
+                    RecordOutcomes.of(habit.habitType, it.status, it.inputValue, habit.targetValue, habit.targetType).name
+                } ?: ""
+            }
+        }
+    }
+}

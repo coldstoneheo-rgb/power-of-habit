@@ -6,4 +6,6 @@
     <string name="widget_calendar_description">이번 달 실행 기록을 점으로 보여주는 2x2 위젯</string>
     <string name="widget_today_label">오늘 습관 목록</string>
     <string name="widget_today_description">오늘 할 습관을 위젯 하나에서 체크하는 4x2 위젯</string>
+    <string name="widget_history_label">습관 이력</string>
+    <string name="widget_history_description">최근 13주의 실행 기록을 칸으로 보여주는 2x2 위젯</string>
 </resources>

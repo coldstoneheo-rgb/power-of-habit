@@ -1,0 +1,57 @@
+package com.example.powerofhabit.widget
+
+import com.example.powerofhabit.data.local.HabitEntity
+import com.example.powerofhabit.data.local.HabitRecordEntity
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+
+class StatsWidgetModelTest {
+    private val today = LocalDate.of(2026, 12, 2) // 수요일
+    private fun habit(type: String = "CHECK", target: Float? = null) = HabitEntity(
+        habitId = 1, title = "Run", question = "", frequencyType = "DAILY", frequencyValue = "",
+        reminderTime = null, themeColor = "#C2B280", habitType = type, unit = null, targetValue = target, createdAt = 0L
+    )
+    private fun rec(date: LocalDate, status: String = "COMPLETED", value: Float? = null) =
+        HabitRecordEntity(habitId = 1, date = date.toString(), status = status, inputValue = value)
+
+    @Test
+    fun kinds_filterHabitTypes_likeReference() {
+        assertTrue(StatsKind.STREAK.accepts("CHECK"))
+        assertFalse(StatsKind.STREAK.accepts("VALUE"))
+        assertTrue(StatsKind.TARGET.accepts("VALUE"))
+        assertFalse(StatsKind.TARGET.accepts("CHECK"))
+        for (k in listOf(StatsKind.HISTORY, StatsKind.FREQUENCY, StatsKind.SCORE)) {
+            assertTrue(k.accepts("CHECK")); assertTrue(k.accepts("VALUE"))
+        }
+    }
+
+    @Test
+    fun historyGrid_weeksAsColumns_sundayFirst_futureNull() {
+        val g = StatsWidgetModel.historyGrid(habit(), listOf(rec(today), rec(today.minusDays(1), "FAILED")), today, 13)
+        assertEquals(13, g.size)
+        assertTrue(g.all { it.size == 7 })
+        val last = g.last() // 이번 주(일 11-29 … 토 12-05)
+        assertEquals("SUCCESS", last[3])  // 수 12-02
+        assertEquals("NONE", last[2])     // 화 12-01 실패
+        assertEquals("", last[0])         // 일 기록 없음
+        assertNull(last[4])               // 목 = 오늘 뒤
+        assertEquals("", g.first()[0])
+    }
+
+    @Test
+    fun everyStatsReceiver_isInManifest_withInfoXml() {
+        val manifest = File("src/main/AndroidManifest.xml").readText()
+        val src = File("src/main/java/com/example/powerofhabit/widget/HabitWidgets.kt").readText()
+        val registered = Regex("""(\w+WidgetReceiver)::class\.java to""").findAll(src).map { it.groupValues[1] }.toList()
+        assertTrue(registered.size >= 4)
+        for (r in registered) assertTrue("$r 매니페스트", ".widget.$r\"" in manifest)
+        // 매니페스트의 위젯 receiver는 모두 갱신 목록에도 있다(놓였는데 다시 안 그려지는 종 0)
+        val inManifest = Regex("""\.widget\.(\w+WidgetReceiver)""").findAll(manifest).map { it.groupValues[1] }.toSet()
+        assertEquals(inManifest, registered.toSet())
+    }
+}
