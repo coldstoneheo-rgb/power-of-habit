@@ -53,7 +53,7 @@ import kotlinx.coroutines.flow.flatMapLatest
  * «오늘 목록» 4×2 위젯(2026-12-01): 오늘 할 습관을 위젯 하나에 줄로 보여 준다 — 1×1을 여러 개 놓는 대신.
  * - 오늘 할 습관 = 앱 메인 목록과 같은 전체 습관 · 같은 순서(앱 메인도 주기로 거르지 않는다). 설정 화면 없음.
  * - 체크형 줄 누름 = 앱을 열지 않고 완료/해제([ToggleCheckAction] · 1×1과 같은 규칙) · 수치형 줄 누름 = 투명 입력 창([ValueInputActivity]).
- * - 상태는 모양 + 색을 함께 쓴다: 완료 ✓(습관색) · 미완료 빈 고리(회색) · 건너뜀 «–». 줄은 모두 같은 높이.
+ * - 상태는 모양 + 색을 함께 쓴다: 완료 ✓(습관색) · 기준미달 작은 점(어두운 습관색) · 미완료 빈 고리(회색) · 건너뜀 «–». 줄은 모두 같은 높이.
  * - 줄이 칸보다 많으면 위젯 안에서 스크롤(LazyColumn). 색은 [HabitWidgets.Colors](시스템 낮/밤).
  */
 class TodayListGlanceWidget : GlanceAppWidget() {
@@ -66,7 +66,7 @@ class TodayListGlanceWidget : GlanceAppWidget() {
             val data by remember { todayData(repo) }.collectAsState(initial = null)
             val loaded = data
             if (loaded == null) {
-                Box(modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_bg))) {}
+                Box(modifier = GlanceModifier.fillMaxSize().background(HabitWidgets.background(context))) {}
             } else {
                 TodayListContent(loaded, appWidgetId)
             }
@@ -101,7 +101,7 @@ private fun TodayListContent(day: TodayListModel.Day, appWidgetId: Int) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ImageProvider(R.drawable.widget_bg))
+            .background(HabitWidgets.background(context))
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         // 머리 줄: «오늘» + 완료 수. 누르면 앱.
@@ -168,6 +168,13 @@ private fun TodayRow(context: Context, row: TodayListModel.Row, renderedDate: St
                     text = "–",
                     style = TextStyle(color = HabitWidgets.Colors.skip, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
                     maxLines = 1
+                )
+                // 기준미달(수치형): 작은 채운 점 — 빈 고리(미완료)와 모양이 다르다
+                RecordOutcome.PARTIAL -> Image(
+                    provider = ImageProvider(R.drawable.widget_dot),
+                    contentDescription = "기준미달",
+                    colorFilter = ColorFilter.tint(HabitWidgets.Colors.partial(accent)),
+                    modifier = GlanceModifier.size(10.dp)
                 )
                 else -> Image(
                     provider = ImageProvider(R.drawable.widget_ring),
