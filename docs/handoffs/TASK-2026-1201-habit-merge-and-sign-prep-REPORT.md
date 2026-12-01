@@ -20,6 +20,11 @@
   - 사전 확인: main `666931d`에서 `scripts/sign-release.sh --self-test` EXIT=0 · `verifyReleaseKeeps: 2개 생성자 유지 확인` · 같은 키 일치 · 다른 키 불일치 · AAB 3,276,535바이트(임시 키 · 삭제됨)
 - [x] 6) `tester-1201`(빈 폴더) · `old-main`(2,303항목): `.git/worktrees`에 등록 없음 · ReparsePoint 0 확인 뒤 `Remove-Item -LiteralPath '\\?\…' -Recurse -Force`로 삭제. 이번 창 `widget-fix`(긴 경로로 `git worktree remove` 실패한 폴더, 4,724항목 · ReparsePoint 0)도 같은 방법으로 삭제
 
+## 추가(같은 날 · 사용자 «🏆 같이» · LC 게이트 PASS head `fa7890c`)
+- [x] #61 → main `2466418161c100b39745167bdca93daabf5296bb` · 원격 가지 `gh api DELETE` · 로컬 가지 · worktree 폴더 삭제
+- [x] 서명 명령 확정(위 5의 A줄은 폐기): `scripts/sign-release.sh --expect 2466418161c100b39745167bdca93daabf5296bb` · versionCode 102
+  - 보내기 전 확인: 가지 main · HEAD=origin/main · 빌드 파일 미커밋 0 · `--check-only --expect 2466418…` → «[커밋] 확인 끝» EXIT=0
+
 ## 멈춘 곳(발주서 «멈출 곳»)
 - (a) 콘솔 쓰기 · AAB 업로드 · 검토 보내기 · 처리방침 게시 — 하지 않음(사용자 지시 전)
 - (b) #61 머지 — 사용자 «🏆 같이» 답 + LC 게이트 대기
