@@ -14,8 +14,8 @@ project: power-of-habit
 agent: claude-code (LC TASK-2026-1202 인앱 업데이트)
 summary: 앱을 열 때 새 판이 있으면 아래 띠로 알림 · 내려받기 진행 · 다시 시작(Play 인앱 업데이트 유연한 흐름) — draft PR
 status: on_track
-progress: "단위 시험 176/0(새 9) · 에뮬레이터 낮/밤 × 알림 · 42% · 받음 6장 · bundleRelease + verifyReleaseKeeps 통과 · AAB +18,575바이트 · 권한 추가 0"
-changes: ["draft PR(feature/inapp-update) — fa017d5 · 792e863 · REPORT · WORKLOG"]
+progress: "LC 게이트 3차 PASS(f34abd0) → #74 4dd1b2a · 단위 시험 182/0(45ca950 · 이후 대상 17/0) · 캡처 낮/밤 22장 · bundleRelease + verifyReleaseKeeps 통과 · AAB +17,004바이트 · 권한 추가 0"
+changes: ["#74 → 4dd1b2a(인앱 업데이트)", "출시 준비 PR(데이터 보안 답안지 «진단» 줄 · 업로드 준비 1쪽)"]
 next: 사용자 — 다음 테스터 빌드에 실을지 · 데이터 보안 양식 판단 → 실으면 그다음 판 업로드 뒤 실기기에서 띠 확인
 blockers: 없음(실기기 확인은 이 코드가 든 판 다음 판부터 가능)
 learning_need: 인앱 업데이트는 «이 코드가 든 판»이 깔린 뒤 «더 높은 판»이 올라가야 처음 보인다 — 필요하면 한 판이라도 일찍 싣는다
