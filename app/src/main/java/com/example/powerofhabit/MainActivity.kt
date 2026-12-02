@@ -59,6 +59,11 @@ class MainActivity : ComponentActivity() {
     super.onStop()
   }
 
+  override fun onDestroy() {
+    updates.dispose() // 동의 뒤 유예 예약을 지운다(사라진 화면에서 아무것도 하지 않게)
+    super.onDestroy()
+  }
+
   /** 위젯 탭으로 열린 경우 바로 보여줄 습관. 소비되면 -1. */
   private var pendingHabitId by mutableIntStateOf(-1)
 

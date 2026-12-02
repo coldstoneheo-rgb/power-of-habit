@@ -20,6 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 /** 가짜 Play 관리자로 네 길: 새 판 → 받기 → 진행 → 끝 → 다시 시작 · 나중에 · 새 판 없음 · 확인 실패. */
 @RunWith(RobolectricTestRunner::class)
@@ -164,6 +165,62 @@ class InAppUpdateControllerTest {
     controller.start(); controller.check(); idle()
     assertFalse("받는 중 띠가 남으면 안 된다", controller.state.value is InAppUpdateState.Downloading)
     assertEquals("앞 head처럼 새 판 띠로 돌아간다(실패는 «나중에»가 아니다)", InAppUpdateState.Available, controller.state.value)
+  }
+
+  @Test
+  fun downloadEnded_andNoUpdateOffered_dropsDownloadingBanner() {
+    // 게이트 보정 1: 받기가 끝났다고 봤는데 새 판 띠로도 못 갈 때(가용성 바뀜) «받는 중» 띠가 남으면 안 된다.
+    fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    controller.check(); idle()
+    controller.accept(launcher); idle()
+    fake.userAcceptsUpdate(); fake.downloadStarts(); idle()
+    controller.stop()
+    fake.downloadFails(); idle()
+    fake.setUpdateNotAvailable()
+    controller.start(); controller.check(); idle()
+    assertEquals(InAppUpdateState.Idle, controller.state.value)
+  }
+
+  @Test
+  fun consentWithoutNews_dropsBannerAfterGrace_butProgressIsFollowed() {
+    // 게이트 보정 2: 동의(RESULT_OK) 뒤 Play 소식이 없으면 유예 뒤 띠를 내리고 이 실행에서는 다시 묻지 않는다.
+    fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    controller.check(); idle()
+    controller.accept(launcher); idle()
+    controller.onFlowResult(Activity.RESULT_OK); idle()
+    assertEquals(InAppUpdateState.Downloading(null), controller.state.value)
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(InAppUpdateController.GIVE_UP_MS - 1000))
+    assertEquals("유예 안에서는 그대로", InAppUpdateState.Downloading(null), controller.state.value)
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000))
+    assertEquals(InAppUpdateState.Idle, controller.state.value)
+    controller.check(); idle()
+    assertEquals("이 실행에서는 다시 묻지 않음", InAppUpdateState.Idle, controller.state.value)
+
+    // 소식이 오면 유예가 지나도 진행을 따른다(새 프로세스).
+    val s2 = InAppUpdateSession()
+    val f2 = FakeAppUpdateManager(context)
+    val c2 = InAppUpdateController(f2, s2); c2.start()
+    f2.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    c2.check(); idle()
+    c2.accept(launcher); idle()
+    c2.onFlowResult(Activity.RESULT_OK)
+    f2.userAcceptsUpdate(); f2.downloadStarts(); f2.setTotalBytesToDownload(100); f2.setBytesDownloaded(10); idle()
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(InAppUpdateController.GIVE_UP_MS + 1000))
+    assertEquals(InAppUpdateState.Downloading(0.1f), c2.state.value)
+
+    // 화면이 없어지면(dispose) 예약을 지운다 — 유예가 지나도 사라진 컨트롤러는 아무것도 하지 않는다.
+    val s3 = InAppUpdateSession()
+    val c3 = InAppUpdateController(fake, s3); c3.start()
+    fake.setUpdateAvailable(300, AppUpdateType.FLEXIBLE)
+    c3.check(); idle()
+    c3.accept(launcher); idle()
+    c3.onFlowResult(Activity.RESULT_OK)
+    c3.dispose()
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(InAppUpdateController.GIVE_UP_MS + 1000))
+    assertTrue("예약이 지워져 세션이 그대로", s3.accepted)
+    // 새 화면(회전)이 열리면 이어받은 유예 시각으로 곧바로 정리한다.
+    val c4 = InAppUpdateController(fake, s3); c4.start(); idle()
+    assertFalse(s3.accepted)
   }
 
   @Test

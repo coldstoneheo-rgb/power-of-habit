@@ -1,6 +1,9 @@
 package com.example.powerofhabit.update
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import com.google.android.play.core.appupdate.AppUpdateInfo
@@ -38,6 +41,8 @@ class InAppUpdateSession {
   var accepted = false
   /** «받기» 뒤 받기가 실제로 시작된 것을 봤다(PENDING/DOWNLOADING). */
   var downloadSeen = false
+  /** Play 동의 창에서 동의(RESULT_OK)한 시각(elapsedRealtime). 0 = 아직. 회전으로 컨트롤러가 바뀌어도 유예 시각을 잇는다. */
+  var consentAtMs = 0L
   /** «나중에»(다 받은 띠) — 이 프로세스에서 «다시 시작» 띠를 다시 세우지 않는다. */
   var restartDismissed = false
 
@@ -67,15 +72,27 @@ class InAppUpdateController(
 
   private val listener = InstallStateUpdatedListener { onInstallState(it) }
 
+  // 동의 뒤 Play 소식(PENDING/DOWNLOADING/DOWNLOADED)이 [GIVE_UP_MS] 안에 없으면 띠를 내린다.
+  // 예약은 이 컨트롤러(= Activity) 것이다 — stop() · dispose()에서 지우고 start()에서 남은 시간으로 다시 건다.
+  private val handler = Handler(Looper.getMainLooper())
+  private val giveUp = Runnable { giveUpIfNoNews() }
+
   /** onStart에서. 진행 상황 구독. */
   fun start() {
     val m = manager ?: return
     if (listening) return
     listening = runCatching { m.registerListener(listener) }.isSuccess
+    scheduleGiveUp()
+  }
+
+  /** onDestroy에서. 예약한 일을 지운다(사라진 화면에서 아무것도 하지 않게). */
+  fun dispose() {
+    stop()
   }
 
   /** onStop에서. */
   fun stop() {
+    handler.removeCallbacks(giveUp)
     val m = manager ?: return
     if (!listening) return
     runCatching { m.unregisterListener(listener) }
@@ -109,8 +126,11 @@ class InAppUpdateController(
       if (status == InstallStatus.FAILED || status == InstallStatus.CANCELED || session.downloadSeen) {
         session.accepted = false
         session.downloadSeen = false
+        session.consentAtMs = 0L
       } else {
         // «받기»를 누른 뒤 아직 받기가 시작되기 전(Play 창에서 막 돌아옴 등) — «받기» 띠로 되돌아가지 않는다.
+        // 다만 동의 뒤 유예가 지났으면 끝난 것으로 본다.
+        if (consentExpired()) giveUpIfNoNews()
         return
       }
     }
@@ -119,7 +139,8 @@ class InAppUpdateController(
     if (available && !session.postponed) {
       pendingInfo = info
       _state.value = InAppUpdateState.Available
-    } else if (_state.value == InAppUpdateState.Available) {
+    } else if (_state.value == InAppUpdateState.Available || _state.value is InAppUpdateState.Downloading) {
+      // 받기가 끝났다고 봤는데 새 판 띠로도 갈 수 없을 때(유형 불허 · 가용성 바뀜) «받는 중» 띠도 남기지 않는다.
       _state.value = InAppUpdateState.Idle
     }
   }
@@ -142,9 +163,15 @@ class InAppUpdateController(
 
   /** Play 동의 창의 결과. 거절 · 취소 · 실패면 이 프로세스에서는 다시 묻지 않는다. */
   fun onFlowResult(resultCode: Int) {
-    if (resultCode != Activity.RESULT_OK) {
+    if (resultCode == Activity.RESULT_OK) {
+      if (session.accepted && !session.downloadSeen) {
+        session.consentAtMs = SystemClock.elapsedRealtime()
+        scheduleGiveUp()
+      }
+    } else {
       session.accepted = false
       session.downloadSeen = false
+      session.consentAtMs = 0L
       session.postponed = true
       if (_state.value !is InAppUpdateState.Downloaded) _state.value = InAppUpdateState.Idle
     }
@@ -166,6 +193,7 @@ class InAppUpdateController(
   private fun showDownloaded() {
     session.accepted = false
     session.downloadSeen = false
+    session.consentAtMs = 0L
     _state.value = if (session.restartDismissed) InAppUpdateState.Idle else InAppUpdateState.Downloaded
   }
 
@@ -181,12 +209,34 @@ class InAppUpdateController(
       else -> { // INSTALLED · FAILED · CANCELED · UNKNOWN
         session.accepted = false
         session.downloadSeen = false
+        session.consentAtMs = 0L
         _state.value = InAppUpdateState.Idle
       }
     }
   }
 
+  private fun consentExpired(): Boolean =
+    session.consentAtMs > 0 && SystemClock.elapsedRealtime() - session.consentAtMs >= GIVE_UP_MS
+
+  private fun scheduleGiveUp() {
+    handler.removeCallbacks(giveUp)
+    if (!session.accepted || session.downloadSeen || session.consentAtMs == 0L) return
+    val left = GIVE_UP_MS - (SystemClock.elapsedRealtime() - session.consentAtMs)
+    handler.postDelayed(giveUp, left.coerceAtLeast(0))
+  }
+
+  /** 동의했는데 Play가 받기를 시작했다는 소식이 없다 — 띠를 내리고 이 실행에서는 다시 묻지 않는다(다음 실행에서 다시 확인). */
+  private fun giveUpIfNoNews() {
+    if (!session.accepted || session.downloadSeen) return
+    session.accepted = false
+    session.consentAtMs = 0L
+    session.postponed = true
+    if (_state.value is InAppUpdateState.Downloading) _state.value = InAppUpdateState.Idle
+  }
+
   companion object {
+    /** 동의 뒤 Play 소식을 기다리는 시간. */
+    const val GIVE_UP_MS = 30_000L
     fun fraction(done: Long, total: Long): Float? =
       if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else null
   }

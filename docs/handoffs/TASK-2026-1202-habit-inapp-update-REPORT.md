@@ -65,6 +65,27 @@ Configuration cache entry reused.
 ```
 결과 XML 합계: tests 182 · failures 0 · errors 0 · skipped 0. `InAppUpdateControllerTest` 15/0.
 
+**182/0과 AAB 크기는 `45ca950` 기준이다.** 그 뒤 LC 3차 게이트 보정(컨트롤러 갈래 2곳 + `MainActivity.onDestroy`)은 대상 시험 `InAppUpdateControllerTest` **17/0**(새 2개)만 다시 돌렸다(LC 지시: 전체 시험 · bundleRelease · 캡처 재실행 0).
+
+### 대상 시험 출력 끝 15줄(`./gradlew.bat :app:testDebugUnitTest --tests "com.example.powerofhabit.update.InAppUpdateControllerTest" --console=plain`)
+```
+> Task :app:transformDebugClassesWithAsm
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:hiltSyncDebugUnitTest
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:hiltAggregateDepsDebugUnitTest UP-TO-DATE
+> Task :app:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :app:transformDebugUnitTestClassesWithAsm
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 2m 4s
+36 actionable tasks: 11 executed, 25 up-to-date
+Configuration cache entry reused.
+```
+
 ## 발견
 - (게이트 1차 차단 1 · 정정) 첫 head `3da90ed`는 띠가 화면 아래 내용 위에 겹쳐 그려져, 목록을 끝까지 내려도 마지막 행이 띠 밑에 남았다(받는 중 · 다 받은 띠는 닫을 수도 없었다). 앞 REPORT의 «스크롤로 볼 수 있다»는 틀린 말이었다. → `c29d96a`에서 띠를 아래에 자리를 차지하게 바꿨다(MainActivity `Column` = 화면 `weight(1f)` + 띠).
 - (게이트 1차 차단 2) «나중에»가 Activity 필드라 회전 · 다크 모드 전환에서 사라졌다 → 프로세스 단위 세션으로.
@@ -82,7 +103,8 @@ Configuration cache entry reused.
 
 ## 2차 재게이트에서 고친 것 · 관찰
 - B(회귀): «받기» 뒤 앱이 화면 밖에 있는 동안 받기가 실패 · 취소되면 «받는 중» 띠가 남았다(`session.accepted`가 `onInfo`를 막음). → 재현 시험을 먼저 커밋(`9fb8c39`) · 고치기 전 코드에서 실패 확인. 첫 수정 `59a5f4e`(installStatus FAILED/CANCELED 검사)는 **같은 줄에서 여전히 실패** — 가짜 관리자의 `downloadFails()`는 리스너에 5(FAILED)를 한 번 알린 직후 상태를 0(UNKNOWN)으로 되돌린다(javap), 그래서 `check()`는 FAILED를 못 본다. 실기기 Play도 같을 수 있다고 보고 `45ca950`에서 «받기 시작(PENDING/DOWNLOADING)을 본 뒤 지금 받는 중도 받음도 아니면 끝난 것»(`session.downloadSeen`)으로 바꿔 새 판 띠로 돌아가게 했다(앞 head와 같은 결과) → 통과.
-- 남은 위험: Play가 받기를 시작하지 않은 채 상태를 UNKNOWN으로만 돌려주면 «받기» 뒤 표시가 «받기를 준비하고 있습니다.»에 머물 수 있다(앱을 새로 열면 풀림). 실기기 확인 몫.
+- (3차 게이트 보정 2 · 닫음) Play가 동의(RESULT_OK) 뒤 받기를 시작하지 않고 UNKNOWN만 돌려주는 경우: 동의 시각을 세션에 두고 **30초(`GIVE_UP_MS`) 안에 Play 소식(PENDING/DOWNLOADING/DOWNLOADED)이 없으면 띠를 내리고 이 실행에서는 다시 묻지 않는다**(다음 실행에서 다시 확인). 예약은 컨트롤러(= Activity) 것이라 `stop()` · `dispose()`(= `onDestroy`)에서 지우고 `start()`에서 남은 시간으로 다시 건다 — 회전으로 새 화면이 열리면 이어받은 동의 시각으로 정리한다. 예약된 일은 리스너를 붙이지 않는다(상태 값만 바꿈). 시험 `consentWithoutNews_dropsBannerAfterGrace_butProgressIsFollowed`(소식 없음 → 유예 뒤 띠 없음 · 소식 있음 → 진행을 따름 · dispose 뒤 예약 없음 · 회전 뒤 정리).
+- (3차 게이트 보정 1) `onInfo` 끝 갈래: 받기가 끝났다고 판정했는데 새 판 띠로도 갈 수 없을 때(가용성 바뀜 · 유형 불허) `Downloading`도 Idle로 내린다. 시험 `downloadEnded_andNoUpdateOffered_dropsDownloadingBanner`.
 - 키보드: 입력 화면은 `imePadding`으로 키보드 높이 전체를 비우므로, 띠가 자리를 차지한 채면 키보드 위에 띠 높이만큼 빈 줄이 생긴다(검수 추정 · 코드로 확인). → 키보드가 보이는 동안 띠를 접는다(`WindowInsets.isImeVisible`). 캡처 10 · 11로 확인.
 - 색 고르는 칸 위 이름표(«색») 위쪽 잘림: 이 PR은 `AddEditHabitScreen.kt`를 건드리지 않는다(`git diff --name-only origin/main`). 띠 없는 캡처 12에서도 같다 → 이 PR 밖.
 - 회전 뒤 단언을 `assertEquals(Idle)`로 강화(새 컨트롤러는 진행 소식을 받을 때까지 띠를 비워 둔다).
@@ -93,6 +115,9 @@ Configuration cache entry reused.
 | 새 판 있음 | 새 버전 | 새 버전이 나왔습니다. | 나중에 · 받기 |
 | 받는 중 | 새 버전 받는 중 | N% 받았습니다. (크기 모를 때: 받기를 준비하고 있습니다.) | — |
 | 다 받음 | 새 버전 준비 완료 | 다시 시작하면 새 버전이 적용됩니다. | 나중에 · 다시 시작 |
+
+## 다음 몫(이 PR 밖)
+- 습관 만들기 화면의 색 고르는 칸 이름표 «색» 위쪽이 잘려 보인다(띠 없는 화면에서도 같음 · `AddEditHabitScreen.kt`).
 
 ## LC · 사용자에게 필요한 것
 1. 이 기능을 다음 테스터 빌드에 실을지(A4).
