@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -52,18 +54,19 @@ fun InAppUpdateBanner(
         .fillMaxWidth()
         .semantics { liveRegion = LiveRegionMode.Polite },
       colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
       ),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
       elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
     ) {
-      Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+      Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)) {
         when (state) {
           InAppUpdateState.Available -> {
             BannerText("새 버전", "새 버전이 나왔어요. 앱을 쓰는 동안 받아 둘 수 있어요.")
             Buttons {
-              TextButton(onClick = onPostpone) { Text("나중에", color = MaterialTheme.colorScheme.inverseOnSurface) }
-              TextButton(onClick = onAccept) { Text("받기", color = MaterialTheme.colorScheme.inversePrimary) }
+              TextButton(onClick = onPostpone) { Text("나중에", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+              Button(onClick = onAccept) { Text("받기") }
             }
           }
           is InAppUpdateState.Downloading -> {
@@ -75,16 +78,21 @@ fun InAppUpdateBanner(
               LinearProgressIndicator(
                 progress = { state.fraction },
                 modifier = progressModifier,
-                color = MaterialTheme.colorScheme.inversePrimary,
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
               )
             } else {
-              LinearProgressIndicator(modifier = progressModifier, color = MaterialTheme.colorScheme.inversePrimary)
+              LinearProgressIndicator(
+                modifier = progressModifier,
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
+              )
             }
           }
           InAppUpdateState.Downloaded -> {
             BannerText("새 버전 준비 끝", "다시 시작하면 새 버전으로 바뀌어요. 기록은 그대로예요.")
             Buttons {
-              TextButton(onClick = onRestart) { Text("다시 시작", color = MaterialTheme.colorScheme.inversePrimary) }
+              Button(onClick = onRestart) { Text("다시 시작") }
             }
           }
           InAppUpdateState.Idle -> Unit
@@ -104,7 +112,7 @@ private fun BannerText(title: String, body: String) {
 private fun Buttons(content: @Composable () -> Unit) {
   Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.End,
+    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
     verticalAlignment = Alignment.CenterVertically,
   ) { content() }
 }
