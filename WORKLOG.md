@@ -11,6 +11,23 @@
 ```yaml
 date: 2026-12-02
 project: power-of-habit
+agent: claude-code (LC TASK-2026-1202 110 업로드)
+summary: 처리방침 «새 버전 확인» 고지 게시(시행일 12-02) 뒤 110(인앱 업데이트)을 비공개 테스트 - Alpha에 올리고 설명 1줄 · 데이터 보안 «진단»과 함께 검토 전송
+status: on_track
+progress: "#76 → 93a5205 · gh-pages c0049eb(HTTP 200 · 3곳 화면 확인) · AAB vc 110 · 인증서 일치 · 콘솔 «검토를 위해 변경사항 3개를 전송했습니다» · 상태 «검토 중인 변경사항»"
+changes: ["#76 → 93a5205(처리방침 · 설명 초안)", "REPORT TASK-2026-1202-habit-release-110"]
+next: 검토 통과 확인 → 테스터 폰 110 설치 → 다음 판에서 띠 실기기 확인
+blockers: 없음
+learning_need: 정보 범위가 넓어지는 판은 처리방침 게시 → 업로드 순서(처리방침 9항)
+```
+## 의미
+앱 안 업데이트 알림을 실은 첫 판이 테스터에게 가는 길에 올랐고, 처리방침 · 스토어 설명 · 데이터 보안이 같은 사실을 말한다.
+
+---
+
+```yaml
+date: 2026-12-02
+project: power-of-habit
 agent: claude-code (LC TASK-2026-1202 인앱 업데이트)
 summary: 앱을 열 때 새 판이 있으면 아래 띠로 알림 · 내려받기 진행 · 다시 시작(Play 인앱 업데이트 유연한 흐름) — draft PR
 status: on_track
