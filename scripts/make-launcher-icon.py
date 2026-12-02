@@ -5,7 +5,10 @@ import sys, os
 import numpy as np
 from PIL import Image, ImageDraw
 
+if len(sys.argv) != 4:
+    sys.exit('사용: python scripts/make-launcher-icon.py <원본.png> <res 폴더> <출력 폴더>')
 SRC, RES, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+# 아래 BG · CX · R_RING · R_CUT 은 12-03 확정 원본(1024px) 한 장에서 잰 값이다 — 다른 원본이면 다시 재야 한다.
 BG = np.array([38, 33, 29], float)          # 원본 바탕(#26211D) — 네 귀퉁이 안쪽 측정값
 CX = CY = 512.0                              # 고리 중심(원본 1024)
 R_RING = 362.0                               # 고리 바깥 끝(밝기 > 100 은 357, 테두리 그늘 포함 362)

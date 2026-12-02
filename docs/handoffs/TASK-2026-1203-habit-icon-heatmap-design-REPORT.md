@@ -9,7 +9,7 @@
 - [x] 3) 잔디맵 설계 1쪽(구현 0)
 - [x] 4) 지난 창 인계 잇기 — 표(아래 §4)
 - [x] 5) AGENT_STATUS · WORKLOG · 이 REPORT
-- [ ] 6) PR마다 critic → LC 게이트 1줄 → 머지 위임대로
+- [~] 6) PR #78 critic(서브에이전트 · effort high — 독립 검토라 올림) **PASS-관찰 · 막는 것 0** → 관찰 b · c · d(설계 줄 번호 · 2×2 = 9주) · e(스크립트 인자 검사 · 측정값 주석) 반영 · a(mdpi 알파 1/255 픽셀 1개 · 33.23dp)는 그대로 → LC 게이트 대기
 
 ## 1) 아이콘
 - 생성: `scripts/make-launcher-icon.py <원본.png> app/src/main/res <출력 폴더>` (원본 그림은 레포 밖 · 인자로만 받음 · 스크립트에 로컬 경로 0).
