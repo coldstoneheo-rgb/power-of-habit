@@ -38,6 +38,7 @@ adb install -r app-release.apk → Success · versionCode=203
   - `06-widgets-loading-after-forcestop.png`: 강제 종료 직후 위젯 자리에 **런처가 새 아이콘을 회색으로** 그림(위젯 로딩 자리표시) — 새 아이콘이 쓰이는 곳 하나 더.
   - 스플래시: 두 번 시도했으나 찍히는 시점을 못 잡음 → 캡처 없음.
   - 금색 판 홈 캡처: 테마 아이콘 끄기는 런처 설정 제공자가 셸 접근을 막음(`requires android.permission.BIND_WALLPAPER`) → 서랍 캡처로 대신.
+- 임시 키 R8 빌드(versionCode 203)는 점검 전용 — 업로드 · 배포에 쓰지 않는다. 산출물은 `app/build/`(`app/.gitignore:1` `/build`) 안이라 커밋 대상 아님.
 - 관찰(고치지 않음 · LC 판정): 테마(단색) 판은 고리가 원의 약 85%를 채워 다른 앱의 테마 그림(약 55%)보다 굵고 크게 보인다. 줄이려면 스크립트에서 단색만 비율을 낮추면 된다(10분 + 빌드).
 
 ## 2) 옛 아이콘 그림을 쓰는 곳(바꿀지는 LC 판정 · 구현 0)
@@ -45,7 +46,7 @@ adb install -r app-release.apk → Success · versionCode=203
 |---|---|---|
 | 런처 · 서랍 · 최근 앱 · 설정 앱 정보 | `@mipmap/ic_launcher` · `_round` | 바뀜 |
 | 위젯 로딩 자리표시(앱이 막 죽었을 때 런처가 그림) | 런처가 앱 아이콘을 회색으로 | 바뀜(캡처 06) |
-| Android 12+ 시작 화면(스플래시) | 테마에 따로 지정 없음 → 시스템이 런처 아이콘 전경을 씀 · 바탕은 `app_window_bg` | 바뀜(바탕은 앱 색 그대로) |
+| Android 12+ 시작 화면(스플래시) | `res/values/themes.xml:6-8` — `windowSplashScreen*` 지정 없음 → 시스템이 런처 아이콘(adaptive)을 씀 · 바탕 `windowBackground` = `@color/app_window_bg`(:7) | 바뀜(바탕은 앱 색 그대로 · 캡처 없음) |
 | 알림 작은 아이콘 | `drawable/ic_widget_check`(`HabitReminderReceiver.kt:79`) | 그대로(단색 체크 — 상태 표시줄 규칙상 실루엣이라 금색과 무관) |
 | 위젯 고르기 미리보기 | `widget_preview_check/calendar/today`(day · night) | 그대로(위젯 화면 그림이지 앱 아이콘 아님) |
 | 스토어 아이콘 512 | 사진 폴더 `store-20261125/icon-512.png`(옛 오렌지) | 새 판 준비만 · 교체는 사용자 복귀 뒤 콘솔 |
