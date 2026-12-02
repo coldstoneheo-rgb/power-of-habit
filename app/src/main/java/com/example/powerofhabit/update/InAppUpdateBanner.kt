@@ -1,0 +1,110 @@
+package com.example.powerofhabit.update
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+/**
+ * 화면 아래쪽 띠 하나로 새 판 알림 · 내려받기 진행 · 다시 시작 안내를 보인다(앱 사용을 막지 않는다).
+ * [InAppUpdateState.Idle]이면 아무것도 그리지 않는다.
+ */
+@Composable
+fun InAppUpdateBanner(
+  state: InAppUpdateState,
+  onAccept: () -> Unit,
+  onPostpone: () -> Unit,
+  onRestart: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  AnimatedVisibility(
+    visible = state != InAppUpdateState.Idle,
+    enter = slideInVertically { it } + fadeIn(),
+    exit = slideOutVertically { it } + fadeOut(),
+    modifier = modifier,
+  ) {
+    Card(
+      modifier = Modifier
+        .navigationBarsPadding()
+        .padding(horizontal = 12.dp, vertical = 12.dp)
+        .fillMaxWidth()
+        .semantics { liveRegion = LiveRegionMode.Polite },
+      colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+      ),
+      elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+    ) {
+      Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+        when (state) {
+          InAppUpdateState.Available -> {
+            BannerText("새 버전", "새 버전이 나왔어요. 앱을 쓰는 동안 받아 둘 수 있어요.")
+            Buttons {
+              TextButton(onClick = onPostpone) { Text("나중에", color = MaterialTheme.colorScheme.inverseOnSurface) }
+              TextButton(onClick = onAccept) { Text("받기", color = MaterialTheme.colorScheme.inversePrimary) }
+            }
+          }
+          is InAppUpdateState.Downloading -> {
+            val pct = state.fraction?.let { (it * 100).toInt() }
+            BannerText("새 버전 받는 중", if (pct != null) "$pct% · 앱은 그대로 쓰셔도 돼요." else "곧 시작해요 · 앱은 그대로 쓰셔도 돼요.")
+            Spacer(Modifier.height(8.dp))
+            val progressModifier = Modifier.padding(end = 8.dp, bottom = 12.dp).fillMaxWidth()
+            if (state.fraction != null) {
+              LinearProgressIndicator(
+                progress = { state.fraction },
+                modifier = progressModifier,
+                color = MaterialTheme.colorScheme.inversePrimary,
+              )
+            } else {
+              LinearProgressIndicator(modifier = progressModifier, color = MaterialTheme.colorScheme.inversePrimary)
+            }
+          }
+          InAppUpdateState.Downloaded -> {
+            BannerText("새 버전 준비 끝", "다시 시작하면 새 버전으로 바뀌어요. 기록은 그대로예요.")
+            Buttons {
+              TextButton(onClick = onRestart) { Text("다시 시작", color = MaterialTheme.colorScheme.inversePrimary) }
+            }
+          }
+          InAppUpdateState.Idle -> Unit
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun BannerText(title: String, body: String) {
+  Text(title, style = MaterialTheme.typography.titleSmall)
+  Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
+}
+
+@Composable
+private fun Buttons(content: @Composable () -> Unit) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.End,
+    verticalAlignment = Alignment.CenterVertically,
+  ) { content() }
+}

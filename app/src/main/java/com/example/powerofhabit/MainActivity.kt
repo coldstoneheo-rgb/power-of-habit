@@ -16,6 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.powerofhabit.data.local.SettingsManager
 import com.example.powerofhabit.ui.theme.PowerOfHabitTheme
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import com.example.powerofhabit.update.AppUpdateManagers
+import com.example.powerofhabit.update.InAppUpdateBanner
+import com.example.powerofhabit.update.InAppUpdateController
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -24,6 +30,27 @@ class MainActivity : ComponentActivity() {
 
   @Inject
   lateinit var settingsManager: SettingsManager
+
+  /** 새 판 알림 · 진행 · 다시 시작(Play 인앱 업데이트 · 유연한 흐름). 실패는 조용히 지나간다. */
+  private val updates by lazy { InAppUpdateController(AppUpdateManagers.create(this)) }
+  private val updateFlowLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+    updates.onFlowResult(it.resultCode)
+  }
+
+  override fun onStart() {
+    super.onStart()
+    updates.start()
+  }
+
+  override fun onResume() {
+    super.onResume()
+    updates.check()
+  }
+
+  override fun onStop() {
+    updates.stop()
+    super.onStop()
+  }
 
   /** 위젯 탭으로 열린 경우 바로 보여줄 습관. 소비되면 -1. */
   private var pendingHabitId by mutableIntStateOf(-1)
@@ -52,10 +79,20 @@ class MainActivity : ComponentActivity() {
           modifier = Modifier.fillMaxSize(),
           color = MaterialTheme.colorScheme.background
         ) {
-          MainNavigation(
-            initialHabitId = pendingHabitId,
-            onInitialHabitConsumed = { pendingHabitId = -1 }
-          )
+          Box(Modifier.fillMaxSize()) {
+            MainNavigation(
+              initialHabitId = pendingHabitId,
+              onInitialHabitConsumed = { pendingHabitId = -1 }
+            )
+            val updateState by updates.state.collectAsStateWithLifecycle()
+            InAppUpdateBanner(
+              state = updateState,
+              onAccept = { updates.accept(updateFlowLauncher) },
+              onPostpone = updates::postpone,
+              onRestart = updates::restart,
+              modifier = Modifier.align(Alignment.BottomCenter),
+            )
+          }
         }
       }
     }
