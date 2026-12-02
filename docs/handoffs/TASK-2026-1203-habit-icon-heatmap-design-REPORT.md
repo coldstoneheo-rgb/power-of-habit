@@ -4,11 +4,11 @@
 > 사용자 원문: «나도 넓은 금띠가 낫다고 생각해.» · «아이콘만 금색, 앱은 그대로».
 
 ## 완료 조건 체크리스트(발주서 번호)
-- [~] 1) 아이콘 PR(리소스만) — 리소스 · 스크립트 완료, 시험 · PR 대기
-- [ ] 2) 에뮬레이터 홈 · 서랍 · 최근 앱 캡처(원 꼴) + 옛 아이콘 그림 쓰는 곳 목록
-- [ ] 3) 잔디맵 설계 1쪽(구현 0)
-- [ ] 4) 지난 창 인계 «다음 창 첫 일» 잇기 — 표
-- [ ] 5) AGENT_STATUS · WORKLOG · 이 REPORT
+- [x] 1) 아이콘 PR(리소스만 · 코드 변경 0 · 생성 스크립트 1)
+- [x] 2) 에뮬레이터 캡처(스플래시만 없음) + 옛 아이콘 그림 쓰는 곳 목록
+- [x] 3) 잔디맵 설계 1쪽(구현 0)
+- [x] 4) 지난 창 인계 잇기 — 표(아래 §4)
+- [x] 5) AGENT_STATUS · WORKLOG · 이 REPORT
 - [ ] 6) PR마다 critic → LC 게이트 1줄 → 머지 위임대로
 
 ## 1) 아이콘
@@ -23,10 +23,28 @@
 - 지운 파일: `drawable/ic_launcher_background.xml`(오렌지 그라데이션) · `drawable/ic_launcher_foreground.xml`(흰 링 게이지) — 참조처는 adaptive XML 둘뿐이었다(`grep`).
 - 앱 안 색: 바꾸지 않음(테마 · 위젯 파일 변경 0).
 
+### 검증(worktree `icon-gold` · head 아이콘 커밋 `1cb1f50` 위)
+```
+./gradlew.bat testDebugUnitTest assembleDebug   → BUILD SUCCESSFUL in 4m 30s · 결과 XML 합계 tests 184 skipped 0 fail 0 err 0
+POH_*=debug.keystore(임시 키) ./gradlew.bat assembleRelease -PversionCode=203
+  → verifyReleaseKeeps: dex 1개에서 48개 클래스 · 인자 없는 생성자 확인 (Manifest 구성요소 39 …) · Worker 5개 … 확인
+  → BUILD SUCCESSFUL in 7m 39s
+adb install -r app-release.apk → Success · versionCode=203
+```
+- 에뮬레이터 `lc_pixel8_api36`(Pixel 런처 · 원 꼴 · 테마 아이콘 켜짐) 캡처 — 사용자 사진 폴더 `power-of-habit/icon-20261203/applied/`:
+  - `02-drawer.png` 앱 서랍(금색 원 꼴 · 약 158px): 고리 잘림 0 · 흰 귀퉁이 0 · 표식 0 · 고리 둘레에 어두운 바탕 테.
+  - `05-home-themed.png` 홈(테마 아이콘 = 단색 층): 고리 · 체크 구분됨 · 잘림 0.
+  - `01-home.png`(놓기 전 홈) · `03-app-open.png` · `04-recents.png`(API 36 최근 앱 카드에는 앱 아이콘이 그려지지 않음).
+  - `06-widgets-loading-after-forcestop.png`: 강제 종료 직후 위젯 자리에 **런처가 새 아이콘을 회색으로** 그림(위젯 로딩 자리표시) — 새 아이콘이 쓰이는 곳 하나 더.
+  - 스플래시: 두 번 시도했으나 찍히는 시점을 못 잡음 → 캡처 없음.
+  - 금색 판 홈 캡처: 테마 아이콘 끄기는 런처 설정 제공자가 셸 접근을 막음(`requires android.permission.BIND_WALLPAPER`) → 서랍 캡처로 대신.
+- 관찰(고치지 않음 · LC 판정): 테마(단색) 판은 고리가 원의 약 85%를 채워 다른 앱의 테마 그림(약 55%)보다 굵고 크게 보인다. 줄이려면 스크립트에서 단색만 비율을 낮추면 된다(10분 + 빌드).
+
 ## 2) 옛 아이콘 그림을 쓰는 곳(바꿀지는 LC 판정 · 구현 0)
 | 곳 | 지금 | 아이콘 PR로 바뀌나 |
 |---|---|---|
 | 런처 · 서랍 · 최근 앱 · 설정 앱 정보 | `@mipmap/ic_launcher` · `_round` | 바뀜 |
+| 위젯 로딩 자리표시(앱이 막 죽었을 때 런처가 그림) | 런처가 앱 아이콘을 회색으로 | 바뀜(캡처 06) |
 | Android 12+ 시작 화면(스플래시) | 테마에 따로 지정 없음 → 시스템이 런처 아이콘 전경을 씀 · 바탕은 `app_window_bg` | 바뀜(바탕은 앱 색 그대로) |
 | 알림 작은 아이콘 | `drawable/ic_widget_check`(`HabitReminderReceiver.kt:79`) | 그대로(단색 체크 — 상태 표시줄 규칙상 실루엣이라 금색과 무관) |
 | 위젯 고르기 미리보기 | `widget_preview_check/calendar/today`(day · night) | 그대로(위젯 화면 그림이지 앱 아이콘 아님) |
@@ -34,7 +52,16 @@
 | 스토어 대표 그림 1024×500 | `store-20261125/feature-1024x500.png` — **옛 흰 링 게이지 + 오렌지 바탕** | 그대로 — 새 아이콘과 모양이 달라진다(LC 판정 필요) |
 
 ## 3) 잔디맵 설계
-- (작성 중)
+- `docs/HEATMAP-WIDGET-DESIGN-2026-12.md`(구현 0). 요지: 테스터가 말한 «잔디»에 가장 가까운 건 지금 «이력» 위젯(칸 = 하루 · 10주) — 권고는 **안 A를 이력에 먼저**(정사각 칸 · 농도 4단계 · 요일 · 달 이름 · 4×2에서 약 22주), «빈도»(달 × 요일 점)는 남김. 안 B(모든 습관 합산 잔디)는 그 뒤. 어림 약 3시간(안 B +2시간).
 
 ## 4) 인계 잇기
-- (작성 중)
+가장 최근 REPORT(110 업로드)에는 «인계» 절이 없고, 그 앞 인계(12-02 새벽 · #71 서명)는 #71 머지 · 106 · 110 업로드로 이미 끝났다. AGENT_STATUS · WORKLOG의 «next» 가운데 남은 것:
+
+| 항목 | 결과 | 멈춘 곳 |
+|---|---|---|
+| #71 서명 가지 · 버전 · 출시 노트(12-02 새벽 인계) | 이미 끝남 — #71 `386aba2`(106) · #74 → 110 검토 전송 | — |
+| 옵트인 장부 12-03 «3일» 줄 | 못 함 | Claude in Chrome 확장 미연결(07:1x «Browser extension is not connected») — 콘솔 읽기는 사용자 손 · 또는 연결 뒤 다음 창 |
+| 110 검토 통과 확인 | 못 함 | 같음(LC 몫 · 콘솔 읽기) |
+| critic 관찰 8건(12-02) | 코드 변경 0 — ④ 읽기 이름 · ⑤ previewImage · ⑧ 빈 칸 색은 잔디맵 구현 묶음에 넣음(설계 §4 · §5) · 나머지(① ② ③ ⑥ ⑦)는 그대로 후보 | 사용자 «한꺼번에 너무 많은 워커 작업 돌리지마» — 작은 PR을 늘리지 않음 |
+| 스토어 자세한 설명의 위젯 문단(1×1 · 2×2만 적힌 옛 글 · 110 REPORT 발견) | 손대지 않음 | 스토어 글은 사용자에게 문장을 보인 뒤 — 아이콘 교체 콘솔 작업 때 함께 묶을 후보 |
+| AGENT_STATUS(as_of 12-01) | 이 PR에서 갱신 | — |
