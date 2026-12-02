@@ -14,6 +14,7 @@ CX = CY = 512.0                              # 고리 중심(원본 1024)
 R_RING = 362.0                               # 고리 바깥 끝(밝기 > 100 은 357, 테두리 그늘 포함 362)
 R_CUT0, R_CUT1 = 366.0, 374.0                # 이 밖(번쩍임 빛살 · 흰 귀퉁이 · 표식)은 버린다
 RING_FRAC = 0.58                             # adaptive 108dp 캔버스에서 고리 지름 비율(= 62.6dp < 안전 영역 66dp)
+MONO_FRAC = 0.44                             # 단색(테마) 층 고리 지름 = 108dp의 44% = 47.5dp = 보이는 원(72dp)의 66% — 다른 앱 테마 그림과 크기를 맞춤(LC 12-03)
 STORE_FRAC = 0.70                            # 스토어 512에서 고리 지름 비율(원본 둥근 네모 안 비율 0.707과 같게)
 
 src = np.asarray(Image.open(SRC).convert('RGB')).astype(float)
@@ -82,7 +83,7 @@ for name, k in DENS.items():
     d = os.path.join(RES, f'mipmap-{name}'); os.makedirs(d, exist_ok=True)
     p108 = int(round(108 * k))
     fg_canvas(p108, RING_FRAC).save(os.path.join(d, 'ic_launcher_foreground.webp'), lossless=True)
-    mono(p108, RING_FRAC).save(os.path.join(d, 'ic_launcher_monochrome.webp'), lossless=True)
+    mono(p108, MONO_FRAC).save(os.path.join(d, 'ic_launcher_monochrome.webp'), lossless=True)
     # API 24 ~ 25 옛 아이콘: adaptive 의 보이는 72dp 영역을 그대로 44dp 모양 안에(가장자리 2dp)
     p48 = int(round(48 * k)); inner = int(round(44 * k)); pad = (p48 - inner) // 2
     full = composite(inner * 3 // 2 if (inner * 3) % 2 == 0 else inner * 3 // 2 + 1, RING_FRAC)
@@ -95,7 +96,7 @@ for name, k in DENS.items():
 os.makedirs(OUT, exist_ok=True)
 composite(512, STORE_FRAC).convert('RGB').save(os.path.join(OUT, 'icon-512.png'))
 fg_canvas(1024, RING_FRAC).save(os.path.join(OUT, 'foreground-1024.png'))
-mono(1024, RING_FRAC).save(os.path.join(OUT, 'monochrome-1024.png'))
+mono(1024, MONO_FRAC).save(os.path.join(OUT, 'monochrome-1024.png'))
 
 # 확인판: 원 · 둥근 네모 마스크(72dp 보이는 영역) 192/96/64/48 + 단색 + 스토어
 def launcher_view(px, shape):
@@ -109,7 +110,7 @@ for shape, y in (('circle', 30), ('rr', 290)):
     x = 20
     for px in (192, 96, 64, 48):
         sheet.alpha_composite(launcher_view(px, shape), (x, y)); x += px + 30
-    m = mono(int(192 * 1.5), RING_FRAC); o = (m.width - 192) // 2
+    m = mono(int(192 * 1.5), MONO_FRAC); o = (m.width - 192) // 2
     mv = m.crop((o, o, o + 192, o + 192)); tile = Image.new('RGBA', (192, 192), (60, 64, 72, 255))
     mm = Image.new('RGBA', (192, 192), (0, 0, 0, 0)); mm.paste(tile, (0, 0), mask(192, shape)); mm.alpha_composite(Image.composite(Image.new('RGBA', (192, 192), (200, 220, 255, 255)), Image.new('RGBA', (192, 192), (0, 0, 0, 0)), mv.split()[3]))
     sheet.alpha_composite(mm, (x, y)); x += 222
