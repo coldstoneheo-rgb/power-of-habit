@@ -19,14 +19,14 @@
   - 권한: 문서에 권한 언급 0. 실제 병합 매니페스트에서도 권한 추가 0(아래 5번).
 - [x] 2) 구현 — `update/InAppUpdateController.kt` · `update/InAppUpdateBanner.kt` · `MainActivity`(onStart 구독 · onResume 확인 · onStop 해제). 실패 경로는 모두 `runCatching` + `addOnFailureListener`로 조용히 Idle: 네트워크 없음 · Play 없는 기기 · 확인 실패 · 관리자 예외. «나중에» · Play 창 거절 · «받기»를 누른 사실은 `InAppUpdateSession`(앱 프로세스 하나에 하나)에 둔다 — 화면 회전 · 다크 모드 전환으로 Activity가 다시 만들어져도 다시 묻지 않고, 앱을 새로 열면(새 프로세스) 다시 확인한다(LC 결정 A2 = 프로세스 단위). 새 권한 0. Play 관리자 만들기도 `runCatching`(실패하면 null → 아무것도 안 함).
   - 디버그 빌드만: 실행 인텐트 `--es fake_update available|downloading|downloaded`면 가짜 관리자(`src/debug`). 릴리스는 진짜 관리자만(`src/release`).
-- [x] 3) 단위 시험 `InAppUpdateControllerTest` 14개 = 네 길(새 판 → 받기 → 진행 25% → 받음 → 다시 시작 · 나중에 · 새 판 없음 · 확인 실패) + Play 창 거절 · 받아 둔 판(다시 열면 바로 «다시 시작») · 관리자 예외 · 내려받기 실패 · 비율 계산 + (재게이트) 회전 뒤 «나중에» 유지 · 회전 뒤 거절 유지 · Play 창에서 돌아올 때 «받기»로 안 되돌아감 · 다 받은 띠 «나중에»(이 프로세스만) · 관리자 null. 전체 **176/0**(이전 167 + 9 · 실패 0 · 건너뜀 0). 출력 끝 30줄 원문은 아래.
+- [ ] 3) **이 head 전체 시험 대기**(Gradle 차례가 돌아온 뒤 채움). 단위 시험 `InAppUpdateControllerTest` 15개 = 네 길(새 판 → 받기 → 진행 25% → 받음 → 다시 시작 · 나중에 · 새 판 없음 · 확인 실패) + Play 창 거절 · 받아 둔 판(다시 열면 바로 «다시 시작») · 관리자 예외 · 내려받기 실패 · 비율 계산 + (재게이트) 회전 뒤 «나중에» 유지 · 회전 뒤 거절 유지 · Play 창에서 돌아올 때 «받기»로 안 되돌아감 · 다 받은 띠 «나중에»(이 프로세스만) · 관리자 null + (2차 재게이트 B) 화면 밖에서 받기 실패 뒤 «받는 중» 띠가 남지 않음. 14개 묶음은 `c29d96a`에서 14/0(update 묶음만 실행). 전체 176/0과 아래 끝 30줄은 **앞 head `3da90ed` 기준**이다.
 - [x] 4) 에뮬레이터(Pixel 8 · API 36 · 디버그 + 가짜 관리자) 캡처 6장: 레포 밖 사진 폴더 `inapp-update-20261202/` — `01-available-{night,day}` · `02-downloading-42pct-{night,day}` · `03-downloaded-restart-{night,day}`. 직접 봄: 글자 잘림 0 · 위쪽 단추(+ · 🏆 · ⚙) · 가운데 빈 화면 안내 가림 0 · 내비게이션 막대 위에 뜸.
   - (재게이트) 띠 세 상태 × 낮/밤 — 목록 맨 아래 `04-list-bottom-available` · `05-list-bottom-downloading` · `06-list-bottom-downloaded`, 입력 화면 맨 아래 `07-input-bottom-downloaded`(«메모» 칸). 띠가 화면 아래에 자리를 차지해 마지막 행 · 입력 칸과 겹치는 것 0. 단, 습관 12개로는 목록이 화면을 넘치지 않았다 → «넘치는 목록 끝까지 내린» 캡처는 Gradle · 에뮬레이터 차례가 돌아온 뒤 다시 찍는다.
   - 첫 판은 «받기»가 낮 테마에서 옅은 금색 글자라 대비가 낮아(약 2:1) 채운 단추로 바꿨다(`792e863`) — 앱의 «첫 습관 만들기»와 같은 모양.
-- [x] 5) `bundleRelease`(R8) 통과 · `verifyReleaseKeeps`: «dex 1개에서 48개 클래스 · 인자 없는 생성자 확인 … Worker 5개 생성자 확인». AAB 크기: 106(서명) 3,331,268 → 이 가지(미서명) 3,285,019바이트 — 서명(META-INF 108,535)을 빼고 견주면 **+18,575바이트(압축 · 약 +0.65%)**, 그중 dex +18,313. 매니페스트 추가 = 라이브러리의 내보내지 않는 `PlayCoreDialogWrapperActivity` 1개와 테마 2개 · **권한 추가 0**.
+- [ ] 5) **이 head 대기** — 아래 수치는 앞 head `3da90ed` 기준(이후 `app-update-ktx`를 뺐으므로 다시 잰다). `bundleRelease`(R8) 통과 · `verifyReleaseKeeps`: «dex 1개에서 48개 클래스 · 인자 없는 생성자 확인 … Worker 5개 생성자 확인». AAB 크기: 106(서명) 3,331,268 → 이 가지(미서명) 3,285,019바이트 — 서명(META-INF 108,535)을 빼고 견주면 **+18,575바이트(압축 · 약 +0.65%)**, 그중 dex +18,313. 매니페스트 추가 = 라이브러리의 내보내지 않는 `PlayCoreDialogWrapperActivity` 1개와 테마 2개 · **권한 추가 0**.
 - [x] 6) draft PR + 이 REPORT.
 
-## 단위 시험 출력 끝 30줄(원문 · worktree `feature/inapp-update` · `./gradlew.bat :app:testDebugUnitTest --console=plain`)
+## 단위 시험 출력 끝 30줄(앞 head `3da90ed` 기준 · 원문 · worktree `feature/inapp-update` · `./gradlew.bat :app:testDebugUnitTest --console=plain`)
 ```
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
@@ -71,6 +71,17 @@ Configuration cache entry reused.
 - «다시 시작»의 실제 설치 화면도 가짜로는 그려지지 않는다(`isInstallSplashScreenVisible` = true만 시험에서 확인).
 - 에뮬레이터는 `-gpu swiftshader_indirect -no-snapshot-load`로만 부팅됐다(기본 옵션은 이미지 찾은 뒤 멈춤). 앞 창이 깔아 둔 시험용 앱(versionCode 202)은 디버그로 덮어쓸 수 없어 지웠다(에뮬레이터 안 시험 데이터만).
 - effort: 세션 기본(올림 0).
+
+## 의도(2차 재게이트 3)
+- 다 받은 띠에서 «나중에»를 누르면 이 실행(프로세스)에서는 «다시 시작» 길이 없다. 앱을 다음에 열면 `check()`가 받아 둔 판을 보고 «다시 시작» 띠를 다시 세운다(시험 `downloadedLater_hidesRestartThisProcessOnly`). Play도 받아 둔 판을 앱이 쉬는 동안 스스로 설치할 수 있다.
+- 받는 중 띠에 닫기를 두지 않은 까닭: 받기는 Play가 뒤에서 하므로 띠는 진행 표시일 뿐이고 앱 사용을 막지 않는다. 받기가 끝나면 «다 받은» 띠(나중에 있음)로, 실패 · 취소면 사라지거나 새 판 띠로 바뀐다 — 화면 밖에서 실패한 경우도 포함(B 수정).
+
+## 2차 재게이트에서 고친 것 · 관찰
+- B(회귀): «받기» 뒤 앱이 화면 밖에 있는 동안 받기가 실패 · 취소되면 «받는 중» 띠가 남았다(`session.accepted`가 `onInfo`를 막음). → `onInfo`에서 installStatus가 FAILED/CANCELED면 표시를 풀고 새 판 띠로 돌아간다(앞 head와 같은 결과). 재현 시험을 먼저 커밋(`9fb8c39`)하고 고침(`59a5f4e`) — 고치기 전 실패 · 고친 뒤 통과는 Gradle 차례가 돌아온 뒤 두 번 돌려 기록한다. 가짜 관리자의 `downloadFails()`는 상태 값을 5(FAILED)로 둔다(javap 확인).
+- 남은 위험: Play가 받기를 시작하지 않은 채 상태를 UNKNOWN으로만 돌려주면 «받기» 뒤 표시가 «받기를 준비하고 있습니다.»에 머물 수 있다(앱을 새로 열면 풀림). 실기기 확인 몫.
+- 키보드: 입력 화면은 `imePadding`으로 키보드 높이 전체를 비우므로, 띠가 자리를 차지한 채면 키보드 위에 띠 높이만큼 빈 줄이 생긴다(검수 추정 · 코드로 확인). → 키보드가 보이는 동안 띠를 접는다(`WindowInsets.isImeVisible`). 캡처는 차례 뒤.
+- 색 고르는 칸 위 이름표(«색») 위쪽 잘림: 이 PR은 `AddEditHabitScreen.kt`를 건드리지 않는다(`git diff --name-only origin/main`). main 화면과의 캡처 대조는 차례 뒤 ⓒ와 함께 1줄로 남긴다.
+- 회전 뒤 단언을 `assertEquals(Idle)`로 강화(새 컨트롤러는 진행 소식을 받을 때까지 띠를 비워 둔다).
 
 ## 띠 문구 원문(재게이트 · 합쇼체)
 | 상태 | 제목 | 본문 | 단추 |
