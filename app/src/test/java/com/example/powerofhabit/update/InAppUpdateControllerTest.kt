@@ -28,6 +28,7 @@ class InAppUpdateControllerTest {
   private val context: Context = ApplicationProvider.getApplicationContext()
   private lateinit var fake: FakeAppUpdateManager
   private lateinit var controller: InAppUpdateController
+  private lateinit var session: InAppUpdateSession
 
   private val launcher = object : ActivityResultLauncher<IntentSenderRequest>() {
     override fun launch(input: IntentSenderRequest, options: ActivityOptionsCompat?) = Unit
@@ -41,7 +42,8 @@ class InAppUpdateControllerTest {
   @Before
   fun setUp() {
     fake = FakeAppUpdateManager(context)
-    controller = InAppUpdateController(fake)
+    session = InAppUpdateSession() // 시험마다 새 프로세스
+    controller = InAppUpdateController(fake, session)
     controller.start()
   }
 
@@ -75,8 +77,8 @@ class InAppUpdateControllerTest {
     controller.check(); idle()
     controller.accept(launcher); idle()
     fake.userAcceptsUpdate(); fake.downloadStarts(); fake.downloadCompletes(); idle()
-    // 다음에 앱을 열었을 때(새 컨트롤러) 받아 둔 판이 있으면 바로 «다시 시작».
-    val reopened = InAppUpdateController(fake)
+    // 다음에 앱을 열었을 때(새 프로세스) 받아 둔 판이 있으면 바로 «다시 시작».
+    val reopened = InAppUpdateController(fake, InAppUpdateSession())
     reopened.check(); idle()
     assertEquals(InAppUpdateState.Downloaded, reopened.state.value)
   }
@@ -89,8 +91,8 @@ class InAppUpdateControllerTest {
     assertEquals(InAppUpdateState.Idle, controller.state.value)
     controller.check(); idle() // 같은 실행에서 onResume이 다시 와도
     assertEquals(InAppUpdateState.Idle, controller.state.value)
-    // 다음 실행(새 컨트롤러)에서는 다시 묻는다.
-    val nextRun = InAppUpdateController(fake)
+    // 다음 실행(새 프로세스)에서는 다시 묻는다.
+    val nextRun = InAppUpdateController(fake, InAppUpdateSession())
     nextRun.check(); idle()
     assertEquals(InAppUpdateState.Available, nextRun.state.value)
   }
@@ -133,7 +135,7 @@ class InAppUpdateControllerTest {
       override fun registerListener(listener: com.google.android.play.core.install.InstallStateUpdatedListener) =
         throw IllegalStateException("no play")
     }
-    val c = InAppUpdateController(broken)
+    val c = InAppUpdateController(broken, InAppUpdateSession())
     c.start(); c.check(); idle(); c.stop()
     assertEquals(InAppUpdateState.Idle, c.state.value)
   }
@@ -146,6 +148,67 @@ class InAppUpdateControllerTest {
     fake.userAcceptsUpdate(); fake.downloadStarts(); idle()
     fake.downloadFails(); idle()
     assertEquals(InAppUpdateState.Idle, controller.state.value)
+  }
+
+  @Test
+  fun later_survivesActivityRecreation() {
+    // 화면 회전 · 다크 모드 전환 = Activity가 새로 만들어져 컨트롤러도 새로 생긴다(같은 프로세스 = 같은 세션).
+    fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    controller.check(); idle()
+    controller.postpone()
+    val recreated = InAppUpdateController(fake, session)
+    recreated.start(); recreated.check(); idle()
+    assertEquals(InAppUpdateState.Idle, recreated.state.value)
+  }
+
+  @Test
+  fun playDialogRejection_survivesActivityRecreation() {
+    fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    controller.check(); idle()
+    controller.accept(launcher); idle()
+    fake.userRejectsUpdate()
+    controller.onFlowResult(Activity.RESULT_CANCELED)
+    val recreated = InAppUpdateController(fake, session)
+    recreated.check(); idle()
+    assertEquals(InAppUpdateState.Idle, recreated.state.value)
+  }
+
+  @Test
+  fun returningFromPlayDialog_beforeDownloadStarts_doesNotShowAcceptAgain() {
+    fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    controller.check(); idle()
+    controller.accept(launcher); idle()
+    // Play 창에서 돌아와 onResume → check(). 아직 내려받기 전이라 «새 판 있음»이 돌아온다.
+    controller.check(); idle()
+    assertEquals(InAppUpdateState.Downloading(null), controller.state.value)
+    // 회전으로 Activity가 새로 만들어져도 «받기»로 되돌아가지 않는다.
+    val recreated = InAppUpdateController(fake, session)
+    recreated.check(); idle()
+    assertFalse(recreated.state.value == InAppUpdateState.Available)
+  }
+
+  @Test
+  fun downloadedLater_hidesRestartThisProcessOnly() {
+    fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    controller.check(); idle()
+    controller.accept(launcher); idle()
+    fake.userAcceptsUpdate(); fake.downloadStarts(); fake.downloadCompletes(); idle()
+    assertEquals(InAppUpdateState.Downloaded, controller.state.value)
+    controller.postpone()
+    assertEquals(InAppUpdateState.Idle, controller.state.value)
+    controller.check(); idle()
+    assertEquals(InAppUpdateState.Idle, controller.state.value)
+    val nextRun = InAppUpdateController(fake, InAppUpdateSession())
+    nextRun.check(); idle()
+    assertEquals(InAppUpdateState.Downloaded, nextRun.state.value)
+  }
+
+  @Test
+  fun nullManager_isQuiet() {
+    // Play 없는 기기에서 관리자 만들기가 실패한 경우.
+    val c = InAppUpdateController(null, InAppUpdateSession())
+    c.start(); c.check(); c.accept(launcher); c.restart(); c.stop(); idle()
+    assertEquals(InAppUpdateState.Idle, c.state.value)
   }
 
   @Test

@@ -223,7 +223,6 @@ dependencies {
 
   // 인앱 업데이트(유연한 흐름) — 새 판이 있으면 앱 안에서 알림 · 진행 · 다시 시작
   implementation(libs.play.app.update)
-  implementation(libs.play.app.update.ktx)
 
   // JSON 내보내기/가져오기 (data/transfer)
   implementation(libs.kotlinx.serialization.json)

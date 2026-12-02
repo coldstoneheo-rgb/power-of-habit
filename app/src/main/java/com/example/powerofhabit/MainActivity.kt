@@ -18,7 +18,12 @@ import com.example.powerofhabit.data.local.SettingsManager
 import com.example.powerofhabit.ui.theme.PowerOfHabitTheme
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import com.example.powerofhabit.update.InAppUpdateState
 import com.example.powerofhabit.update.AppUpdateManagers
 import com.example.powerofhabit.update.InAppUpdateBanner
 import com.example.powerofhabit.update.InAppUpdateController
@@ -32,7 +37,7 @@ class MainActivity : ComponentActivity() {
   lateinit var settingsManager: SettingsManager
 
   /** 새 판 알림 · 진행 · 다시 시작(Play 인앱 업데이트 · 유연한 흐름). 실패는 조용히 지나간다. */
-  private val updates by lazy { InAppUpdateController(AppUpdateManagers.create(this)) }
+  private val updates by lazy { InAppUpdateController(runCatching { AppUpdateManagers.create(this) }.getOrNull()) }
   private val updateFlowLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
     updates.onFlowResult(it.resultCode)
   }
@@ -79,18 +84,27 @@ class MainActivity : ComponentActivity() {
           modifier = Modifier.fillMaxSize(),
           color = MaterialTheme.colorScheme.background
         ) {
-          Box(Modifier.fillMaxSize()) {
-            MainNavigation(
-              initialHabitId = pendingHabitId,
-              onInitialHabitConsumed = { pendingHabitId = -1 }
-            )
-            val updateState by updates.state.collectAsStateWithLifecycle()
+          // 띠는 앱 화면 위에 겹치지 않고 아래에 자리를 차지한다 — 띠가 있으면 화면이 그만큼 줄고,
+          // 아래 시스템 막대 여백은 띠가 가진다(화면 쪽은 소비된 것으로 본다).
+          val updateState by updates.state.collectAsStateWithLifecycle()
+          val bannerShown = updateState != InAppUpdateState.Idle
+          Column(Modifier.fillMaxSize()) {
+            Box(
+              Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .then(if (bannerShown) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
+            ) {
+              MainNavigation(
+                initialHabitId = pendingHabitId,
+                onInitialHabitConsumed = { pendingHabitId = -1 }
+              )
+            }
             InAppUpdateBanner(
               state = updateState,
               onAccept = { updates.accept(updateFlowLauncher) },
               onPostpone = updates::postpone,
               onRestart = updates::restart,
-              modifier = Modifier.align(Alignment.BottomCenter),
             )
           }
         }
