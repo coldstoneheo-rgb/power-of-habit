@@ -11,12 +11,29 @@
 ```yaml
 date: 2026-12-02
 project: power-of-habit
+agent: claude-code (LC TASK-2026-1202 인앱 업데이트)
+summary: 앱을 열 때 새 판이 있으면 아래 띠로 알림 · 내려받기 진행 · 다시 시작(Play 인앱 업데이트 유연한 흐름) — draft PR
+status: on_track
+progress: "단위 시험 176/0(새 9) · 에뮬레이터 낮/밤 × 알림 · 42% · 받음 6장 · bundleRelease + verifyReleaseKeeps 통과 · AAB +18,575바이트 · 권한 추가 0"
+changes: ["draft PR(feature/inapp-update) — fa017d5 · 792e863 · REPORT · WORKLOG"]
+next: 사용자 — 다음 테스터 빌드에 실을지 · 데이터 보안 양식 판단 → 실으면 그다음 판 업로드 뒤 실기기에서 띠 확인
+blockers: 없음(실기기 확인은 이 코드가 든 판 다음 판부터 가능)
+learning_need: 인앱 업데이트는 «이 코드가 든 판»이 깔린 뒤 «더 높은 판»이 올라가야 처음 보인다 — 필요하면 한 판이라도 일찍 싣는다
+```
+## 의미
+테스터가 Play 자동 업데이트를 기다리지 않고 앱 안에서 새 판을 받게 되어, 14일 동안 고친 것이 더 빨리 시험된다.
+
+---
+
+```yaml
+date: 2026-12-02
+project: power-of-habit
 agent: claude-code (LC TASK-2026-1202 #71 머지 · 서명 명령 · 비공개 업로드)
 summary: 위젯 6종 · 차콜+골드 · 불투명도 묶음 #71을 main에 스쿼시 1회(versionCode 106) → 사용자 서명 → 비공개 테스트 - Alpha에 106 업로드 · 검토 보냄. 쌓인 PR 6개 닫기 · 가지 정리 · 장부 12-02
 status: on_track
 progress: "main 386aba2 트리 = 75e41be 트리(diff 0) · AAB versionCode 106 · 서명 지문 = 102와 같음 · 콘솔 «출시 버전 106 (1.0.106) 검토 중» 11:37"
 changes: ["#71 → 386aba2", "#72 → 211c308", "#64 #65 #66 #68 #69 #70 닫음", "이 PR — REPORT · WORKLOG"]
-next: 106 검토 통과 확인(트랙 «선택한 테스터에게 제공됩니다») → 장부 12-03 «3일» 줄 · 테스터 폰 위젯 6종 확인
+next: 장부 12-03 «3일» 줄 · 테스터 폰 위젯 6종 확인(106 검토 통과 · 게시 = 사용자 12-02 12:0x 확인)
 blockers: 없음(검토는 Google)
 learning_need: 레포에 CI가 없으면 «checks 전부 통과»는 0건 통과다 — 머지 근거는 로컬 시험 · 트리 동일로 적는다
 ```

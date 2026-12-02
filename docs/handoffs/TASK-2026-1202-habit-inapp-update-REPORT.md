@@ -1,0 +1,72 @@
+# TASK-2026-1202 — 앱을 열 때 새 판 알림 · 내려받기 진행 · 다시 시작(인앱 업데이트) REPORT
+
+> 발주: LC `life-coordinator-78` 12-02 12:0x · origin:user «앱 업데이트가 있을때 … 자동 업데이트 알림과 진행 메시지가 출력되는지 확인해봐. 내가 보기에 지금 업데이트 알림이 안뜨는것 같은데.»
+> 가지 `feature/inapp-update`(base main `71babdf`) · draft PR. 머지 · 서명 · 업로드 · 콘솔 쓰기 0.
+
+## 결론
+- 사용자 말이 맞다. main에는 인앱 업데이트 코드가 없었다(LC `git grep` 0건). `docs/RELEASE.md`의 «자동 업데이트»는 Play 스토어가 뒤에서 하는 것이고 앱이 띄우는 알림이 아니다.
+- 이 PR: Play 공식 인앱 업데이트 «유연한» 흐름. 앱을 열면 새 판 확인 → 아래쪽 띠 «새 버전» [나중에][받기] → Play 동의 창 → 뒤에서 받으며 «새 버전 받는 중 42%» 막대 → «새 버전 준비 끝» [다시 시작] → `completeUpdate()`.
+- **실제 Play 설치본에서 뜨는지: 미확인 — 다음 판 업로드 뒤 확인.** 이 코드가 든 판(N)이 트랙에 올라가 테스터 폰에 깔린 뒤, 그보다 높은 판(N+1)을 같은 트랙에 올려야 N에서 알림이 뜬다.
+  - 확인 방법 ①: N 설치 폰에서 N+1 게시 뒤 Play 스토어 앱의 «내 앱»을 한 번 열어 캐시를 새로 고치고 → 습관의 힘을 열면 아래 띠가 떠야 한다.
+  - 확인 방법 ②(더 빠름 · 공식 문서의 시험 방법): 내부 앱 공유로 N을 설치 → N+1을 내부 앱 공유에 올리고 링크만 열고(설치 누르지 않음) → 앱을 런처로 열면 띠가 뜬다.
+
+## 완료 조건 체크리스트
+- [x] 1) 공식 문서(근거 주소)
+  - 동작 조건: «In-app updates are only available to user accounts that own the app.» · Play에서 한 번 이상 받은 계정 · 같은 applicationId와 서명 키 · 더 높은 versionCode — https://developer.android.com/guide/playcore/in-app-updates/test (Troubleshoot). **비공개 테스트 트랙을 따로 말한 문장은 없다**(«안 된다»는 문장도 없다) → [ASK] 조건 아님. 기기: API 21 이상 · 휴대전화 · 태블릿 · ChromeOS — https://developer.android.com/guide/playcore/in-app-updates
+  - 라이브러리: `com.google.android.play:app-update` · `app-update-ktx` **2.1.0**(릴리스 노트 최신 2023-05 · «Android 14 이상 타깃은 이 버전 필수») — https://developer.android.com/reference/com/google/android/play/core/release-notes-in_app_updates
+  - 시험 방법: 내부 앱 공유(위 test 페이지) · 단위 시험은 라이브러리에 든 `FakeAppUpdateManager`(javap로 API 확인: setUpdateAvailable · userAcceptsUpdate · downloadStarts · setBytesDownloaded · downloadCompletes · userRejectsUpdate · setInstallErrorCode · isInstallSplashScreenVisible 등).
+  - 데이터 보안: 같은 개요 페이지의 표 — 라이브러리가 «기기 메타데이터 · 앱 버전 · 설치된 모듈 · 애셋 팩 목록»을 업데이트 확인 목적으로 보냄 · 암호화 · 제3자 이전 없음 · 정해진 기간 뒤 삭제. 양식 답은 «개발자 책임»이라고 적혀 있다. 처리방침 본문을 바꾸라는 요구는 없다. **판단은 사용자 몫**(아래 «LC · 사용자에게 필요한 것»).
+  - 권한: 문서에 권한 언급 0. 실제 병합 매니페스트에서도 권한 추가 0(아래 5번).
+- [x] 2) 구현 — `update/InAppUpdateController.kt` · `update/InAppUpdateBanner.kt` · `MainActivity`(onStart 구독 · onResume 확인 · onStop 해제). 실패 경로는 모두 `runCatching` + `addOnFailureListener`로 조용히 Idle: 네트워크 없음 · Play 없는 기기 · 확인 실패 · 관리자 예외. «나중에» · Play 창 거절은 그 실행에서 다시 묻지 않음(새 액티비티 = 다음 실행에서 다시 확인). 새 권한 0.
+  - 디버그 빌드만: 실행 인텐트 `--es fake_update available|downloading|downloaded`면 가짜 관리자(`src/debug`). 릴리스는 진짜 관리자만(`src/release`).
+- [x] 3) 단위 시험 `InAppUpdateControllerTest` 9개 = 네 길(새 판 → 받기 → 진행 25% → 받음 → 다시 시작 · 나중에 · 새 판 없음 · 확인 실패) + Play 창 거절 · 받아 둔 판(다시 열면 바로 «다시 시작») · 관리자 예외 · 내려받기 실패 · 비율 계산. 전체 **176/0**(이전 167 + 9 · 실패 0 · 건너뜀 0). 출력 끝 30줄 원문은 아래.
+- [x] 4) 에뮬레이터(Pixel 8 · API 36 · 디버그 + 가짜 관리자) 캡처 6장: 레포 밖 사진 폴더 `inapp-update-20261202/` — `01-available-{night,day}` · `02-downloading-42pct-{night,day}` · `03-downloaded-restart-{night,day}`. 직접 봄: 글자 잘림 0 · 위쪽 단추(+ · 🏆 · ⚙) · 가운데 빈 화면 안내 가림 0 · 내비게이션 막대 위에 뜸.
+  - 첫 판은 «받기»가 낮 테마에서 옅은 금색 글자라 대비가 낮아(약 2:1) 채운 단추로 바꿨다(`792e863`) — 앱의 «첫 습관 만들기»와 같은 모양.
+- [x] 5) `bundleRelease`(R8) 통과 · `verifyReleaseKeeps`: «dex 1개에서 48개 클래스 · 인자 없는 생성자 확인 … Worker 5개 생성자 확인». AAB 크기: 106(서명) 3,331,268 → 이 가지(미서명) 3,285,019바이트 — 서명(META-INF 108,535)을 빼고 견주면 **+18,575바이트(압축 · 약 +0.65%)**, 그중 dex +18,313. 매니페스트 추가 = 라이브러리의 내보내지 않는 `PlayCoreDialogWrapperActivity` 1개와 테마 2개 · **권한 추가 0**.
+- [x] 6) draft PR + 이 REPORT.
+
+## 단위 시험 출력 끝 30줄(원문 · worktree `feature/inapp-update` · `./gradlew.bat :app:testDebugUnitTest --console=plain`)
+```
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncDebug UP-TO-DATE
+> Task :app:hiltAggregateDepsDebug UP-TO-DATE
+> Task :app:hiltJavaCompileDebug UP-TO-DATE
+> Task :app:transformDebugClassesWithAsm UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:hiltSyncDebugUnitTest UP-TO-DATE
+> Task :app:hiltAggregateDepsDebugUnitTest UP-TO-DATE
+> Task :app:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :app:transformDebugUnitTestClassesWithAsm
+> Task :app:testDebugUnitTest
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+BUILD SUCCESSFUL in 2m 34s
+36 actionable tasks: 6 executed, 30 up-to-date
+Configuration cache entry reused.
+```
+결과 XML 합계: tests 176 · failures 0 · errors 0 · skipped 0. `InAppUpdateControllerTest` 9/0.
+
+## 발견
+- 띠는 화면 아래에 겹쳐 뜬다. 습관 목록이 길면 맨 아래 한두 줄이 띠 밑에 가려지지만 스크롤로 볼 수 있고, 띠는 새 판이 있을 때만 뜬다(«나중에»로 닫힘).
+- Play 동의 창 자체는 가짜 관리자로는 그려지지 않는다(문서 · javap: 가짜는 «창이 보이는 상태» 값만 바꾼다). 진짜 창 모양은 실기기 확인 몫.
+- «다시 시작»의 실제 설치 화면도 가짜로는 그려지지 않는다(`isInstallSplashScreenVisible` = true만 시험에서 확인).
+- 에뮬레이터는 `-gpu swiftshader_indirect -no-snapshot-load`로만 부팅됐다(기본 옵션은 이미지 찾은 뒤 멈춤). 앞 창이 깔아 둔 시험용 앱(versionCode 202)은 디버그로 덮어쓸 수 없어 지웠다(에뮬레이터 안 시험 데이터만).
+- effort: 세션 기본(올림 0).
+
+## LC · 사용자에게 필요한 것
+1. 이 기능을 다음 테스터 빌드에 실을지(A4).
+2. 데이터 보안 양식: 공식 표에 따르면 업데이트 확인을 위해 기기 메타데이터 · 앱 버전이 Google Play로 간다. 이것을 양식에 «앱이 수집하는 데이터»로 적어야 하는지는 이 문서들만으로는 정해지지 않는다(문서: «개발자 책임»). 권고: 실을 때 Play 콘솔 도움말의 데이터 보안 양식 안내와 한 번 대조한 뒤 정한다(이 창은 양식 항목 이름을 확인하지 않았다). 처리방침 본문 변경 요구는 문서에 없다.
