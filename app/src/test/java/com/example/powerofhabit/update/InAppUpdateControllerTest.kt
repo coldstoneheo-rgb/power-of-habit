@@ -151,6 +151,22 @@ class InAppUpdateControllerTest {
   }
 
   @Test
+  fun downloadFailsWhileStopped_doesNotLeaveDownloadingBanner() {
+    // 게이트 B: «받기» → 받기 시작 → 앱이 화면 밖(onStop · 리스너 해제) → 그 사이 받기 실패
+    // → 다시 화면에(onStart · onResume) — «받는 중» 띠가 닫을 길 없이 남으면 안 된다.
+    fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
+    controller.check(); idle()
+    controller.accept(launcher); idle()
+    fake.userAcceptsUpdate(); fake.downloadStarts(); idle()
+    assertTrue(controller.state.value is InAppUpdateState.Downloading)
+    controller.stop()
+    fake.downloadFails(); idle()
+    controller.start(); controller.check(); idle()
+    assertFalse("받는 중 띠가 남으면 안 된다", controller.state.value is InAppUpdateState.Downloading)
+    assertEquals("앞 head처럼 새 판 띠로 돌아간다(실패는 «나중에»가 아니다)", InAppUpdateState.Available, controller.state.value)
+  }
+
+  @Test
   fun later_survivesActivityRecreation() {
     // 화면 회전 · 다크 모드 전환 = Activity가 새로 만들어져 컨트롤러도 새로 생긴다(같은 프로세스 = 같은 세션).
     fake.setUpdateAvailable(200, AppUpdateType.FLEXIBLE)
@@ -184,7 +200,8 @@ class InAppUpdateControllerTest {
     // 회전으로 Activity가 새로 만들어져도 «받기»로 되돌아가지 않는다.
     val recreated = InAppUpdateController(fake, session)
     recreated.check(); idle()
-    assertFalse(recreated.state.value == InAppUpdateState.Available)
+    // 새 컨트롤러는 진행 소식을 리스너로 받을 때까지 띠를 비워 둔다(«받기»로 되돌아가지 않음).
+    assertEquals(InAppUpdateState.Idle, recreated.state.value)
   }
 
   @Test
