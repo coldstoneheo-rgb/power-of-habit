@@ -36,6 +36,8 @@ class InAppUpdateSession {
   var postponed = false
   /** «받기»를 눌렀다 — Play 창에서 돌아오는 사이 확인이 «새 판 있음»을 돌려줘도 «받기»로 되돌아가지 않는다. */
   var accepted = false
+  /** «받기» 뒤 받기가 실제로 시작된 것을 봤다(PENDING/DOWNLOADING). */
+  var downloadSeen = false
   /** «나중에»(다 받은 띠) — 이 프로세스에서 «다시 시작» 띠를 다시 세우지 않는다. */
   var restartDismissed = false
 
@@ -94,15 +96,19 @@ class InAppUpdateController(
     when (info.installStatus()) {
       InstallStatus.DOWNLOADED -> { showDownloaded(); return }
       InstallStatus.DOWNLOADING, InstallStatus.PENDING -> {
+        session.downloadSeen = true
         _state.value = InAppUpdateState.Downloading(fraction(info.bytesDownloaded(), info.totalBytesToDownload()))
         return
       }
     }
     if (session.accepted) {
       val status = info.installStatus()
-      if (status == InstallStatus.FAILED || status == InstallStatus.CANCELED) {
-        // 화면 밖(리스너 해제)에 있는 동안 받기가 실패 · 취소된 경우 — «받는 중» 띠를 남기지 않고 새 판 띠로 돌아간다.
+      // 화면 밖(리스너 해제)에 있는 동안 받기가 실패 · 취소된 경우 — «받는 중» 띠를 남기지 않고 새 판 띠로 돌아간다.
+      // Play는 실패를 리스너에 한 번 알린 뒤 상태를 UNKNOWN으로 되돌릴 수 있다(가짜 관리자가 그렇게 한다) —
+      // 그래서 «받기가 시작된 것을 봤는데 지금은 받는 중도 받음도 아니다»를 끝난 것으로 본다.
+      if (status == InstallStatus.FAILED || status == InstallStatus.CANCELED || session.downloadSeen) {
         session.accepted = false
+        session.downloadSeen = false
       } else {
         // «받기»를 누른 뒤 아직 받기가 시작되기 전(Play 창에서 막 돌아옴 등) — «받기» 띠로 되돌아가지 않는다.
         return
@@ -138,6 +144,7 @@ class InAppUpdateController(
   fun onFlowResult(resultCode: Int) {
     if (resultCode != Activity.RESULT_OK) {
       session.accepted = false
+      session.downloadSeen = false
       session.postponed = true
       if (_state.value !is InAppUpdateState.Downloaded) _state.value = InAppUpdateState.Idle
     }
@@ -158,18 +165,22 @@ class InAppUpdateController(
 
   private fun showDownloaded() {
     session.accepted = false
+    session.downloadSeen = false
     _state.value = if (session.restartDismissed) InAppUpdateState.Idle else InAppUpdateState.Downloaded
   }
 
   private fun onInstallState(s: InstallState) {
     when (s.installStatus()) {
-      InstallStatus.PENDING -> _state.value = InAppUpdateState.Downloading(null)
-      InstallStatus.DOWNLOADING ->
+      InstallStatus.PENDING -> { session.downloadSeen = true; _state.value = InAppUpdateState.Downloading(null) }
+      InstallStatus.DOWNLOADING -> {
+        session.downloadSeen = true
         _state.value = InAppUpdateState.Downloading(fraction(s.bytesDownloaded(), s.totalBytesToDownload()))
+      }
       InstallStatus.DOWNLOADED -> showDownloaded()
       InstallStatus.INSTALLING -> Unit
       else -> { // INSTALLED · FAILED · CANCELED · UNKNOWN
         session.accepted = false
+        session.downloadSeen = false
         _state.value = InAppUpdateState.Idle
       }
     }
