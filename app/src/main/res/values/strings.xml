@@ -4,4 +4,16 @@
     <string name="widget_check_description">오늘의 습관을 한 번에 체크하는 1x1 위젯</string>
     <string name="widget_calendar_label">습관 캘린더</string>
     <string name="widget_calendar_description">이번 달 실행 기록을 점으로 보여주는 2x2 위젯</string>
+    <string name="widget_today_label">오늘 습관 목록</string>
+    <string name="widget_today_description">오늘 할 습관을 위젯 하나에서 체크하는 4x2 위젯</string>
+    <string name="widget_history_label">습관 이력</string>
+    <string name="widget_history_description">최근 10주의 실행 기록을 칸으로 보여주는 2x2 위젯</string>
+    <string name="widget_streak_label">습관 연속</string>
+    <string name="widget_streak_description">현재 연속과 최고 연속을 막대로 보여주는 2x1 위젯(체크형 습관)</string>
+    <string name="widget_targetgoal_label">습관 목표</string>
+    <string name="widget_targetgoal_description">수치형 습관의 오늘 값과 기간 목표 진행을 막대로 보여주는 2x2 위젯</string>
+    <string name="widget_frequency_label">습관 빈도</string>
+    <string name="widget_frequency_description">요일별로 최근 6달 동안 해낸 횟수를 점 크기로 보여주는 2x2 위젯</string>
+    <string name="widget_score_label">습관 점수</string>
+    <string name="widget_score_description">최근 30일 습관 점수를 꺾은선으로 보여주는 2x2 위젯</string>
 </resources>

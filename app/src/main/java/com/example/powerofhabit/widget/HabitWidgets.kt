@@ -4,15 +4,28 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.util.Log
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.glance.GlanceModifier
+import androidx.glance.ImageProvider
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.background
+import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.unit.ColorProvider
+import androidx.glance.color.ColorProvider as DayNight
 import com.example.powerofhabit.MainActivity
+import com.example.powerofhabit.R
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.ui.theme.DarkTokens
+import com.example.powerofhabit.ui.theme.LightTokens
 import com.example.powerofhabit.ui.theme.parseHabitColorOr
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -40,7 +53,7 @@ internal fun Context.widgetRepository(): DataRepository =
  * 홈 화면 위젯 공통 진입점 (PRD §1.1.4 · §4-1).
  * - 위젯당 상태: `HABIT_ID` (Glance Preferences). 설정 액티비티가 기록한다.
  * - 갱신은 [WidgetRefreshObserver]가 DB 변화를 관찰해 자동으로 한다. 위젯 액션은 즉시성을 위해 [updateAll]을 직접 부른다.
- * - 위젯은 항상 다크(PRD "어두운 반투명 사각형") — 라이트 테마와 무관하게 [Colors]를 쓴다.
+ * - 위젯 색은 시스템 낮/밤을 따른다(앱 안 테마 설정과는 무관) — [Colors] · [WidgetPalette].
  */
 object HabitWidgets {
     val HABIT_ID = intPreferencesKey("habit_id")
@@ -53,18 +66,34 @@ object HabitWidgets {
      * (실기기 관찰: 설정 후 30분 주기까지 미반영), AppWidgetManager에서 provider별 appWidgetId를 직접 나열해 하나씩 갱신한다.
      */
     suspend fun updateAll(context: Context) {
-        updateProvider(context, CheckWidgetReceiver::class.java, CheckGlanceWidget())
-        updateProvider(context, CalendarWidgetReceiver::class.java, CalendarGlanceWidget())
+        for ((receiver, make) in providers) updateProvider(context, receiver, make())
+    }
+
+    /** 위젯 종 등록 한 곳(receiver → 위젯). 새 종은 여기 · 매니페스트 · xml/widget_*_info에 함께 넣는다. */
+    private val providers: List<Pair<Class<out GlanceAppWidgetReceiver>, () -> GlanceAppWidget>> = listOf(
+        CheckWidgetReceiver::class.java to { CheckGlanceWidget() },
+        CalendarWidgetReceiver::class.java to { CalendarGlanceWidget() },
+        TodayListWidgetReceiver::class.java to { TodayListGlanceWidget() },
+        HistoryWidgetReceiver::class.java to { HistoryGlanceWidget() },
+        StreakWidgetReceiver::class.java to { StreakGlanceWidget() },
+        TargetGoalWidgetReceiver::class.java to { TargetGoalGlanceWidget() },
+        FrequencyWidgetReceiver::class.java to { FrequencyGlanceWidget() },
+        ScoreWidgetReceiver::class.java to { ScoreGlanceWidget() },
+    )
+
+    /** appWidgetId의 provider가 통계 위젯이면 그 종(설정 화면의 습관 유형 거르기용). */
+    fun statsKindOf(context: Context, appWidgetId: Int): StatsKind? {
+        val cls = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)?.provider?.className ?: return null
+        val widget = providers.firstOrNull { it.first.name == cls }?.second?.invoke()
+        return (widget as? StatsGlanceWidget)?.kind
     }
 
     /** 특정 appWidgetId 하나만 갱신(설정 액티비티에서 즉시 반영용). provider를 보고 어떤 위젯인지 결정한다. */
     suspend fun updateOne(context: Context, appWidgetId: Int) {
         val info = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)
-        val widget: GlanceAppWidget = when (info?.provider?.className) {
-            CheckWidgetReceiver::class.java.name -> CheckGlanceWidget()
-            CalendarWidgetReceiver::class.java.name -> CalendarGlanceWidget()
-            else -> { updateAll(context); return }
-        }
+        val cls = info?.provider?.className
+        val widget: GlanceAppWidget = providers.firstOrNull { it.first.name == cls }?.second?.invoke()
+            ?: run { updateAll(context); return }
         try {
             widget.update(context, GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId))
         } catch (e: Exception) {
@@ -128,22 +157,72 @@ object HabitWidgets {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
 
-    fun parseThemeColor(hex: String?): Color =
-        parseHabitColorOr(hex, DarkTokens.primary) // Glance(컴포지션 밖) 전용 — 앱 화면은 habitAccent
+    /**
+     * 위젯 바탕. API 31+는 낮/밤을 런처가 고르는 `widget_bg`(글자색도 DayNight라 둘이 함께 바뀐다).
+     * API 31 미만은 글자색이 «그릴 때의 앱 설정»으로 정해지므로, 바탕도 같은 순간에 같은 기준으로 고른다 —
+     * 그렇지 않으면 테마를 바꾼 뒤 다음 갱신까지 진한 바탕 위 진한 글자처럼 어긋난다(critic 지적 2026-12-01).
+     */
+    private fun isNight(context: Context) =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    /** 위젯 전용 다크 팔레트(디자인 토큰 다크 값). 배경은 drawable `widget_bg`(85% 불투명 웜 블랙). */
+    fun background(context: Context): ImageProvider = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> ImageProvider(R.drawable.widget_bg)
+        isNight(context) -> ImageProvider(R.drawable.widget_bg_night)
+        else -> ImageProvider(R.drawable.widget_bg_day)
+    }
+
+    /**
+     * 위젯 바탕 + 불투명도 설정([WidgetOpacity]). 모든 위젯은 이것으로 바탕을 깐다.
+     * - 기본(100)이면 지금까지와 같은 drawable 경로 — 모습 변화 0.
+     * - 다른 값: API 31+는 낮/밤 두 색 + 둥근 모서리(cornerRadius는 31+에서만 먹는다).
+     *   31 미만은 [background]와 같은 기준(그릴 때의 시스템 낮/밤)으로 한 색을 고르고, 모서리는 각지다(Glance 한계 · 인계 문서에 기록).
+     */
+    @Composable
+    fun backgroundModifier(context: Context, modifier: GlanceModifier = GlanceModifier): GlanceModifier {
+        val level = WidgetOpacity.current(context)
+        if (level == WidgetOpacity.DEFAULT) return modifier.background(background(context))
+        val day = WidgetOpacity.apply(WidgetPalette.light.background, level)
+        val night = WidgetOpacity.apply(WidgetPalette.dark.background, level)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            modifier.background(DayNight(day = day, night = night)).cornerRadius(20.dp)
+        } else {
+            modifier.background(ColorProvider(if (isNight(context)) night else day))
+        }
+    }
+
+    /**
+     * Glance(컴포지션 밖) 전용 습관색 — 앱 화면은 habitAccent. 습관색 hex를 못 읽을 때만 대체 색을 쓰는데,
+     * 그 값은 그릴 때의 시스템 낮/밤에 맞춘 테마 primary다(낮 = 오렌지 · 밤 = 샴페인골드 · LC 게이트 관찰 2026-12-02).
+     */
+    fun parseThemeColor(context: Context, hex: String?): Color {
+        return parseHabitColorOr(hex, if (isNight(context)) DarkTokens.primary else LightTokens.primary)
+    }
+
+    /**
+     * 위젯 색: 낮/밤 두 값을 묶은 Glance ColorProvider(시스템 테마를 따른다 · 2026-12-01 테마 A).
+     * 값의 정의는 [WidgetPalette] 한 곳. 바탕은 drawable `widget_bg`(values · values-night).
+     */
     object Colors {
-        val ink: Color = DarkTokens.textPrimary
-        val inkMuted: Color = DarkTokens.textSecondary
-        val inkDisabled: Color = DarkTokens.textDisabled
-        val skip: Color = DarkTokens.statusSkip
-        val fail: Color = DarkTokens.statusFail
-        val dotEmpty: Color = DarkTokens.textDisabled.copy(alpha = 0.45f)
+        val ink: ColorProvider = DayNight(day = WidgetPalette.light.ink, night = WidgetPalette.dark.ink)
+        val inkMuted: ColorProvider = DayNight(day = WidgetPalette.light.inkMuted, night = WidgetPalette.dark.inkMuted)
+        val inkDisabled: ColorProvider = DayNight(day = WidgetPalette.light.inkDisabled, night = WidgetPalette.dark.inkDisabled)
+        val skip: ColorProvider = DayNight(day = WidgetPalette.light.skip, night = WidgetPalette.dark.skip)
+        val fail: ColorProvider = DayNight(day = WidgetPalette.light.fail, night = WidgetPalette.dark.fail)
+        val dotEmpty: ColorProvider = DayNight(day = WidgetPalette.light.dotEmpty, night = WidgetPalette.dark.dotEmpty)
 
-        /** 기준미달 수행: 앱과 완전히 같은 함수(다크 토큰, 위젯 배경 ≈ bg.base 기준 AA 보정). */
-        fun partial(accent: Color): Color = DarkTokens.partialAccent(accent)
+        /** 습관색 글자 · 완료 표시 · 성공 점(낮은 옅은 바탕 대비 보정, 밤은 원색). */
+        fun accent(accent: Color): ColorProvider =
+            DayNight(day = WidgetPalette.light.accent(accent), night = WidgetPalette.dark.accent(accent))
 
-        /** 습관색으로 채운 타일 위의 잉크(성공 타일). */
-        fun onAccent(accent: Color): Color = DarkTokens.onAccent(accent)
+        /** 기준미달 수행: 앱과 완전히 같은 함수(테마별 토큰). */
+        fun partial(accent: Color): ColorProvider =
+            DayNight(day = WidgetPalette.light.partial(accent), night = WidgetPalette.dark.partial(accent))
+
+        /** 습관색으로 채운 타일(낮 · 밤 같은 원색)과 그 위의 잉크. */
+        fun fill(accent: Color): ColorProvider = ColorProvider(accent)
+        fun onAccent(accent: Color): ColorProvider = ColorProvider(WidgetPalette.dark.onAccent(accent))
+
+        /** 습관색 타일 위 점수 고리의 트랙(onAccent 28%). */
+        fun onAccentTrack(accent: Color): ColorProvider = ColorProvider(WidgetPalette.dark.onAccent(accent).copy(alpha = 0.28f))
     }
 }

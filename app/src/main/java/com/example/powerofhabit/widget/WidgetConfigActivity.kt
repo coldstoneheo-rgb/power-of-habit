@@ -74,6 +74,7 @@ class WidgetConfigActivity : ComponentActivity() {
             return
         }
 
+        val kind = HabitWidgets.statsKindOf(this, appWidgetId)
         setContent {
             val themeMode by settingsManager.themeMode.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {
@@ -81,9 +82,11 @@ class WidgetConfigActivity : ComponentActivity() {
                 "DARK" -> true
                 else -> androidx.compose.foundation.isSystemInDarkTheme()
             }
-            val habits by repository.getAllHabits().collectAsStateWithLifecycle(initialValue = emptyList())
+            val all by repository.getAllHabits().collectAsStateWithLifecycle(initialValue = emptyList())
+            // 통계 위젯은 종마다 받는 습관 유형이 있다(연속 = 체크형만 · 목표 = 수치형만 — 레퍼런스와 같게).
+            val habits = if (kind == null) all else all.filter { kind.accepts(it.habitType) }
             PowerOfHabitTheme(darkTheme = darkTheme) {
-                HabitPicker(habits = habits, onPick = ::onHabitPicked)
+                HabitPicker(habits = habits, emptyHint = kind?.emptyHint, onPick = ::onHabitPicked)
             }
         }
     }
@@ -111,7 +114,7 @@ class WidgetConfigActivity : ComponentActivity() {
 }
 
 @Composable
-private fun HabitPicker(habits: List<HabitEntity>, onPick: (HabitEntity) -> Unit) {
+private fun HabitPicker(habits: List<HabitEntity>, emptyHint: String? = null, onPick: (HabitEntity) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -127,7 +130,7 @@ private fun HabitPicker(habits: List<HabitEntity>, onPick: (HabitEntity) -> Unit
         Spacer(modifier = Modifier.height(Space.s4))
         if (habits.isEmpty()) {
             Text(
-                text = "등록된 습관이 없습니다. 앱에서 먼저 습관을 추가하세요.",
+                text = emptyHint ?: "등록된 습관이 없습니다. 앱에서 먼저 습관을 추가하세요.",
                 color = HabitTheme.colors.textSecondary,
                 style = MaterialTheme.typography.bodyMedium
             )

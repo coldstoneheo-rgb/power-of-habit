@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «오늘 목록»: 기본 4×2 · 가로 3칸까지 줄이기 · 세로로 늘리면 줄이 더 보인다(넘치면 위젯 안 스크롤). 설정 화면 없음. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    android:previewImage="@drawable/widget_preview_today"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:description="@string/widget_today_description" />

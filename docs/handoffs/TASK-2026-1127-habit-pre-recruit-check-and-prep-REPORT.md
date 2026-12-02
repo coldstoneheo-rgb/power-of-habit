@@ -23,7 +23,7 @@
 
 **모집 글을 올려도 됨** — 경로 4단(그룹 가입 → 테스터 되기 → 설치)이 모두 열려 있고 고칠 값이 없다. 한계: 소유자(그룹 회원) 계정으로 본 화면이라 비회원 화면과 실제 Android 폰은 사용자 설치 때 처음 본다.
 12:28 대시보드 카드 글자 «현재 참여를 선택한 테스터 0명»은 JS로 읽은 화면 텍스트(캡처 파일 없음).
-캡처: `C:\Users\colds\AppData\Local\Temp\claude-chrome-screenshots-5tOENE\screenshot-1795750317882-0.jpg`(옵트인) · `…-1795750403851-1.jpg`(테스터 탭) · `…-1795750432397-2.jpg`(게시 개요) — 임시 폴더, 레포에 커밋하지 않음.
+캡처: `%TEMP%\claude-chrome-screenshots-5tOENE\screenshot-1795750317882-0.jpg`(옵트인) · `…-1795750403851-1.jpg`(테스터 탭) · `…-1795750432397-2.jpg`(게시 개요) — 임시 폴더, 레포에 커밋하지 않음.
 
 ## 완료 조건 체크리스트
 - [x] 0. effort 정본 §4 적용 확인 — **미적용 · 사용자 답 대기**: 커밋본 `.claude/settings.json`에 `modelSettings` 없음(`git show HEAD:.claude/settings.json | grep -i effort` 0줄) · `.claude/agents/` 없음. LC REPLY 11-27로 보류(settings.json 손대지 않음). `/effort status`는 워커가 slash 명령을 직접 칠 수 없어 미기록 — 사용자 손

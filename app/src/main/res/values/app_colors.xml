@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 창 바탕(시작 화면 포함). 값의 정본 = ui/theme/Tokens.kt CharcoalGoldSets.selected.bgBase -->
+<resources>
+    <color name="app_window_bg">#FF16171A</color>
+</resources>
