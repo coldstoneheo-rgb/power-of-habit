@@ -9,6 +9,23 @@
 ---
 
 ```yaml
+date: 2026-12-03
+project: power-of-habit
+agent: claude-code (LC TASK-2026-1203 아이콘 · 잔디맵 설계)
+summary: 확정 아이콘(넓은 금띠) — 원본에서 고리 · 체크만 떼어 adaptive 전경 · 바탕 · 단색 · 옛 아이콘 · 스토어 512를 만들고, «습관 빈도» 잔디맵 설계 1쪽(구현 0)을 썼다
+status: on_track
+progress: "PR #78 · 단위 시험 184/0 · R8 임시 키 빌드 verifyReleaseKeeps 48 · 안전 원 밖 알파 합 0(5밀도) · 에뮬레이터 서랍 · 테마 아이콘 잘림 0 · critic PASS-관찰(막는 것 0)"
+changes: ["#78(아이콘 리소스 · scripts/make-launcher-icon.py · docs/HEATMAP-WIDGET-DESIGN-2026-12.md · REPORT · AGENT_STATUS)"]
+next: 머지 뒤 다음 서명 빌드에 아이콘 · 스토어 아이콘 512 교체(사용자) · 잔디맵 안 A/B 고르기 → 구현 PR
+blockers: 없음(서명 · 업로드 · 콘솔은 사용자 복귀 뒤)
+learning_need: 투명 캔버스에 PIL paste(mask=자기 자신)를 쓰면 알파가 a²로 어두워진다 — 마스크 없이 붙이거나 putalpha
+```
+## 의미
+공개 전에 앱 얼굴이 확정 판으로 바뀌고, 테스터가 준 화면 아이디어가 고를 수 있는 설계로 남았다.
+
+---
+
+```yaml
 date: 2026-12-02
 project: power-of-habit
 agent: claude-code (LC TASK-2026-1202 110 업로드)
