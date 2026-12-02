@@ -98,8 +98,16 @@ class InAppUpdateController(
         return
       }
     }
-    // «받기»를 누른 뒤에는 내려받기가 시작되기 전이라도 «받기» 띠로 되돌아가지 않는다.
-    if (session.accepted) return
+    if (session.accepted) {
+      val status = info.installStatus()
+      if (status == InstallStatus.FAILED || status == InstallStatus.CANCELED) {
+        // 화면 밖(리스너 해제)에 있는 동안 받기가 실패 · 취소된 경우 — «받는 중» 띠를 남기지 않고 새 판 띠로 돌아간다.
+        session.accepted = false
+      } else {
+        // «받기»를 누른 뒤 아직 받기가 시작되기 전(Play 창에서 막 돌아옴 등) — «받기» 띠로 되돌아가지 않는다.
+        return
+      }
+    }
     val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
       info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
     if (available && !session.postponed) {
