@@ -9,6 +9,23 @@
 ---
 
 ```yaml
+date: 2026-12-02
+project: power-of-habit
+agent: claude-code (LC TASK-2026-1202 #71 머지 · 서명 명령 · 비공개 업로드)
+summary: 위젯 6종 · 차콜+골드 · 불투명도 묶음 #71을 main에 스쿼시 1회(versionCode 106) → 사용자 서명 → 비공개 테스트 - Alpha에 106 업로드 · 검토 보냄. 쌓인 PR 6개 닫기 · 가지 정리 · 장부 12-02
+status: on_track
+progress: "main 386aba2 트리 = 75e41be 트리(diff 0) · AAB versionCode 106 · 서명 지문 = 102와 같음 · 콘솔 «출시 버전 106 (1.0.106) 검토 중» 11:37"
+changes: ["#71 → 386aba2", "#72 → 211c308", "#64 #65 #66 #68 #69 #70 닫음", "이 PR — REPORT · WORKLOG"]
+next: 106 검토 통과 확인(트랙 «선택한 테스터에게 제공됩니다») → 장부 12-03 «3일» 줄 · 테스터 폰 위젯 6종 확인
+blockers: 없음(검토는 Google)
+learning_need: 레포에 CI가 없으면 «checks 전부 통과»는 0건 통과다 — 머지 근거는 로컬 시험 · 트리 동일로 적는다
+```
+## 의미
+테스터 12명에게 위젯 6종과 새 테마가 실린 판이 14일 카운터를 끊지 않고 같은 트랙으로 나갔다.
+
+---
+
+```yaml
 date: 2026-12-01
 project: power-of-habit
 agent: claude-code (LC TASK-2026-1201 릴리스 유지 검사 dex 대조 · 위젯 실측 보강)
