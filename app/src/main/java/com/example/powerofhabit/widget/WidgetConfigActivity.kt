@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -65,6 +65,7 @@ import com.example.powerofhabit.ui.theme.habitAccent
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import javax.inject.Inject
 
 /**
@@ -179,7 +180,8 @@ private fun WidgetSettingsScreen(
     val canSave = !picksHabit || picked != null
     val c = HabitTheme.colors
 
-    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+    // 위쪽만 상태바 인셋 · 아래 시트는 바탕을 내비게이션 바 아래까지 깔고 그 안에서 인셋(배경화면이 아래 띠로 새지 않게)
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         // 1. 미리보기 — 창 바탕이 비어 있어 뒤에 실제 배경화면이 보인다
         Box(
             modifier = Modifier.fillMaxWidth().height(200.dp).padding(Space.s4),
@@ -193,6 +195,7 @@ private fun WidgetSettingsScreen(
                 .weight(1f)
                 .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                 .background(c.bgBase)
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Space.screenH, vertical = Space.s4)
         ) {
@@ -258,7 +261,7 @@ private fun WidgetSettingsScreen(
                     )
                     Slider(
                         value = levels.indexOf(shown).toFloat(),
-                        onValueChange = { v -> style = style.copy(opacity = levels[v.toInt().coerceIn(0, levels.lastIndex)]) },
+                        onValueChange = { v -> style = style.copy(opacity = levels[v.roundToInt().coerceIn(0, levels.lastIndex)]) },
                         valueRange = 0f..levels.lastIndex.toFloat(),
                         steps = levels.size - 2,
                         enabled = style.backgroundOn,
