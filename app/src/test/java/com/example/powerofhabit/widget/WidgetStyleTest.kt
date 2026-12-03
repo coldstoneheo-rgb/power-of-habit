@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * 위젯마다 꾸미기(설계 `docs/WIDGET-STYLE-SETTINGS-DESIGN-2026-12.md` · 덧붙임 3 완료 조건 14):
@@ -21,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
  * - 라이트 / 다크 강제면 글자 · 점도 그 한 색(바탕과 같은 모드) · 따름이면 지금처럼 낮/밤 둘
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35]) // Robolectric 최대 SDK(36) < targetSdk 37 — 다른 Robolectric 시험과 같게
 class WidgetStyleTest {
 
     private val ctx: Context = ApplicationProvider.getApplicationContext()
