@@ -1,6 +1,9 @@
 package com.example.powerofhabit.widget
 
+import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.appwidget.AppWidgetManager
+import android.os.Build
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -37,6 +40,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +52,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowCompat
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
@@ -123,6 +129,13 @@ class WidgetConfigActivity : ComponentActivity() {
                 val all by repository.getAllHabits().collectAsStateWithLifecycle(initialValue = null)
                 // 통계 위젯은 종마다 받는 습관 유형이 있다(연속 = 체크형만 · 목표 = 수치형만 — 레퍼런스와 같게).
                 val habits = all?.let { list -> if (kind == null) list else list.filter { kind.accepts(it.habitType) } }
+                // 상태바는 배경화면 위 · 내비게이션 바는 설정 시트 위 — 아이콘 색을 각각 그 바탕에 맞춘다(12-03 캡처 06: 밝은 배경화면에 흰 아이콘)
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = wallpaperWantsDarkText()
+                        isAppearanceLightNavigationBars = !darkTheme
+                    }
+                }
                 PowerOfHabitTheme(darkTheme = darkTheme) {
                     WidgetSettingsScreen(
                         habits = habits,
@@ -137,6 +150,21 @@ class WidgetConfigActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    /** 배경화면이 밝아 어두운 글자가 어울리는가(API 27+ · 못 읽으면 false = 지금처럼 흰 아이콘). */
+    private fun wallpaperWantsDarkText(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return false
+        val colors = try {
+            WallpaperManager.getInstance(this).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+        } catch (e: Exception) {
+            null
+        } ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT) != 0
+        } else {
+            ColorUtils.calculateLuminance(colors.primaryColor.toArgb()) > 0.5
         }
     }
 

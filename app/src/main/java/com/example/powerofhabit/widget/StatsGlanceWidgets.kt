@@ -269,6 +269,7 @@ class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
         val night = HeatmapRamp.levels(accent, WidgetPalette.dark.background)
         val mode = LocalWidgetStyle.current.mode // 라이트 / 다크 강제면 그 바탕의 단계 · 따름이면 낮/밤 둘
         val tints = List(HeatmapRamp.LEVELS) { HabitWidgets.Colors.pick(mode, day[it], night[it]) }
+        val bgOn = LocalWidgetStyle.current.backgroundOn
         Column(modifier = GlanceModifier.fillMaxSize()) {
             f.counts.forEachIndexed { dow, row ->
                 Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
@@ -276,12 +277,20 @@ class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
                         Row(modifier = GlanceModifier.defaultWeight().fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
                             for (m in c * CHUNK until (c + 1) * CHUNK) {
                                 Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    Image(
-                                        provider = ImageProvider(R.drawable.widget_heat_cell),
-                                        contentDescription = null,
-                                        colorFilter = ColorFilter.tint(tints[HeatmapRamp.level(row[m])]),
-                                        modifier = GlanceModifier.size(cell.dp)
-                                    )
+                                    if (emptyOutline(row[m], bgOn)) {
+                                        Image(
+                                            provider = ImageProvider(R.drawable.widget_heat_cell_empty),
+                                            contentDescription = null,
+                                            modifier = GlanceModifier.size(cell.dp)
+                                        )
+                                    } else {
+                                        Image(
+                                            provider = ImageProvider(R.drawable.widget_heat_cell),
+                                            contentDescription = null,
+                                            colorFilter = ColorFilter.tint(tints[HeatmapRamp.level(row[m])]),
+                                            modifier = GlanceModifier.size(cell.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -329,6 +338,12 @@ class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
         const val CHUNK = 6
         const val LABEL_W = 14f
         const val GAP = 3f
+
+        /**
+         * 배경을 끄면 값 0 칸의 단계 색(위젯 바탕 기준 · 바탕과 L* 5 차이)이 배경화면에 묻힌다(12-03 캡처 08 · 12월 열이 통째로 사라짐)
+         * → 그 칸만 tint 없는 «옅은 면 + 옅은 테두리»로. 값 1 ~ 5는 그대로 바탕 기준 단계.
+         */
+        fun emptyOutline(value: Int, backgroundOn: Boolean): Boolean = !backgroundOn && HeatmapRamp.level(value) == 0
         private val WEEKDAY_LABELS = listOf("일", "월", "화", "수", "목", "금", "토")
     }
 }
