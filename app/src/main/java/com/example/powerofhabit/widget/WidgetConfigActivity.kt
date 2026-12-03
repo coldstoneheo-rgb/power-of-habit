@@ -119,9 +119,10 @@ class WidgetConfigActivity : ComponentActivity() {
                 }
                 val systemNight = androidx.compose.foundation.isSystemInDarkTheme()
                 val global by settingsManager.widgetOpacity.collectAsStateWithLifecycle()
-                val all by repository.getAllHabits().collectAsStateWithLifecycle(initialValue = emptyList())
+                // null = 아직 읽는 중(첫 실행은 몇 초 걸린다 — 그동안 «습관이 없습니다»를 띄우지 않는다 · 12-03 에뮬 실측)
+                val all by repository.getAllHabits().collectAsStateWithLifecycle(initialValue = null)
                 // 통계 위젯은 종마다 받는 습관 유형이 있다(연속 = 체크형만 · 목표 = 수치형만 — 레퍼런스와 같게).
-                val habits = if (kind == null) all else all.filter { kind.accepts(it.habitType) }
+                val habits = all?.let { list -> if (kind == null) list else list.filter { kind.accepts(it.habitType) } }
                 PowerOfHabitTheme(darkTheme = darkTheme) {
                     WidgetSettingsScreen(
                         habits = habits,
@@ -164,7 +165,7 @@ class WidgetConfigActivity : ComponentActivity() {
 
 @Composable
 private fun WidgetSettingsScreen(
-    habits: List<HabitEntity>,
+    habits: List<HabitEntity>?,
     picksHabit: Boolean,
     emptyHint: String?,
     startHabitId: Int?,
@@ -176,7 +177,7 @@ private fun WidgetSettingsScreen(
 ) {
     var habitId by remember { mutableStateOf(startHabitId) }
     var style by remember { mutableStateOf(startStyle) }
-    val picked = habits.firstOrNull { it.habitId == habitId }
+    val picked = habits?.firstOrNull { it.habitId == habitId }
     val canSave = !picksHabit || picked != null
     val c = HabitTheme.colors
 
@@ -202,7 +203,9 @@ private fun WidgetSettingsScreen(
             Text("위젯 설정", color = c.textPrimary, style = MaterialTheme.typography.headlineSmall)
             if (picksHabit) {
                 SectionLabel("위젯에 표시할 습관")
-                if (habits.isEmpty()) {
+                if (habits == null) {
+                    Text("불러오는 중…", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
+                } else if (habits.isEmpty()) {
                     Text(
                         text = emptyHint ?: "등록된 습관이 없습니다. 앱에서 먼저 습관을 추가하세요.",
                         color = c.textSecondary, style = MaterialTheme.typography.bodyMedium
