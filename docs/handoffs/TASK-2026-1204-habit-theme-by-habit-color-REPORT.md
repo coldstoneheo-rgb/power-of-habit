@@ -357,6 +357,7 @@
 | C2 | 습관 4 ~ 5개: 핫핑크(`#F06292` Matte Rose) · 초록(`#81C784`) · 샴페인골드(`#D8C08E` — 색 고르기 마지막 줄) · Matte Teal `#4DB6AC`(§3-b C) · (선택) Classic Blue `#3F51B5`(밤 보정) | 목록에 보임 | — |
 | C3 | 캡처 → `D:\사진\power-of-habit\habit-color-20261204\`: ① 목록(밤) ② 상세 3개(밤) ③ 상세 1개(낮) ④ 만들기 화면 칩 · 포커스된 입력 칸(라벨 · 커서가 습관색) ⑤ 수치 입력 대화 상자 ⑥ 설정(스위치 · 백업 버튼이 중립 회) ⑦ 위젯 3종 이상(체크 · 달력 · 연속) ⑧ 핫핑크 · Teal 체크 타일(완료) · 기록 수정 상태 칩(채운 면) — 글자색(§3-b) | 습관 맥락에 골드 0 · 설정에 골드 0 | ~10분 |
 | C4 | 비교판 1장: 기준 `…1796297261734.jpg` · `…1796297511835.jpg` 옆에 ②⑦ | PNG 1장 | 파이썬 1줄(PIL) |
+| C5 | **b66b79a 비교판(LC 12-04 · 사용자가 그림으로 고름)**: 핫핑크 `#F06292` 습관 하나로 «상세 머리띠 · 채운 단추(기록 수정 선택 칩) · 위젯 체크 타일(완료)»을 ⓐ b66b79a 있는 판(가지 HEAD) ⓑ 없는 판(`git revert --no-commit b66b79a` → `installDebug` → 캡처 → `git revert --abort`로 되돌림 · 커밋 0) 두 벌로 찍어 나란히 1장 → `D:\사진\power-of-habit\habit-color-20261204\onaccent-compare.png` · 장마다 대비 캡션(ⓐ `#1C1C1E` 5.56 · ⓑ `#F2F2F7` 2.74) | PNG 1장 · 작업 트리 깨끗 | ~8분 |
 | D1 | critic(`.claude/agents/critic.md` · effort high) → draft PR → LC `[GATE?]` | critic PASS | — |
 
 ## N6. effort 적용 확인(REF-2026-1015 §4)
