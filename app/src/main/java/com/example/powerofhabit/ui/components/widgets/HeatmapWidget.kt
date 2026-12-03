@@ -1,16 +1,17 @@
 package com.example.powerofhabit.ui.components.widgets
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -43,48 +44,47 @@ fun HeatmapWidget(
     val ramp = HeatmapRamp.levels(themeColor, background)
     val labelColor = HabitTheme.colors.textSecondary
     val weekdays = listOf("일", "월", "화", "수", "목", "금", "토")
-    Column(modifier = modifier.semantics { contentDescription = summary }) {
-        Row {
-            Canvas(modifier = Modifier.weight(1f).height((7 * ROW_DP).dp)) {
-                val pitch = minOf(size.width / cols, size.height / 7f)
-                val gap = pitch * 0.16f
-                val cell = pitch - gap
-                val radius = CornerRadius(cell * 0.22f, cell * 0.22f)
-                val left = (size.width - pitch * cols) / 2f
-                for (r in 0 until 7) for (c in 0 until cols) {
-                    val v = counts.getOrNull(r)?.getOrNull(c) ?: 0
-                    drawRoundRect(
-                        color = ramp[HeatmapRamp.level(v)],
-                        topLeft = Offset(left + c * pitch + gap / 2f, r * pitch + gap / 2f),
-                        size = Size(cell, cell),
-                        cornerRadius = radius
-                    )
+    // 칸 간격(pitch)을 먼저 정하고 칸 · 요일 글자 · 달 글자를 모두 그 간격에 맞춘다 — 어느 폭에서도 글자가 제 열 · 제 행에 온다.
+    BoxWithConstraints(modifier = modifier.semantics { contentDescription = summary }) {
+        val pitch = minOf((maxWidth - LABEL_W.dp) / cols, MAX_PITCH_DP.dp)
+        Column {
+            Row {
+                Canvas(modifier = Modifier.width(pitch * cols).height(pitch * 7)) {
+                    val p = size.width / cols
+                    val gap = p * 0.16f
+                    val cell = p - gap
+                    val radius = CornerRadius(cell * 0.22f, cell * 0.22f)
+                    for (r in 0 until 7) for (c in 0 until cols) {
+                        val v = counts.getOrNull(r)?.getOrNull(c) ?: 0
+                        drawRoundRect(
+                            color = ramp[HeatmapRamp.level(v)],
+                            topLeft = Offset(c * p + gap / 2f, r * p + gap / 2f),
+                            size = Size(cell, cell),
+                            cornerRadius = radius
+                        )
+                    }
+                }
+                Column(modifier = Modifier.width(LABEL_W.dp)) {
+                    weekdays.forEach { d ->
+                        Box(modifier = Modifier.width(LABEL_W.dp).height(pitch), contentAlignment = Alignment.CenterEnd) {
+                            Text(d, color = labelColor, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp))
+                        }
+                    }
                 }
             }
-            Column(modifier = Modifier.width(18.dp)) {
-                weekdays.forEach { d ->
-                    Text(
-                        d, color = labelColor, fontSize = 10.sp, textAlign = TextAlign.End,
-                        modifier = Modifier.width(18.dp).height(ROW_DP.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = ROW_DP.sp)
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-            Row(modifier = Modifier.weight(1f)) {
+            Spacer(Modifier.height(4.dp))
+            Row {
                 monthLabels.forEach { m ->
                     Text(
-                        m.removeSuffix("월"), color = labelColor, textAlign = TextAlign.Center,
+                        m.removeSuffix("월"), color = labelColor, textAlign = TextAlign.Center, maxLines = 1,
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.width(pitch)
                     )
                 }
             }
-            Spacer(Modifier.width(18.dp))
         }
     }
 }
 
-private const val ROW_DP = 22
+private const val LABEL_W = 18
+private const val MAX_PITCH_DP = 26

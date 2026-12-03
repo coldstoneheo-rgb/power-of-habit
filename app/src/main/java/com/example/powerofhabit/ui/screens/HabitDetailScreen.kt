@@ -184,8 +184,7 @@ private fun HabitDetailContent(
     
     // 5) Heatmap calculation
     // «연간 빈도»: 그 해 1 ~ 12월 × 요일 — 홈 위젯 «빈도»와 같은 집계(StatsWidgetModel.frequencyFrom) · 같은 색 단계(HeatmapRamp)
-    val heatmapYear = remember(records, habit) {
-        val today = LocalDate.now()
+    val heatmapYear = remember(records, habit, today) { // today를 키에 넣어 해가 바뀌면 새 해 표로
         com.example.powerofhabit.widget.StatsWidgetModel.frequencyYear(habit, records, today.year, today)
     }
     
@@ -517,13 +516,13 @@ private fun HabitDetailContent(
             }
             
             // 6. Heatmap Frequencies
-            CardSection(accent = themeColor, title = "${LocalDate.now().year}년 빈도") {
+            CardSection(accent = themeColor, title = "${today.year}년 빈도") {
                 HeatmapWidget(
                     counts = heatmapYear.counts,
                     monthLabels = heatmapYear.monthLabels,
                     themeColor = themeColor,
                     background = HabitTheme.colors.bgLayer2,
-                    summary = "${LocalDate.now().year}년 요일별 해낸 날 ${heatmapYear.counts.sumOf { it.sum() }}일"
+                    summary = "${today.year}년 요일별 해낸 날 ${heatmapYear.counts.sumOf { it.sum() }}일"
                 )
             }
 
