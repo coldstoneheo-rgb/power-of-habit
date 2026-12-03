@@ -5,7 +5,7 @@
 
 ## 체크리스트 (완료 조건 번호)
 
-- [ ] 0 레퍼런스 앱 비교 1쪽(㉠ ~ ㉥) — §0
+- [x] 0 레퍼런스 앱 비교 1쪽(㉠ ~ ㉥) — §0
 - [x] 1 기준 화면 대조표 — §1 (고칠 곳 7종)
 - [x] 2 다크 습관 밖 강조색 = 중립 `#D4D4D8` · 대비 — §2 (코드 쓰기 완료 · 실행 확인은 아침)
 - [x] 3 팔레트에 샴페인골드 · 무작위 배정 · 대비 표 — §3 (코드 쓰기 완료 · 실행 확인은 아침)
@@ -21,7 +21,126 @@
 
 ## 0. 레퍼런스 앱(uhabits) 비교 1쪽
 
-(작성 중 — 조사 결과가 들어온다)
+> 근거: uhabits = 얕은 clone `D:\AI\claude\_spikes\uhabits`(82c1ff2 · 2026-10-21) 읽기 + `gh search`/`gh api`(GET) — 아래 URL · SHA는 응답에서 실제로 본 값만. 경로 줄임: `P` = `uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/preferences/Preferences.kt` · `X` = `uhabits-android/src/main/res/xml/preferences.xml` · `E` = `uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/edit/EditHabitActivity.kt`. 우리 경로 줄임: `MS` = `ui/main/MainScreen.kt` · `AE` = `ui/screens/AddEditHabitScreen.kt` · `WC` = `widget/WidgetConfigActivity.kt` · `SM` = `data/local/SettingsManager.kt`(모두 `app/src/main/java/com/example/powerofhabit/` 아래 · origin/main 3770df5 줄).
+
+### ㉠ 환경설정 구성표
+
+**앱 전체 설정**
+
+| uhabits 묶음 · 항목(key) | 기본값 | 바꾸는 것 | 근거 | 습관의 힘 대응 | 기본값 | 근거 |
+|---|---|---|---|---|---|---|
+| Interface · Toggle with short press(`pref_short_toggle`) | 끔(길게 = 체크) | 짧게 눌러 체크 | X · P · `.../list/views/CheckmarkButton.kt` | 없음 — 짧게 = 체크 · 길게 = `onCheckLongClick` 고정 | — | `MS:893` · `ui/components/widgets/CheckWidget.kt:82` |
+| Interface · Extend day past midnight(`pref_midnight_delay`) | 끔 | 날 시작을 03시로 | X · P | 없음 | — | — |
+| Interface · Enable skip days(`pref_skip_enabled`) | 끔 | 두 번 눌러 «건너뜀» | X · P | 설정 없음 · 기록 수정 칩에 «건너뜀» 상시 | — | `ui/screens/HabitDetailScreen.kt` 기록 수정 칩 |
+| Interface · Question marks for missing(`pref_unknown_enabled`) | 끔 | 기록 없는 날 «?» | X · P | 없음(기록 없음 = 희미한 칸) | — | — |
+| Interface · Reverse order of days(`pref_checkmark_reverse_order`) | 끔 | 날짜 열 순서 | X · P | 오늘 날짜를 가장 왼쪽에 표시 | **켬** | `MS:622` · `SM:31` |
+| Interface · Pure black(`pref_pure_black`) | 끔 | 다크 바탕 #000 | X · P · `core/ui/ThemeSwitcher.kt` | 없음 — 차콜 고정(순수 검정 0이 설계 원칙) | — | `ui/theme/Tokens.kt` CharcoalSets |
+| Interface · Disable animations(`pref_disable_animation`) | 끔 | 색종이 효과 끔 | X · P | 없음(체크 애니메이션 상시) | — | `CheckWidget.kt` |
+| Interface · Widget opacity(`pref_widget_opacity`) | 255(100%) | 위젯 바탕 알파 6단계 | X · `res/values/constants.xml` | 위젯 기본 불투명도 | 100 | `MS:925` · `SM:38` |
+| Interface · First day of week(`pref_first_weekday`) | 로케일 | 주 시작 요일 | X · P | 없음(일요일 고정) | — | — |
+| Reminder · sticky(`pref_sticky_notifications`) | 끔 | 밀어 지울 수 없는 알림 | X · P | 없음 | — | — |
+| Reminder · Customize notifications | — | OS 알림 채널 화면 | X | 없음(OS 설정에서) | — | — |
+| Database · Export full backup / Export CSV / Import / Public backup folder | — | 파일 백업 · CSV · 타 앱 가져오기 · SAF 자동 백업 | X | Google Drive 앱 폴더 백업 · 복원 · 연결 해제, 상세의 CSV 내보내기 | — | `MS:642-700` · `HabitDetailScreen.kt` «CSV 내보내기» |
+| Troubleshooting · Bug report / Repair DB | — | 진단 · 복구 | X | 없음 | — | — |
+| Development(숨김) · developer · sync 키 3개 | 끔 | 개발 메뉴 · 쓰지 않는 동기화 흔적 | X · P | 없음 | — | — |
+| 메인 메뉴 · Dark theme(`pref_theme`) | 자동 | 자동 → 다크 → 라이트 순환 | `res/menu/list_habits.xml` | 설정 «다크 모드 적용» | **다크** | `MS:600` · `SM:35` |
+| 메인 메뉴 · Hide archived / Hide completed · Sort 5종 · Search | 보관 숨김 · 수동 정렬 | 목록 필터 · 정렬 · 검색 | `list_habits.xml` · P | 없음(보관 · 정렬 · 검색 없음) | — | — |
+| (없음) | — | — | — | 앱 새 판 알림(인앱 업데이트) | 켬 고정 | `update/InAppUpdateBanner.kt` |
+
+**습관마다(편집 화면)**
+
+| uhabits | 기본값 | 근거 | 습관의 힘 | 기본값 | 근거 |
+|---|---|---|---|---|---|
+| 유형 YES_NO / NUMERICAL(먼저 고르는 대화 상자) | — | E · `edit/HabitTypeDialog.kt` | 유형 칩 «체크 / 측정» | 체크 | `AE:439-444` |
+| Name · Question · Notes · Category | "" | E | 제목 · 질문 · 메모(분류 없음) | "" | `AE:355` · `AE:420` · `AE:676` |
+| Color(20색 대화 상자) | **index 11 파랑 고정** | E 81행 · `ColorPickerDialogFactory.kt` | 색(37색 대화 상자) | **무작위** | `AE:393` · `ui/theme/Color.kt` `randomHabitColorHex` |
+| Frequency N회/M일(측정형: 일 · 주 · 월) | 매일 | E | 빈도: 매일 · 며칠마다 · 주 N회 · 월 N회 · N일 동안 M회 | 매일 | `AE:511-` |
+| Target / Unit / AT_LEAST · AT_MOST | 이상 | E | 단위 · 목표 · «이상 / 이하» | 이상 | `AE:454` · `AE:474` · `AE:491-496` |
+| Reminder 시각 + 요일 | 없음 | E | 알림 켬/끔 + 시각(요일 없음) | 끔 | `AE:571-` |
+
+**위젯마다**
+
+| uhabits | 근거 | 습관의 힘 | 근거 |
+|---|---|---|---|
+| 습관 1개 고르기만 — 위젯별 색 · 투명도 없음(#1059 «의도된 설계») | `widgets/activities/HabitPickerDialog.kt` · `core/preferences/WidgetPreferences.kt` | 습관 고르기 + 배경 켬/끔 · 낮/밤/따름 · 불투명도(12-03 #82) | `WC:256-300` |
+
+### ㉡ 왜 그렇게 구성했나(uhabits)
+
+| 항목 | 근거(주소 · SHA) | 한 줄 |
+|---|---|---|
+| Short toggle | 1ef4f8d(2016) · 32ef3c1 · c331f34 | 근거 없음 · 워커 추정: 기본 «길게 = 체크»는 오조작 방지, 짧게는 옵트인 |
+| Midnight delay | bb8d4ab(2021-01) | 자정 넘어 자는 사용자용 옵트인 |
+| Skip days | d594d3b(2020-11 «Make skip days an opt-in feature») · https://github.com/iSoron/uhabits/issues/2410 | 복잡도 때문에 옵트인으로 내림 |
+| Question marks | aa288ac(2020-11) · https://github.com/iSoron/uhabits/issues/1815 | 미입력 ≠ 실패 구분은 옵트인 |
+| Reverse days | 0eb1281(2016) · https://github.com/iSoron/uhabits/issues/1891 | 날짜 방향은 취향 |
+| Pure black | 42f7f40(2016) · https://github.com/iSoron/uhabits/issues/118 | AMOLED 배터리 |
+| Disable animations | f68510f(2025-03) · 074627f · https://github.com/iSoron/uhabits/issues/2170 · https://github.com/iSoron/uhabits/issues/2218 | 접근성 요청 · «완전히 없애라»는 «설정에서 끄라»로 종결 |
+| Widget opacity | 3f002ef(2019-12) · https://github.com/iSoron/uhabits/issues/687 | 투명 위젯 요구 |
+| First weekday | https://github.com/iSoron/uhabits/issues/53 · https://github.com/iSoron/uhabits/issues/578 · 24c0260 → 7801c93 | 로케일 기본 + 선택 |
+| Sticky notifications | 1a89bb0(2016) · f0ce05e | 알림 실수 삭제 방지 |
+| Customize notifications | 5865eb4(2018 Oreo) | 근거 없음 · 워커 추정: 채널 도입 뒤 소리 설정을 OS에 넘김 |
+| Public backup folder | https://github.com/iSoron/uhabits/pull/2209 · https://github.com/iSoron/uhabits/issues/2346 | 자동 백업을 외부 폴더로 — «대부분의 용도를 덮는다» |
+| Export CSV/backup · Import | af0ef90 · e6b7b8b · https://github.com/iSoron/uhabits/issues/41 | 내보내기를 설정 한 곳에 · 경쟁 앱 사용자 흡수 |
+| Repair DB · Bug report | b1d0059 · 6c810ee · https://github.com/iSoron/uhabits/issues/301 | DB 깨짐 크래시 대응 |
+| Developer · Randomize | b082009(2018) | 스크린샷 · 시험용 |
+| Sync 키 | ce0cbb6(2020-11) · https://github.com/iSoron/uhabits/issues/702(not_planned · 반응 74) | 동기화 실험 뒤 중단 |
+| Dark theme 메뉴 토글 | https://github.com/iSoron/uhabits/issues/13 · https://github.com/iSoron/uhabits/issues/545 · f0701f7 | 메뉴 한 번으로 바꾸는 테마 |
+| Hide completed / archived | 8655437 · https://github.com/iSoron/uhabits/issues/102 · https://github.com/iSoron/uhabits/issues/1621 | 오늘 남은 일만 |
+| Sort | 56263ef · bfddc42 · 3e99d82 · https://github.com/iSoron/uhabits/issues/391 · https://github.com/iSoron/uhabits/issues/678 | 정렬 축을 점진 추가 |
+| Search · Category | 4a930f5(2026-07) · https://github.com/iSoron/uhabits/issues/325 · https://github.com/iSoron/uhabits/discussions/495(추천 164 · 1위) · HEAD 82c1ff2 | 습관 많은 사용자 · 오래된 1위 요청을 2026-10 구현 |
+| AT_MOST 목표 | 804edfa(2021-09) · https://github.com/iSoron/uhabits/issues/1962 | 줄이기 습관 |
+| Question · Notes | 58ed759 · 88b9645 · https://github.com/iSoron/uhabits/issues/529 · https://github.com/iSoron/uhabits/issues/47 | 알림 문구를 습관마다 · 메모는 알림에 안 나감(사생활) |
+| Reminder 요일 | https://github.com/iSoron/uhabits/issues/274 · bb0d430 | 습관당 알림 1개 + 요일 |
+| Frequency N/M | ed6167c(2016) | 근거 약함 · 워커 추정: 분수 하나로 «주 3회»까지 표현 |
+| **고정 팔레트(사용자 정의 색 없음)** | https://github.com/iSoron/uhabits/issues/99(메인테이너 답) | «밤 모드 색은 훨씬 밝고 덜 진해야 해서 손으로 고른 색 쌍이 동적 변환보다 낫다» |
+| **새 습관 기본색 = 파랑 고정** | 9b68c7b(2016 «Change default color to blue») · 256ca13 | 근거 없음 · 워커 추정: 무난한 첫 색 |
+| **위젯 전용 팔레트** | https://github.com/iSoron/uhabits/issues/1059 · 8b18e32 · dbcad9a | 다크 팔레트는 진한 배경화면 · 투명 위젯에서 안 보여 따로 둠 |
+| **다크에서 습관색 툴바 끔** | 35f778c «Do not use habit color as primary color on dark themes» | 근거 없음 · 워커 추정: 밝은 파스텔 툴바가 다크에서 눈부심 |
+| 상세 기간 스피너 기억 | — | 근거 없음 · 워커 추정: 다시 고르는 수고 줄임 |
+
+### ㉢ 색 — 나란히
+
+| 항목 | uhabits | 습관의 힘(이 PR 뒤) |
+|---|---|---|
+| 습관 팔레트 수 | **20색**, 사용자 정의 없음 · 낮 · 밤 **두 벌을 손으로**(`res/values/colors.xml` `lightPalette`/`darkPalette` · `core/ui/views/Themes.kt`) | **37색**(36 + 샴페인골드), 한 벌 · 밤/낮 대비는 계산 보정(`accentForText` 4.5 · `markColor` 3.0) |
+| 팔레트 값(낮) | Material 600 ~ 800: `#D32F2F` `#E64A19` `#F57C00` `#FF8F00` `#F9A825` `#AFB42B` `#7CB342` `#388E3C` `#00897B` `#00ACC1` `#039BE5` `#1976D2` `#303F9F` `#5E35B1` `#8E24AA` `#D81B60` `#5D4037` `#424242` `#757575` `#9E9E9E` | 무광 파스텔 36색(§3 표) + `#D8C08E` |
+| 팔레트 값(밤) | Material 100 ~ 300: `#EF9A9A` `#FFAB91` `#FFCC80` `#FFECB3` `#FFF59D` `#E6EE9C` `#C5E1A5` `#69F0AE` `#80CBC4` `#80DEEA` `#81D4FA` `#64B5F6` `#9FA8DA` `#B39DDB` `#CE93D8` `#F48FB1` `#BCAAA4` `#F5F5F5` `#E0E0E0` `#9E9E9E` | 같은 값(글자 · 선만 보정) |
+| 위젯 팔레트 | 낮 값 그대로 + indigo만 `#6275F0`로 밝힘 · 투명 위젯용 800 계열 한 벌 더 | 습관색 + 낮 4.5 보정 · 밤 3.0 보정(실제 변경 `#3F51B5` 1색) |
+| 새 습관 색 | index 11 파랑 고정(E 81행) · 무작위 코드 0 | 팔레트 무작위(`randomHabitColorHex`) |
+| 습관 밖 강조 | 툴바 낮 `#363636` · 밤 `#101010` · 순수 검정 `#000` · colorAccent 낮 `#1565C0` 밤 `#64B5F6` · 설정 툴바 = 파랑(index 11) | 다크 `#D4D4D8` 중립(이 PR · 옛 `#D8C08E`) · 라이트 오렌지 `#FF9800` |
+| 바탕 | 낮 `#EEEEEE`/카드 `#FAFAFA` · 밤 `#212121`/카드 `#303030` | 낮 `#F4F4F6`/`#FFFFFF` · 밤 `#16171A`/`#212227` |
+| 상세 머리띠 | 낮 = 습관색 · **밤 = `#101010`(습관색 아님)** | 낮 · 밤 모두 습관색(사용자 캡처 기준) |
+| 상세 절 제목 · 차트 · 달력 | `state.theme.color(state.color)` 하나 | `themeColor` 하나 + 이 PR로 M3 부품까지(`HabitAccentTheme`) |
+| 위젯 바탕 | 앱 테마와 무관하게 늘 다크 `#303030` + 투명도 · 글자 흰색 | 시스템 낮/밤 따름 + 위젯마다 낮/밤/배경/불투명도 |
+
+### ㉣ 우리 앱의 특장점 · 차별점 후보
+
+| # | uhabits에는 없거나 약한 것 | 우리는 | 근거 | 스토어 문장 |
+|---|---|---|---|---|
+| 1 | 기기 간 옮기기 · 동기화 없음(Discussions 1위급 https://github.com/iSoron/uhabits/discussions/104 추천 135 · #702 not_planned) · 파일 백업만 | Google Drive 앱 전용 폴더 백업 · 복원(서버 0) | `MS:642-700` · `backup/GoogleDriveBackupManager` | «폰을 바꿔도 습관 기록은 내 Google Drive에서 그대로 돌아옵니다.» |
+| 2 | 위젯 색 · 낮밤을 위젯마다 못 바꿈(#1059 «의도된 설계») | 위젯마다 배경 켬/끔 · 낮/밤/따름 · 불투명도 | `WC:256-300` · #82 | «위젯마다 배경과 투명도를 바꿔 홈 화면에 맞추세요.» |
+| 3 | 새 습관이 늘 같은 파랑(index 11) | 새 습관마다 팔레트에서 무작위 색 — 습관이 첫날부터 구분된다 | `Color.kt` `randomHabitColorHex` | «습관을 만들 때마다 새 색이 정해져 한눈에 구분됩니다.» |
+| 4 | 밤 테마에서 상세 머리띠는 검정(`35f778c`) | 밤에도 머리띠 · 제목 · 그래프 · 입력 칸까지 습관 고유색(이 PR) | `HabitDetailScreen.kt` 머리띠 · `HabitAccentTheme` | «달리기는 핫핑크, 독서는 초록 — 밤에도 습관마다 제 색으로.» |
+| 5 | 성취 배지 없음 | 배지 화면 | `ui/screens/BadgesScreen.kt` · `badges/BadgeManager` | «꾸준함이 쌓이면 배지로 돌아옵니다.» |
+
+### ㉤ 고칠 UI/UX 후보(빼거나 줄이는 것 먼저)
+
+| # | uhabits는 | 우리는 지금 | 고치면 | 크기 |
+|---|---|---|---|---|
+| 1 | 20색 · 비슷한 색 없음(#99) | 37색 · 비슷한 색 묶음(Gold `#D4AF37` · Brass `#B5A642` · Mustard `#9E9D24` / Teal `#4DB6AC` · Persian `#26A69A` · Forest Teal `#009688` / Cyan `#4DD0E1` · Ocean `#00BCD4`) | 색 고르기가 빨라지고 무작위 배정끼리 헷갈림 감소. 기존 습관 색은 그대로 두고 «고르기 목록에서만» 뺌 | 중간 |
+| 2 | 습관 밖은 무채(툴바 회/검) | 라이트 테마 습관 밖 강조가 오렌지 — 앱 안의 마지막 «앱 색» | 라이트도 중립 → «색은 습관에서만»이 낮밤 같아짐(사용자 12-02 «라이트 동결» 결정 필요) | 작음 |
+| 3 | 달력 날짜 글자색을 대비 계산으로 고름(`HistoryChart.kt`) | `onAccent`가 휘도 0.4 한 줄 규칙 — 밤 중간 밝기 색 위 2.2 ~ 2.5:1(§3) | 채운 칩 · 버튼 글자가 읽힘. 위젯 체크 타일 글자색이 바뀌는 부작용을 캡처로 확인해야 | 작음 |
+| 4 | 힌트는 몇 번만(`last_hint_*`) | 상세에 «💡 날짜를 누르면…» · «💡 EMA 점수는…» 늘 보임(`HabitDetailScreen.kt:349` · `:499`) | 문장 2줄을 빼면 화면이 짧아짐(상태 추가 없이 «빼기»만) | 작음 |
+| 5 | 목록 머리 날짜는 모두 같은 색 | «오늘 날짜»만 primary — 이 PR로 중립이 되어 다른 날짜보다 어둡게 보일 수 있음(§2) | 오늘을 색 대신 굵기로 · 또는 강조 자체를 뺌 | 작음 |
+| 6 | 색 대화 상자 행 맞춤 | 6열 × 37색 → 마지막 줄 1색 | 1번(색 줄이기)과 같이 풀면 6의 배수 | 작음 |
+
+넣지 않은 것(늘리는 후보): 정렬 · 검색 · 보관 · 분류 · 주 시작 요일 · 건너뜀 옵트인 · 애니메이션 끄기 · 고정 알림 — 모두 설정이나 화면이 늘어난다.
+
+### ㉥ 이번 PR과의 겹침
+
+- 이번 PR에 든 것: ㉣4(밤에도 습관색 — 완료 조건 1 · 2의 본체) · ㉣3에 샴페인골드 포함(완료 조건 3) · ㉢ 위젯 밤 보정(LC 결정 · 완료 조건 4).
+- ㉤5(오늘 날짜)는 완료 조건 2의 부작용이라 **아침 캡처를 본 뒤** 이번 PR에서 고칠지 정한다(고친다면 «색 대신 굵기» 1줄).
+- 나머지 ㉤1 · 2 · 3 · 4 · 6은 **다음 발주 후보**(이번에 구현하지 않음).
 
 ## 1. 기준 화면과의 대조표
 
