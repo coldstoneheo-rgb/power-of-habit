@@ -1,21 +1,18 @@
 {
   "project": "power-of-habit",
-  "as_of": "2026-12-03T07:20:00+09:00",
+  "as_of": "2026-12-03T13:30:00+09:00",
   "phase": "release-prep (무료 프로덕션 출시, 새해 공개 — 2027-01-01 목표) — 비공개 테스트 12명 도달(T0 ≈ 11-30) · 14일 연속 구간",
-  "current_task": "TASK-2026-1203 확정 아이콘(넓은 금띠) PR · «습관 빈도» 잔디맵 설계 1쪽(docs/HEATMAP-WIDGET-DESIGN-2026-12.md · 구현 0)",
+  "current_task": "TASK-2026-1203 113 업로드(출시됨) · 스토어 아이콘 512 + 대표 그림(캘리 B) 초안 · «빈도» 잔디맵 PR(feature/frequency-heatmap)",
   "waiting_on": [
-    "[사용자] 아이콘 PR 머지 뒤 새 서명 빌드 → 비공개 트랙 업로드(아이콘은 다음 빌드부터) · 스토어 아이콘 512 교체(준비물: 사진 폴더 icon-20261203/applied/icon-512.png)",
-    "[사용자/LC] 스토어 대표 그림 1024×500이 옛 흰 링 · 오렌지 — 새 아이콘에 맞춰 바꿀지 판정",
-    "[사용자] 잔디맵 설계 안 A(이력에 적용) / 안 B(모든 습관) 고르기",
-    "[LC] 110 (1.0.110) 검토 통과 확인 — 12-02 17:3x 검토 전송",
-    "[사용자] 옵트인 장부 12-03 «3일» 줄(콘솔 카드 읽기 · 이 창은 Chrome 확장 미연결)",
+    "[사용자] 스토어 등록정보 «검토를 위해 변경사항 2개 제출»(앱 아이콘 · 그래픽 이미지 · AI 라벨) 확인",
+    "[사용자] 자세한 설명 위젯 문단 새 문안(REPORT §5) 보고 콘솔 반영 여부",
+    "[LC] 잔디맵 단위 시험 [GO] · 이어 에뮬레이터 캡처 → 사용자가 본 뒤 머지",
     "[사용자] 업로드 키 사본 두 곳"
   ],
   "next_actions": [
-    "아이콘 PR LC 게이트 → 머지 → 다음 서명 빌드에 실음",
-    "잔디맵 안 고른 뒤 구현 PR 1개(어림 3시간 · critic 관찰 ④ ⑤ ⑧ 함께)",
-    "옵트인 장부 하루 1줄 — 콘솔 카드 «현재 N일 동안 참여를 선택한 테스터 M명» 글자 그대로",
-    "카운터 14일 + «프로덕션 신청» 버튼 활성 다음 날(≈ 12-15) 프로덕션 접근 신청(RELEASE-PLAN §3-4)"
+    "잔디맵 PR: testDebugUnitTest → 캡처(상세 · 위젯 낮/밤 · 6/12/18달) → PR · 사용자 확인 뒤 머지",
+    "옵트인 장부 하루 1줄 — 콘솔 카드 글자 그대로",
+    "카운터 14일 + «프로덕션 신청» 활성 다음 날(≈ 12-15) 프로덕션 접근 신청(RELEASE-PLAN §3-4)"
   ],
   "metrics": {
     "dod_done": 0,
@@ -27,11 +24,11 @@
     "listing_short_desc_chars": 52,
     "listing_full_desc_chars": 1213,
     "user_blocks_note": "RELEASE-PLAN §2 기준 B 완료 · A(키 사본) · C(설치 · QA) · D(D-3 Drive 백업) · E(12명 옵트인) 일부 · F · G 미착수",
-    "closed_track_version_code": 110,
+    "closed_track_version_code": 113,
     "testers_opted_in_target": 12,
     "device_qa_note": "3/15 = JVM 시험으로 핵심 기대값 확인(01 · 09 · 11) · 부분 8 · 실기기 전용 4 — 기기 결과 아님(DEVICE-QA «미리 본 것» 절)",
     "testers_opted_in": 12,
-    "testers_opted_in_as_of": "2026-12-02 11:0x 사용자 전달 «2일/12명»",
+    "testers_opted_in_as_of": "2026-12-03 12:4x 콘솔 카드 «현재 3일 동안 … 12명»",
     "last_reach_date_for_0101": "2026-12-03",
     "schedule_slack_days_by_reach_date": {
       "11-28": 5,
