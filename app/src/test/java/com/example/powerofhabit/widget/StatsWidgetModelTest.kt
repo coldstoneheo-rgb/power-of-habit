@@ -117,6 +117,11 @@ class StatsWidgetModelTest {
         assertEquals("7월", f18.monthLabels.first())
         assertEquals("2026년", f18.years[f18.monthLabels.indexOf("1월")])
         assertEquals(1, f18.years.count { it != null })
+        // 오늘이 1 ~ 6월이면 18달에 1월이 두 번 — 해 표시도 둘(위젯은 해마다 쓴다 · critic 12-03)
+        val march = java.time.LocalDate.of(2027, 3, 3)
+        val f18m = StatsWidgetModel.frequency(habit(), emptyList(), march, 18)
+        assertEquals(listOf(3, 15), f18m.years.indices.filter { f18m.years[it] != null })
+        assertEquals(listOf("2026년", "2027년"), f18m.years.filterNotNull())
     }
 
     @Test

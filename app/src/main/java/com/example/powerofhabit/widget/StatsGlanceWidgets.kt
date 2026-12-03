@@ -245,8 +245,8 @@ class TargetGoalWidgetReceiver : GlanceAppWidgetReceiver() {
 /**
  * 레퍼런스 «빈도»: 요일(행) × 달(열) 격자 — 칸 = 그 달 그 요일에 해낸 날 수(0 ~ 5).
  * 표시(12-03 사용자 지시 · 잔디맵): 크기가 같은 둥근 모서리 칸 + 습관색 진하기 6단계([HeatmapRamp] · 앱 상세와 같은 함수).
- * 가로 폭에 따라 6 / 12 / 18달(가장 오른쪽 = 이번 달 · 1월 아래에 해) — [StatsWidgetModel.frequencyMonthsFor].
- * Glance Row/Column 자식 상한 10: 달을 6개씩 묶은 안쪽 Row(자식 6) × 묶음 1 ~ 3 + 요일 글자 1 = 바깥 Row 자식 ≤ 4 · Column 자식 = 요일 7 + 달 이름 1 = 8.
+ * 가로 폭에 따라 6 / 12 / 18달(가장 오른쪽 = 이번 달 · 해는 달 이름 아래 따로 한 줄, 1월 열마다) — [StatsWidgetModel.frequencyMonthsFor].
+ * Glance Row/Column 자식 상한 10: 달을 6개씩 묶은 안쪽 Row(자식 6) × 묶음 1 ~ 3 + 요일 글자 1 = 바깥 Row 자식 ≤ 4 · Column 자식 = 요일 7 + 달 이름 1 + 해 1 = 9 · 해 Row 자식 ≤ 3.
  */
 class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -306,15 +306,21 @@ class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
                 Spacer(modifier = GlanceModifier.width(LABEL_W.dp))
             }
             // 해 표시: 달 한 칸 폭에 넣으면 «202…»로 잘린다(12-03 에뮬 실측) → 따로 한 줄, 1월 열 왼쪽 끝에서 시작해 옆 칸으로 넘쳐 쓴다.
-            val yearAt = f.years.indexOfFirst { it != null }
-            if (yearAt >= 0) {
+            // 18달 보기는 오늘이 1 ~ 6월이면 1월이 두 번 — 해마다 쓴다(앞 해 글자 폭 = 다음 1월 열까지 · 자식 ≤ 3).
+            val yearCols = f.years.indices.filter { f.years[it] != null }
+            if (yearCols.isNotEmpty()) {
+                val colW = bodyW / months
                 Row(modifier = GlanceModifier.fillMaxWidth()) {
-                    if (yearAt > 0) Spacer(modifier = GlanceModifier.width((bodyW / months * yearAt).dp))
-                    Text(
-                        text = f.years[yearAt]!!,
-                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 8.sp),
-                        maxLines = 1
-                    )
+                    if (yearCols[0] > 0) Spacer(modifier = GlanceModifier.width((colW * yearCols[0]).dp))
+                    yearCols.forEachIndexed { i, col ->
+                        val next = yearCols.getOrNull(i + 1)
+                        Text(
+                            text = f.years[col].orEmpty(),
+                            style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 8.sp),
+                            maxLines = 1,
+                            modifier = if (next != null) GlanceModifier.width((colW * (next - col)).dp) else GlanceModifier
+                        )
+                    }
                 }
             }
         }
