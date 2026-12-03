@@ -303,18 +303,23 @@ class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
                                     style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp, textAlign = TextAlign.Center),
                                     maxLines = 1
                                 )
-                                f.years[m]?.let { y ->
-                                    Text(
-                                        text = y,
-                                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 8.sp, textAlign = TextAlign.Center),
-                                        maxLines = 1
-                                    )
-                                }
                             }
                         }
                     }
                 }
                 Spacer(modifier = GlanceModifier.width(LABEL_W.dp))
+            }
+            // 해 표시: 달 한 칸 폭에 넣으면 «202…»로 잘린다(12-03 에뮬 실측) → 따로 한 줄, 1월 열 왼쪽 끝에서 시작해 옆 칸으로 넘쳐 쓴다.
+            val yearAt = f.years.indexOfFirst { it != null }
+            if (yearAt >= 0) {
+                Row(modifier = GlanceModifier.fillMaxWidth()) {
+                    if (yearAt > 0) Spacer(modifier = GlanceModifier.width((bodyW / months * yearAt).dp))
+                    Text(
+                        text = f.years[yearAt]!!,
+                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 8.sp),
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
