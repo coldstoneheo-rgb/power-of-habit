@@ -11,6 +11,26 @@
 ```yaml
 date: 2026-12-03
 project: power-of-habit
+agent: claude-code (LC TASK-2026-1203 덧붙임 1 ~ 3 · 잔디맵 · 위젯 설정)
+summary: «빈도»를 둥근 사각 잔디맵(습관색 진하기 6단계 · 상세 12달 · 위젯 6/12/18달)으로 바꾸고, 위젯마다 바탕 색상 · 투명도 · 배경 켬/끔을 고르는 «위젯 설정» 화면을 넣었다
+status: on_track
+progress: "#81 머지 ce351f6(189/0 · critic 델타 FAIL 1 → 고침 → PASS · LC PASS) · #82 머지 fd8652d(197/0 · LC PASS) · 에뮬 캡처 9장(heatmap-20261203 5 · widget-style-20261203 4)"
+changes: ["#81", "#82", "이 PR(REPORT 체크리스트 14 · 15 · AGENT_STATUS · WORKLOG)"]
+next: 사용자 캡처 확인 → LC가 다음 서명 · 업로드 발주 · 2027-01 실기기 18달 해 표시 확인
+blockers: 메인 체크아웃 pull 막힘(.claude/settings.json 사용자 미커밋 변경 — 사용자 손)
+learning_need: 쌓은 PR(base = 다른 PR 가지)은 아래 가지를 지우기 전에 위 PR base를 main으로 먼저 바꾼다 — 지우면 GitHub가 위 PR을 자동 CLOSED(#82가 닫혀 같은 SHA로 가지 복원 → reopen → base main으로 복구)
+```
+## 의미
+테스터가 홈 화면에서 «언제 · 어느 요일에 잘했나»를 습관 색 진하기로 한눈에 보고, 위젯을 배경화면에 맞춰 하나씩 꾸밀 수 있게 됐다(다음 서명본부터).
+### 배운 것
+- 캡처가 결함을 찾는다: 12달 위젯 해 «202…» 잘림 · 첫 실행 «습관이 없습니다» 깜빡임 · 배경 끔 값 0 칸 사라짐 · 상태바 흰 아이콘 — 넷 다 시험은 통과하던 것.
+- 쌓은 PR 순서: 머지 → `gh pr list --base <가지>` 0 확인(또는 위 PR base를 main으로) → 그다음 가지 삭제.
+
+---
+
+```yaml
+date: 2026-12-03
+project: power-of-habit
 agent: claude-code (LC TASK-2026-1203 113 업로드 · 스토어 그림)
 summary: 서명본 113을 비공개 Alpha에 올려 출시됐고, 새 대표 그림(금 고리 + 캘리 B)과 아이콘 512를 AI 라벨과 함께 등록정보 초안에 저장했다(검토 전송은 사용자 확인 대기)
 status: on_track
