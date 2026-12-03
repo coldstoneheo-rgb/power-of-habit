@@ -21,22 +21,40 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.state.updateAppWidgetState
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.data.local.HabitEntity
 import com.example.powerofhabit.data.local.SettingsManager
@@ -50,8 +68,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * 위젯 설정 액티비티: 어떤 습관을 보여줄지 고른다. 체크·캘린더 위젯이 공유한다.
- * 선택 즉시 Glance 상태에 habitId를 쓰고 해당 위젯을 갱신한 뒤 RESULT_OK로 닫는다.
+ * «위젯 설정»(2026-12-03 · 설계 `docs/WIDGET-STYLE-SETTINGS-DESIGN-2026-12.md`): 위젯을 놓을 때와 길게 눌러 «설정»을 열 때 같은 화면.
+ * 미리보기 → 습관(습관 위젯만) → 배경 켬/끔 → 배경 색상(휴대전화 설정 따름 · 라이트 · 다크) → 투명도 → 취소 / 저장.
+ * «저장»은 이 위젯(appWidgetId) 하나의 Glance 상태에만 쓰고 이 위젯만 다시 그린다. 미리보기 뒤는 실제 배경화면이다
+ * (테마 `windowShowWallpaper` — 그림을 읽지 않으므로 권한 0).
  */
 @AndroidEntryPoint
 class WidgetConfigActivity : ComponentActivity() {
@@ -73,31 +93,59 @@ class WidgetConfigActivity : ComponentActivity() {
             finish()
             return
         }
-
+        val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)?.provider?.className
+        // 오늘 목록은 습관을 고르지 않는다 — 꾸미기만
+        val picksHabit = provider != TodayListWidgetReceiver::class.java.name
         val kind = HabitWidgets.statsKindOf(this, appWidgetId)
-        setContent {
-            val themeMode by settingsManager.themeMode.collectAsStateWithLifecycle()
-            val darkTheme = when (themeMode) {
-                "LIGHT" -> false
-                "DARK" -> true
-                else -> androidx.compose.foundation.isSystemInDarkTheme()
+
+        lifecycleScope.launch {
+            val saved: Preferences? = try {
+                val glanceId = GlanceAppWidgetManager(this@WidgetConfigActivity).getGlanceIdBy(appWidgetId)
+                getAppWidgetState(this@WidgetConfigActivity, PreferencesGlanceStateDefinition, glanceId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null // 방금 놓은 위젯은 Glance 매핑이 아직 없을 수 있다 — 빈 값에서 시작
             }
-            val all by repository.getAllHabits().collectAsStateWithLifecycle(initialValue = emptyList())
-            // 통계 위젯은 종마다 받는 습관 유형이 있다(연속 = 체크형만 · 목표 = 수치형만 — 레퍼런스와 같게).
-            val habits = if (kind == null) all else all.filter { kind.accepts(it.habitType) }
-            PowerOfHabitTheme(darkTheme = darkTheme) {
-                HabitPicker(habits = habits, emptyHint = kind?.emptyHint, onPick = ::onHabitPicked)
+            val startHabit = saved?.get(HabitWidgets.HABIT_ID)
+            val startStyle = saved?.let { WidgetStyle.from(it) } ?: WidgetStyle.DEFAULT
+            setContent {
+                val themeMode by settingsManager.themeMode.collectAsStateWithLifecycle()
+                val darkTheme = when (themeMode) {
+                    "LIGHT" -> false
+                    "DARK" -> true
+                    else -> androidx.compose.foundation.isSystemInDarkTheme()
+                }
+                val systemNight = androidx.compose.foundation.isSystemInDarkTheme()
+                val global by settingsManager.widgetOpacity.collectAsStateWithLifecycle()
+                val all by repository.getAllHabits().collectAsStateWithLifecycle(initialValue = emptyList())
+                // 통계 위젯은 종마다 받는 습관 유형이 있다(연속 = 체크형만 · 목표 = 수치형만 — 레퍼런스와 같게).
+                val habits = if (kind == null) all else all.filter { kind.accepts(it.habitType) }
+                PowerOfHabitTheme(darkTheme = darkTheme) {
+                    WidgetSettingsScreen(
+                        habits = habits,
+                        picksHabit = picksHabit,
+                        emptyHint = kind?.emptyHint,
+                        startHabitId = startHabit,
+                        startStyle = startStyle,
+                        globalOpacity = global,
+                        systemNight = systemNight,
+                        onCancel = { finish() },
+                        onSave = ::save,
+                    )
+                }
             }
         }
     }
 
-    private fun onHabitPicked(habit: HabitEntity) {
+    private fun save(habitId: Int?, style: WidgetStyle) {
         lifecycleScope.launch {
             try {
                 // getGlanceIdBy는 런처가 이미 지운 id면 IllegalArgumentException — 조용히 죽지 않고 안내 후 닫는다.
                 val glanceId = GlanceAppWidgetManager(this@WidgetConfigActivity).getGlanceIdBy(appWidgetId)
                 updateAppWidgetState(this@WidgetConfigActivity, glanceId) { prefs ->
-                    prefs[HabitWidgets.HABIT_ID] = habit.habitId
+                    if (habitId != null) prefs[HabitWidgets.HABIT_ID] = habitId
+                    WidgetStyle.write(prefs, style)
                 }
                 // 방금 추가된 위젯은 Glance 내부 매핑에 아직 없을 수 있으므로 provider 기준으로 이 인스턴스만 즉시 그린다.
                 HabitWidgets.updateOne(this@WidgetConfigActivity, appWidgetId)
@@ -114,63 +162,189 @@ class WidgetConfigActivity : ComponentActivity() {
 }
 
 @Composable
-private fun HabitPicker(habits: List<HabitEntity>, emptyHint: String? = null, onPick: (HabitEntity) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(HabitTheme.colors.bgBase)
-            .safeDrawingPadding()
-            .padding(horizontal = Space.screenH, vertical = Space.s4)
-    ) {
-        Text(
-            text = "위젯에 표시할 습관",
-            color = HabitTheme.colors.textPrimary,
-            style = MaterialTheme.typography.headlineSmall
-        )
-        Spacer(modifier = Modifier.height(Space.s4))
-        if (habits.isEmpty()) {
-            Text(
-                text = emptyHint ?: "등록된 습관이 없습니다. 앱에서 먼저 습관을 추가하세요.",
-                color = HabitTheme.colors.textSecondary,
-                style = MaterialTheme.typography.bodyMedium
-            )
-            return@Column
+private fun WidgetSettingsScreen(
+    habits: List<HabitEntity>,
+    picksHabit: Boolean,
+    emptyHint: String?,
+    startHabitId: Int?,
+    startStyle: WidgetStyle,
+    globalOpacity: Int,
+    systemNight: Boolean,
+    onCancel: () -> Unit,
+    onSave: (Int?, WidgetStyle) -> Unit,
+) {
+    var habitId by remember { mutableStateOf(startHabitId) }
+    var style by remember { mutableStateOf(startStyle) }
+    val picked = habits.firstOrNull { it.habitId == habitId }
+    val canSave = !picksHabit || picked != null
+    val c = HabitTheme.colors
+
+    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+        // 1. 미리보기 — 창 바탕이 비어 있어 뒤에 실제 배경화면이 보인다
+        Box(
+            modifier = Modifier.fillMaxWidth().height(200.dp).padding(Space.s4),
+            contentAlignment = Alignment.Center
+        ) {
+            WidgetPreview(style = style, globalOpacity = globalOpacity, systemNight = systemNight, habit = picked)
         }
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(HabitTheme.colors.bgLayer2)
+                .weight(1f)
+                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .background(c.bgBase)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Space.screenH, vertical = Space.s4)
         ) {
-            items(habits, key = { it.habitId }) { habit ->
+            Text("위젯 설정", color = c.textPrimary, style = MaterialTheme.typography.headlineSmall)
+            if (picksHabit) {
+                SectionLabel("위젯에 표시할 습관")
+                if (habits.isEmpty()) {
+                    Text(
+                        text = emptyHint ?: "등록된 습관이 없습니다. 앱에서 먼저 습관을 추가하세요.",
+                        color = c.textSecondary, style = MaterialTheme.typography.bodyMedium
+                    )
+                } else {
+                    Card {
+                        habits.forEachIndexed { i, habit ->
+                            HabitRow(habit, selected = habit.habitId == habitId) { habitId = habit.habitId }
+                            if (i < habits.lastIndex) HorizontalDivider(color = c.lineHair, thickness = 0.5.dp)
+                        }
+                    }
+                }
+            }
+            SectionLabel("배경")
+            Card {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onPick(habit) }
-                        .padding(horizontal = Space.s4, vertical = Space.s3),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Space.s3)
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Space.s4, vertical = Space.s2),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(habitAccent(habit.themeColor))
-                    )
-                    Text(
-                        text = habit.title,
-                        color = HabitTheme.colors.textPrimary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.width(0.dp).weight(1f)
-                    )
-                    Text(
-                        text = if (habit.habitType == "VALUE") "수치" else "체크",
-                        color = HabitTheme.colors.textSecondary,
-                        style = MaterialTheme.typography.labelSmall
+                    Text("배경", color = c.textPrimary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = style.backgroundOn,
+                        onCheckedChange = { style = style.copy(backgroundOn = it) },
+                        colors = SwitchDefaults.colors(checkedTrackColor = c.primary)
                     )
                 }
-                HorizontalDivider(color = HabitTheme.colors.lineHair, thickness = 0.5.dp)
+            }
+            SectionLabel("배경 색상")
+            Card {
+                WidgetStyle.Mode.entries.forEachIndexed { i, m ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(selected = style.mode == m, role = Role.RadioButton) { style = style.copy(mode = m) }
+                            .padding(horizontal = Space.s4, vertical = Space.s2),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = style.mode == m, onClick = null,
+                            colors = RadioButtonDefaults.colors(selectedColor = c.primary)
+                        )
+                        Spacer(Modifier.width(Space.s3))
+                        Text(m.label, color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (i < WidgetStyle.Mode.entries.lastIndex) HorizontalDivider(color = c.lineHair, thickness = 0.5.dp)
+                }
+            }
+            SectionLabel("투명도")
+            Card {
+                val levels = WidgetOpacity.levels
+                val shown = style.effectiveOpacity(globalOpacity)
+                Column(modifier = Modifier.padding(horizontal = Space.s4, vertical = Space.s2)) {
+                    Text(
+                        if (style.backgroundOn) WidgetOpacity.label(shown) else "배경 꺼짐",
+                        color = c.textSecondary, style = MaterialTheme.typography.labelMedium
+                    )
+                    Slider(
+                        value = levels.indexOf(shown).toFloat(),
+                        onValueChange = { v -> style = style.copy(opacity = levels[v.toInt().coerceIn(0, levels.lastIndex)]) },
+                        valueRange = 0f..levels.lastIndex.toFloat(),
+                        steps = levels.size - 2,
+                        enabled = style.backgroundOn,
+                        colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary)
+                    )
+                }
+            }
+            Text(
+                "앱 설정의 «위젯 기본 투명도»는 따로 정하지 않은 위젯에 쓰입니다.",
+                color = c.textSecondary, style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(top = Space.s2)
+            )
+            Row(modifier = Modifier.fillMaxWidth().padding(top = Space.s4), horizontalArrangement = Arrangement.SpaceEvenly) {
+                TextButton(onClick = onCancel) { Text("취소", color = c.textPrimary, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { onSave(if (picksHabit) habitId else null, style) }, enabled = canSave) {
+                    Text("저장", color = if (canSave) c.primary else c.textSecondary, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
+    }
+}
+
+/** 위젯 축소 그림 — 바탕 · 글자 색은 위젯과 같은 값([WidgetPalette] · [WidgetOpacity])에서 온다. */
+@Composable
+private fun WidgetPreview(style: WidgetStyle, globalOpacity: Int, systemNight: Boolean, habit: HabitEntity?) {
+    val tones = HabitWidgets.forcedTones(style.mode) ?: if (systemNight) WidgetPalette.dark else WidgetPalette.light
+    val bg = if (style.backgroundOn) WidgetOpacity.apply(tones.background, style.effectiveOpacity(globalOpacity)) else Color.Transparent
+    val accent = habitAccent(habit?.themeColor)
+    Column(
+        modifier = Modifier
+            .size(width = 200.dp, height = 140.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(bg)
+            .padding(Space.s3)
+    ) {
+        Text(habit?.title ?: "습관의 힘", color = tones.ink, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        Text("오늘 · 3일 연속", color = tones.inkMuted, style = MaterialTheme.typography.labelSmall)
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(true, true, false, true, true, true, false).forEach { done ->
+                Box(
+                    Modifier.size(16.dp).clip(CircleShape)
+                        .background(if (done) tones.accent(accent) else tones.dotEmpty)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text, color = HabitTheme.colors.textSecondary, style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.padding(top = Space.s4, bottom = Space.s2)
+    )
+}
+
+@Composable
+private fun Card(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(HabitTheme.colors.bgLayer2)
+    ) { content() }
+}
+
+@Composable
+private fun HabitRow(habit: HabitEntity, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = Space.s4, vertical = Space.s3),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s3)
+    ) {
+        RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = HabitTheme.colors.primary))
+        Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(habitAccent(habit.themeColor)))
+        Text(
+            text = habit.title,
+            color = HabitTheme.colors.textPrimary,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.width(0.dp).weight(1f)
+        )
+        Text(
+            text = if (habit.habitType == "VALUE") "수치" else "체크",
+            color = HabitTheme.colors.textSecondary,
+            style = MaterialTheme.typography.labelSmall
+        )
     }
 }

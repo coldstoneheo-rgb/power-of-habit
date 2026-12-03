@@ -179,23 +179,42 @@ object HabitWidgets {
      */
     @Composable
     fun backgroundModifier(context: Context, modifier: GlanceModifier = GlanceModifier): GlanceModifier {
-        val level = WidgetOpacity.current(context)
-        if (level == WidgetOpacity.DEFAULT) return modifier.background(background(context))
+        val style = LocalWidgetStyle.current
+        val global = WidgetOpacity.current(context)
+        if (!style.backgroundOn) return modifier
+        // 꾸미기를 따로 정하지 않은 위젯(업데이트 전 위젯 포함)은 지금까지와 같은 경로 — 모습 변화 0
+        if (style.isLegacy(global)) return modifier.background(background(context))
+        val level = style.effectiveOpacity(global)
         val day = WidgetOpacity.apply(WidgetPalette.light.background, level)
         val night = WidgetOpacity.apply(WidgetPalette.dark.background, level)
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            modifier.background(DayNight(day = day, night = night)).cornerRadius(20.dp)
-        } else {
-            modifier.background(ColorProvider(if (isNight(context)) night else day))
+        val rounded = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val color: ColorProvider = when (style.mode) {
+            WidgetStyle.Mode.LIGHT -> ColorProvider(day)
+            WidgetStyle.Mode.DARK -> ColorProvider(night)
+            WidgetStyle.Mode.SYSTEM -> if (rounded) DayNight(day = day, night = night) else ColorProvider(if (isNight(context)) night else day)
         }
+        val m = modifier.background(color)
+        return if (rounded) m.cornerRadius(20.dp) else m
+    }
+
+    /** 이 위젯이 쓰는 팔레트(라이트 · 다크 강제면 그 하나 · 휴대전화 설정 따름이면 null = 낮/밤 둘). */
+    fun forcedTones(mode: WidgetStyle.Mode): WidgetTones? = when (mode) {
+        WidgetStyle.Mode.LIGHT -> WidgetPalette.light
+        WidgetStyle.Mode.DARK -> WidgetPalette.dark
+        WidgetStyle.Mode.SYSTEM -> null
     }
 
     /**
      * Glance(컴포지션 밖) 전용 습관색 — 앱 화면은 habitAccent. 습관색 hex를 못 읽을 때만 대체 색을 쓰는데,
      * 그 값은 그릴 때의 시스템 낮/밤에 맞춘 테마 primary다(낮 = 오렌지 · 밤 = 샴페인골드 · LC 게이트 관찰 2026-12-02).
      */
-    fun parseThemeColor(context: Context, hex: String?): Color {
-        return parseHabitColorOr(hex, if (isNight(context)) DarkTokens.primary else LightTokens.primary)
+    fun parseThemeColor(context: Context, hex: String?, mode: WidgetStyle.Mode = WidgetStyle.Mode.SYSTEM): Color {
+        val night = when (mode) {
+            WidgetStyle.Mode.LIGHT -> false
+            WidgetStyle.Mode.DARK -> true
+            WidgetStyle.Mode.SYSTEM -> isNight(context)
+        }
+        return parseHabitColorOr(hex, if (night) DarkTokens.primary else LightTokens.primary)
     }
 
     /**
@@ -203,20 +222,32 @@ object HabitWidgets {
      * 값의 정의는 [WidgetPalette] 한 곳. 바탕은 drawable `widget_bg`(values · values-night).
      */
     object Colors {
-        val ink: ColorProvider = DayNight(day = WidgetPalette.light.ink, night = WidgetPalette.dark.ink)
-        val inkMuted: ColorProvider = DayNight(day = WidgetPalette.light.inkMuted, night = WidgetPalette.dark.inkMuted)
-        val inkDisabled: ColorProvider = DayNight(day = WidgetPalette.light.inkDisabled, night = WidgetPalette.dark.inkDisabled)
-        val skip: ColorProvider = DayNight(day = WidgetPalette.light.skip, night = WidgetPalette.dark.skip)
-        val fail: ColorProvider = DayNight(day = WidgetPalette.light.fail, night = WidgetPalette.dark.fail)
-        val dotEmpty: ColorProvider = DayNight(day = WidgetPalette.light.dotEmpty, night = WidgetPalette.dark.dotEmpty)
+        /**
+         * 낮 / 밤 두 값 → 이 위젯의 색. 휴대전화 설정 따름 = 지금처럼 DayNight(런처가 고름) · 라이트 / 다크 강제 = 그 한 색.
+         * 글자 · 점도 바탕과 **같은 모드**를 따른다(다크 강제 + 시스템 낮에서 진한 바탕 위 진한 글자가 되지 않게 · 설계 §4).
+         */
+        fun pick(mode: WidgetStyle.Mode, day: Color, night: Color): ColorProvider = when (mode) {
+            WidgetStyle.Mode.SYSTEM -> DayNight(day = day, night = night)
+            WidgetStyle.Mode.LIGHT -> ColorProvider(day)
+            WidgetStyle.Mode.DARK -> ColorProvider(night)
+        }
+
+        @Composable private fun pick(day: Color, night: Color): ColorProvider = pick(LocalWidgetStyle.current.mode, day, night)
+
+        val ink: ColorProvider @Composable get() = pick(WidgetPalette.light.ink, WidgetPalette.dark.ink)
+        val inkMuted: ColorProvider @Composable get() = pick(WidgetPalette.light.inkMuted, WidgetPalette.dark.inkMuted)
+        val inkDisabled: ColorProvider @Composable get() = pick(WidgetPalette.light.inkDisabled, WidgetPalette.dark.inkDisabled)
+        val skip: ColorProvider @Composable get() = pick(WidgetPalette.light.skip, WidgetPalette.dark.skip)
+        val fail: ColorProvider @Composable get() = pick(WidgetPalette.light.fail, WidgetPalette.dark.fail)
+        val dotEmpty: ColorProvider @Composable get() = pick(WidgetPalette.light.dotEmpty, WidgetPalette.dark.dotEmpty)
 
         /** 습관색 글자 · 완료 표시 · 성공 점(낮은 옅은 바탕 대비 보정, 밤은 원색). */
-        fun accent(accent: Color): ColorProvider =
-            DayNight(day = WidgetPalette.light.accent(accent), night = WidgetPalette.dark.accent(accent))
+        @Composable
+        fun accent(accent: Color): ColorProvider = pick(WidgetPalette.light.accent(accent), WidgetPalette.dark.accent(accent))
 
         /** 기준미달 수행: 앱과 완전히 같은 함수(테마별 토큰). */
-        fun partial(accent: Color): ColorProvider =
-            DayNight(day = WidgetPalette.light.partial(accent), night = WidgetPalette.dark.partial(accent))
+        @Composable
+        fun partial(accent: Color): ColorProvider = pick(WidgetPalette.light.partial(accent), WidgetPalette.dark.partial(accent))
 
         /** 습관색으로 채운 타일(낮 · 밤 같은 원색)과 그 위의 잉크. */
         fun fill(accent: Color): ColorProvider = ColorProvider(accent)

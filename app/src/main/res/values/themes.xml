@@ -16,4 +16,12 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
     </style>
+
+    <!-- «위젯 설정» 화면: 창 바탕을 비우고 실제 배경화면을 비친다(windowShowWallpaper · 그림을 읽지 않아 권한 0).
+         미리보기 칸만 바탕 없이 두고 나머지는 Compose가 앱 바탕으로 덮는다. -->
+    <style name="Theme.PowerOfHabit.WidgetSettings" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">false</item>
+    </style>
 </resources>

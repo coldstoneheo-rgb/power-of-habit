@@ -73,13 +73,15 @@ abstract class StatsGlanceWidget(val kind: StatsKind) : GlanceAppWidget() {
         val repo = context.widgetRepository()
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         provideContent {
-            val habitId = currentState(HabitWidgets.HABIT_ID)
-            val data by remember(habitId) { statsData(repo, habitId) }.collectAsState(initial = null)
-            val loaded = data
-            if (loaded == null) {
-                Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
-            } else {
-                StatsFrame(kind, loaded, appWidgetId) { habit, accent -> Body(loaded, habit, accent) }
+            ProvideWidgetStyle {
+                val habitId = currentState(HabitWidgets.HABIT_ID)
+                val data by remember(habitId) { statsData(repo, habitId) }.collectAsState(initial = null)
+                val loaded = data
+                if (loaded == null) {
+                    Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
+                } else {
+                    StatsFrame(kind, loaded, appWidgetId) { habit, accent -> Body(loaded, habit, accent) }
+                }
             }
         }
     }
@@ -113,7 +115,7 @@ private fun StatsFrame(kind: StatsKind, data: StatsData, appWidgetId: Int, body:
         }
         return
     }
-    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor)
+    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor, LocalWidgetStyle.current.mode)
     Column(modifier = base.clickable(actionStartActivity(HabitWidgets.openHabitIntent(context, habit.habitId)))) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -131,6 +133,7 @@ private fun StatsFrame(kind: StatsKind, data: StatsData, appWidgetId: Int, body:
 }
 
 /** 칸 색: 성공 = 습관색 · 기준미달 = 어두운 습관색 · 건너뜀 = 회색 · 미수행/기록 없음 = 희미. */
+@Composable
 private fun cellColor(status: String, accent: Color): ColorProvider = when (status) {
     "SUCCESS" -> HabitWidgets.Colors.accent(accent)
     "PARTIAL" -> HabitWidgets.Colors.partial(accent)
@@ -264,7 +267,8 @@ class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
         val cell = (minOf(bodyW / months, bodyH / 7f) - GAP).coerceIn(4f, 22f)
         val day = HeatmapRamp.levels(accent, WidgetPalette.light.background)
         val night = HeatmapRamp.levels(accent, WidgetPalette.dark.background)
-        val tints = List(HeatmapRamp.LEVELS) { DayNight(day = day[it], night = night[it]) }
+        val mode = LocalWidgetStyle.current.mode // 라이트 / 다크 강제면 그 바탕의 단계 · 따름이면 낮/밤 둘
+        val tints = List(HeatmapRamp.LEVELS) { HabitWidgets.Colors.pick(mode, day[it], night[it]) }
         Column(modifier = GlanceModifier.fillMaxSize()) {
             f.counts.forEachIndexed { dow, row ->
                 Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {

@@ -77,14 +77,16 @@ class CheckGlanceWidget : GlanceAppWidget() {
         val repo = context.widgetRepository()
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         provideContent {
-            val habitId = currentState(HabitWidgets.HABIT_ID)
-            val data by remember(habitId) { checkData(repo, habitId) }.collectAsState(initial = null)
-            val loaded = data
-            if (loaded == null) {
-                // 첫 읽기 전 한 프레임 — 빈 타일(로딩 고리 아님)
-                Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
-            } else {
-                CheckContent(loaded.habit, loaded.record, loaded.date, loaded.score, appWidgetId)
+            ProvideWidgetStyle {
+                val habitId = currentState(HabitWidgets.HABIT_ID)
+                val data by remember(habitId) { checkData(repo, habitId) }.collectAsState(initial = null)
+                val loaded = data
+                if (loaded == null) {
+                    // 첫 읽기 전 한 프레임 — 빈 타일(로딩 고리 아님)
+                    Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
+                } else {
+                    CheckContent(loaded.habit, loaded.record, loaded.date, loaded.score, appWidgetId)
+                }
             }
         }
     }
@@ -133,7 +135,7 @@ private fun CheckContent(habit: HabitEntity?, record: HabitRecordEntity?, render
         return
     }
 
-    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor)
+    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor, LocalWidgetStyle.current.mode)
     // 표시 상태는 값·목표로 판정(결정 기록 2026-09-05 결정 1). status는 캐시.
     val outcome = RecordOutcomes.of(habit.habitType, record?.status, record?.inputValue, habit.targetValue, habit.targetType)
     val completed = outcome == RecordOutcome.SUCCESS
