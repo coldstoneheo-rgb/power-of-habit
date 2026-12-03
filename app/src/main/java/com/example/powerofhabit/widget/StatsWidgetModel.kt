@@ -96,13 +96,22 @@ object StatsWidgetModel {
         return Target(todayText, todayFraction, p.label, "${p.completed}/${p.required}회", p.fraction, st.monthProgress.coerceIn(0f, 1f))
     }
 
-    data class Frequency(val counts: List<List<Int>>, val monthLabels: List<String>)
-
     /**
-     * 빈도: [months]개 달(열 · 왼쪽 = 오래됨 · 마지막 = 이번 달) × 요일(행 · 일요일 = 0)의 «해낸 날»(RecordOutcome SUCCESS) 수.
+     * 빈도 격자: 요일(행 · 일요일 = 0) × 달(열 · 왼쪽 = 오래됨)의 «해낸 날»(RecordOutcome SUCCESS) 수.
+     * [years]: 그 열 아래에 적을 해(1월 열만 «2026년» · 나머지는 null) — 레퍼런스처럼 해가 바뀌는 곳만 표시.
      */
-    fun frequency(habit: HabitEntity, records: List<HabitRecordEntity>, today: LocalDate, months: Int): Frequency {
-        val first = java.time.YearMonth.from(today).minusMonths((months - 1).toLong())
+    data class Frequency(val counts: List<List<Int>>, val monthLabels: List<String>, val years: List<String?>)
+
+    /** 빈도: [today]가 든 달을 마지막 열로 [months]개 달(홈 위젯 · 6 / 12 / 18달). */
+    fun frequency(habit: HabitEntity, records: List<HabitRecordEntity>, today: LocalDate, months: Int): Frequency =
+        frequencyFrom(habit, records, java.time.YearMonth.from(today).minusMonths((months - 1).toLong()), months, today)
+
+    /** 빈도: [year]의 1 ~ 12월(앱 상세 «연간 빈도» · 오지 않은 달은 0). */
+    fun frequencyYear(habit: HabitEntity, records: List<HabitRecordEntity>, year: Int, today: LocalDate): Frequency =
+        frequencyFrom(habit, records, java.time.YearMonth.of(year, 1), 12, today)
+
+    /** 두 화면이 같이 쓰는 집계 — [first] 달부터 [months]개 달, [today] 뒤 기록은 세지 않는다. */
+    fun frequencyFrom(habit: HabitEntity, records: List<HabitRecordEntity>, first: java.time.YearMonth, months: Int, today: LocalDate): Frequency {
         val counts = List(7) { IntArray(months) }
         for (r in records) {
             val d = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: continue
@@ -113,11 +122,23 @@ object StatsWidgetModel {
                 counts[d.dayOfWeek.value % 7][m]++
             }
         }
-        return Frequency(counts.map { it.toList() }, List(months) { "${first.plusMonths(it.toLong()).monthValue}월" })
+        val ms = List(months) { first.plusMonths(it.toLong()) }
+        return Frequency(
+            counts.map { it.toList() },
+            ms.map { "${it.monthValue}월" },
+            ms.map { if (it.monthValue == 1) "${it.year}년" else null }
+        )
     }
 
-    /** 점 지름(dp): 0회 = 3(희미한 자리) · 1 ~ 5회 = 5.5 ~ 11.5(5회 이상은 같음). */
-    fun frequencyDotDp(n: Int): Float = if (n <= 0) 3f else 4f + 1.5f * n.coerceAtMost(5)
+    /**
+     * 위젯 가로 폭(dp) → 보여 줄 달 수. 레퍼런스: 2칸 폭 = 6달 · 한 칸 넓히면 12달 · 더 넓히면 18달(높이와 무관).
+     * 경계는 런처 칸 폭 어림(Pixel 8 2칸 ≈ 172dp · 3칸 ≈ 260dp · 4칸 ≈ 350dp)의 중간값.
+     */
+    fun frequencyMonthsFor(widthDp: Float): Int = when {
+        widthDp < 215f -> 6
+        widthDp < 305f -> 12
+        else -> 18
+    }
 
     data class Score(val values: List<Float>, val latest: Int)
 

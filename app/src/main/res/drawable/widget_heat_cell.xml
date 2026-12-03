@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «빈도» 잔디맵 칸(흰색 · 색은 Glance tint · 네 귀퉁이 둥근 정사각). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFFFFFF" />
+    <corners android:radius="3dp" />
+    <size android:width="12dp" android:height="12dp" />
+</shape>

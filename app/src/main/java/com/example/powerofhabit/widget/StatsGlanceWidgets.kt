@@ -14,11 +14,13 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
@@ -41,6 +43,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import androidx.glance.color.ColorProvider as DayNight
+import com.example.powerofhabit.ui.theme.HeatmapRamp
 import com.example.powerofhabit.R
 import com.example.powerofhabit.data.DataRepository
 import com.example.powerofhabit.data.local.HabitEntity
@@ -238,47 +242,84 @@ class TargetGoalWidgetReceiver : GlanceAppWidgetReceiver() {
 
 // ───────────────────────── ⑤ 빈도 ─────────────────────────
 
-/** 레퍼런스 «빈도»: 요일(행) × 최근 달(열) 점 격자 — 점 크기 = 그 달 그 요일에 해낸 횟수. */
+/**
+ * 레퍼런스 «빈도»: 요일(행) × 달(열) 격자 — 칸 = 그 달 그 요일에 해낸 날 수(0 ~ 5).
+ * 표시(12-03 사용자 지시 · 잔디맵): 크기가 같은 둥근 모서리 칸 + 습관색 진하기 6단계([HeatmapRamp] · 앱 상세와 같은 함수).
+ * 가로 폭에 따라 6 / 12 / 18달(가장 오른쪽 = 이번 달 · 1월 아래에 해) — [StatsWidgetModel.frequencyMonthsFor].
+ * Glance Row/Column 자식 상한 10: 달을 6개씩 묶은 안쪽 Row(자식 6) × 묶음 1 ~ 3 + 요일 글자 1 = 바깥 Row 자식 ≤ 4 · Column 자식 = 요일 7 + 달 이름 1 = 8.
+ */
 class FrequencyGlanceWidget : StatsGlanceWidget(StatsKind.FREQUENCY) {
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     @Composable
     override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
-        val f = StatsWidgetModel.frequency(habit, data.records, data.today, FREQUENCY_MONTHS)
+        val size = LocalSize.current
+        val months = StatsWidgetModel.frequencyMonthsFor(size.width.value)
+        val f = StatsWidgetModel.frequency(habit, data.records, data.today, months)
+        val chunks = months / CHUNK
+        val hasYear = f.years.any { it != null }
+        // 칸 크기: 본문 폭 · 높이에서 한 칸 간격을 구해 정사각으로(가로 · 세로 중 작은 쪽) — 세 크기 모두 같은 규칙.
+        val bodyW = size.width.value - 20f - LABEL_W
+        val bodyH = size.height.value - 16f - 22f - (if (hasYear) 22f else 12f)
+        val cell = (minOf(bodyW / months, bodyH / 7f) - GAP).coerceIn(4f, 22f)
+        val day = HeatmapRamp.levels(accent, WidgetPalette.light.background)
+        val night = HeatmapRamp.levels(accent, WidgetPalette.dark.background)
+        val tints = List(HeatmapRamp.LEVELS) { DayNight(day = day[it], night = night[it]) }
         Column(modifier = GlanceModifier.fillMaxSize()) {
             f.counts.forEachIndexed { dow, row ->
                 Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = WEEKDAY_LABELS[dow],
-                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp),
-                        modifier = GlanceModifier.width(14.dp)
-                    )
-                    row.forEach { n ->
-                        Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight(), contentAlignment = Alignment.Center) {
-                            Image(
-                                provider = ImageProvider(R.drawable.widget_dot),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(if (n > 0) HabitWidgets.Colors.accent(accent) else HabitWidgets.Colors.dotEmpty),
-                                modifier = GlanceModifier.size(StatsWidgetModel.frequencyDotDp(n).dp)
-                            )
+                    for (c in 0 until chunks) {
+                        Row(modifier = GlanceModifier.defaultWeight().fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+                            for (m in c * CHUNK until (c + 1) * CHUNK) {
+                                Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight(), contentAlignment = Alignment.Center) {
+                                    Image(
+                                        provider = ImageProvider(R.drawable.widget_heat_cell),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(tints[HeatmapRamp.level(row[m])]),
+                                        modifier = GlanceModifier.size(cell.dp)
+                                    )
+                                }
+                            }
                         }
                     }
+                    Text(
+                        text = WEEKDAY_LABELS[dow],
+                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp, textAlign = TextAlign.End),
+                        modifier = GlanceModifier.width(LABEL_W.dp)
+                    )
                 }
             }
             Row(modifier = GlanceModifier.fillMaxWidth()) {
-                Spacer(modifier = GlanceModifier.width(14.dp))
-                f.monthLabels.forEach { m ->
-                    Text(
-                        text = m,
-                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp, textAlign = TextAlign.Center),
-                        modifier = GlanceModifier.defaultWeight()
-                    )
+                for (c in 0 until chunks) {
+                    Row(modifier = GlanceModifier.defaultWeight()) {
+                        for (m in c * CHUNK until (c + 1) * CHUNK) {
+                            Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = f.monthLabels[m].removeSuffix("월"),
+                                    style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 9.sp, textAlign = TextAlign.Center),
+                                    maxLines = 1
+                                )
+                                f.years[m]?.let { y ->
+                                    Text(
+                                        text = y,
+                                        style = TextStyle(color = HabitWidgets.Colors.inkMuted, fontSize = 8.sp, textAlign = TextAlign.Center),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
+                Spacer(modifier = GlanceModifier.width(LABEL_W.dp))
             }
         }
     }
 
     companion object {
-        /** 요일 행 7 + 달 이름 줄 1 = 8(Glance 자식 상한 10 안) · 한 줄 = 요일 이름 1 + 달 6 = 7. */
-        const val FREQUENCY_MONTHS = 6
+        /** 달 묶음 크기(안쪽 Row 자식 수) — 6 / 12 / 18달이 모두 이 배수. */
+        const val CHUNK = 6
+        const val LABEL_W = 14f
+        const val GAP = 3f
         private val WEEKDAY_LABELS = listOf("일", "월", "화", "수", "목", "금", "토")
     }
 }
