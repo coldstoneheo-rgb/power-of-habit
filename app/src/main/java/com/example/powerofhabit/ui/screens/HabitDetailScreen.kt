@@ -37,6 +37,7 @@ import com.example.powerofhabit.domain.stats.HabitStatsCalculator
 import com.example.powerofhabit.ui.components.ValueInput
 import com.example.powerofhabit.ui.components.ValueInputField
 import com.example.powerofhabit.ui.components.widgets.*
+import com.example.powerofhabit.ui.theme.HabitAccentTheme
 import com.example.powerofhabit.ui.theme.habitAccent
 import com.example.powerofhabit.ui.theme.HabitTheme
 import com.example.powerofhabit.ui.theme.Space
@@ -139,8 +140,23 @@ fun HabitDetailScreen(
     }
 }
 
+/** 습관 상세 전체(머리띠 · 절 · 차트 · 대화 상자)를 그 습관의 색으로 감싼다 — 색을 따로 주지 않은 M3 부품도 습관색(2026-12-04). */
 @Composable
 private fun HabitDetailContent(
+    habit: HabitEntity,
+    records: List<HabitRecordEntity>,
+    onBack: () -> Unit,
+    onNavigateToEdit: (Int) -> Unit,
+    onUpdateRecordForDate: (String, String, Float?) -> Unit,
+    onDeleteHabit: () -> Unit
+) {
+    HabitAccentTheme(habitAccent(habit.themeColor)) {
+        HabitDetailBody(habit, records, onBack, onNavigateToEdit, onUpdateRecordForDate, onDeleteHabit)
+    }
+}
+
+@Composable
+private fun HabitDetailBody(
     habit: HabitEntity,
     records: List<HabitRecordEntity>,
     onBack: () -> Unit,

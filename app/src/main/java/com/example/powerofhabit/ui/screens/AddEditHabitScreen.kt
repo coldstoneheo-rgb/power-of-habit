@@ -304,6 +304,8 @@ fun AddEditHabitScreen(
         )
     }
     
+    // 습관 맥락: 고르는 중인 색이 곧 이 화면의 테마색(칩 선택 면 · 입력 필드 포커스 · 커서 · 2026-12-04)
+    HabitAccentTheme(themeColor) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -691,5 +693,6 @@ fun AddEditHabitScreen(
             
             Spacer(modifier = Modifier.height(20.dp))
         }
+    }
     }
 }

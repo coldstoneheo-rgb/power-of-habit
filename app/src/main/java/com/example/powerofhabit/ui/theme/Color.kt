@@ -35,7 +35,14 @@ val HabitGreen = Color(0xFF4CAF50)
 val HabitRed = Color(0xFFF44336)
 val HabitYellow = Color(0xFFFFEB3B)
 
-// 32 Premium Matte Colors (Hex + Color mapping)
+/**
+ * 샴페인골드: 2026-12-02 ~ 12-03 다크 테마의 앱 강조색이던 값. 2026-12-04 사용자 정정(«샴페인골드는 앱의 기본 테마가 아니라
+ * 습관 추가할 때 나오는 테마 색상에 들어가야 한다»)으로 앱 강조색에서 내려 습관 색 팔레트의 한 색이 됐다. 런처 아이콘의 금띠는 브랜드 표식으로 그대로.
+ * 이름 «Matte Gold #D4AF37»과는 다른 색(더 옅고 따뜻한 베이지 금).
+ */
+const val ChampagneGoldHex = "#D8C08E"
+
+// 습관 색 팔레트(Hex + Color). 새 습관은 [randomHabitColorHex]로 이 중 하나를 무작위로 받는다.
 val PremiumMatteColors = listOf(
     "#E57373" to Color(0xFFE57373), // Matte Red
     "#F06292" to Color(0xFFF06292), // Matte Rose
@@ -72,7 +79,8 @@ val PremiumMatteColors = listOf(
     "#9E9D24" to Color(0xFF9E9D24), // Matte Mustard Yellow
     "#00BCD4" to Color(0xFF00BCD4), // Matte Ocean Blue
     "#009688" to Color(0xFF009688), // Matte Forest Teal
-    "#8D6E63" to Color(0xFF8D6E63)  // Matte Cocoa Brown
+    "#8D6E63" to Color(0xFF8D6E63), // Matte Cocoa Brown
+    ChampagneGoldHex to Color(0xFFD8C08E) // 샴페인골드(2026-12-04 · 옛 다크 테마 강조색 값 그대로 팔레트로 옮김)
 )
 
 /**

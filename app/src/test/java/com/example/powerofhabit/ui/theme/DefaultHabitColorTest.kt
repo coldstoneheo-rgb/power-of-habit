@@ -7,8 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 브랜드 primary 한 출처 고정: 데이터 계층의 기본 습관색 문자열(옛 DB 가져오기 폴백) == 두 테마의 `primary` 토큰 == HabitOrange,
- * primary 위 잉크(onAccent)가 읽히는지, 그리고 습관색 파싱 폴백 규칙(parseHabitColorOr).
+ * 기본 습관색 한 출처 고정: 데이터 계층의 기본 습관색 문자열(옛 DB 가져오기 폴백) == 습관색 대체 색([HabitFallbackAccent]) == HabitOrange.
+ * 앱 강조색(primary): 다크 = 중립 밝은 회(샴페인골드 아님 · 2026-12-04) · 라이트 = 브랜드 오렌지. primary 위 잉크(onAccent)가 읽히는지.
  */
 class DefaultHabitColorTest {
     @Test
@@ -19,8 +19,8 @@ class DefaultHabitColorTest {
     }
 
     @Test
-    fun charcoalGoldSets_haveNoPureBlack_andMeetContrast() {
-        val sets = listOf(CharcoalGoldSets.titanium, CharcoalGoldSets.magnesium, CharcoalGoldSets.graphite)
+    fun charcoalSets_haveNoPureBlack_andMeetContrast() {
+        val sets = listOf(CharcoalSets.titanium, CharcoalSets.magnesium, CharcoalSets.graphite)
         for (t in sets) {
             val all = listOf(t.bgBase, t.bgLayer1, t.bgLayer2, t.bgLayer3, t.textPrimary, t.textSecondary, t.textDisabled, t.primary)
             assertTrue("순수 검정 0", all.none { it == Color.Black })
@@ -28,7 +28,7 @@ class DefaultHabitColorTest {
                 assertTrue(HabitColorTokens.contrastRatio(t.textPrimary, bg) >= 4.5f)
                 assertTrue(HabitColorTokens.contrastRatio(t.textSecondary, bg) >= 4.5f)
                 assertTrue(HabitColorTokens.contrastRatio(t.textDisabled, bg) >= 3f) // 캡션 · 표시
-                assertTrue(HabitColorTokens.contrastRatio(t.primary, bg) >= 4.5f) // 차콜 위 골드 글자
+                assertTrue(HabitColorTokens.contrastRatio(t.primary, bg) >= 4.5f) // 차콜 위 중립 강조 글자
                 assertTrue(HabitColorTokens.contrastRatio(t.statusError, bg) >= 4.5f)
             }
             // M3 기본 보라가 새지 않는다: 선택 칩(secondaryContainer) 위 글자 4.5:1
@@ -49,8 +49,9 @@ class DefaultHabitColorTest {
         // android.graphics.Color.parseColor는 JVM 테스트에서 스텁이라 직접 파싱한다
         val rgb = HabitEntity.DEFAULT_THEME_COLOR_HEX.removePrefix("#").toLong(16)
         val fromHex = Color(0xFF000000L or rgb)
-        // 다크 primary는 샴페인골드(2026-12-02 기본 테마)라 데이터 기본 습관색과 같지 않다 — 라이트만 브랜드 오렌지
-        assertEquals(LightTokens.primary, fromHex)
+        // 습관색을 못 읽을 때의 대체 색은 테마와 무관하게 데이터 기본 습관색과 같다(앱 강조색으로 폴백하지 않는다)
+        assertEquals(HabitFallbackAccent, fromHex)
+        assertEquals(LightTokens.primary, fromHex) // 라이트 앱 강조색은 브랜드 오렌지 그대로
     }
 
     // parseHabitColorOr는 android.graphics.Color.parseColor에 의존하는데 JVM 단위 테스트에서는 스텁(항상 0, 예외 없음)이라
@@ -66,12 +67,18 @@ class DefaultHabitColorTest {
         assertEquals(Color(0xFFECEBE7), DarkTokens.textPrimary)
         assertEquals(Color(0xFFA4A39E), DarkTokens.textSecondary)
         assertEquals(Color(0xFF78787D), DarkTokens.textDisabled)
-        assertEquals(Color(0xFFD8C08E), DarkTokens.primary)
+        assertEquals(Color(0xFFD4D4D8), DarkTokens.primary)
     }
 
     @Test
-    fun primaryToken_isGoldDarkOrangeLight_andReadableOnItself() {
-        assertEquals(CharcoalGoldSets.selected.primary, DarkTokens.primary)
+    fun primaryToken_isNeutralDarkOrangeLight_andReadableOnItself() {
+        assertEquals(CharcoalSets.selected.primary, DarkTokens.primary)
+        assertEquals(DarkNeutralAccent, DarkTokens.primary)
+        // 다크 강조색은 색이 없다(R · G · B 차 ≤ 6/255) — 샴페인골드로 되돌리지 않는다
+        val p = DarkTokens.primary
+        val spread = maxOf(p.red, p.green, p.blue) - minOf(p.red, p.green, p.blue)
+        assertTrue("spread=$spread", spread <= 6f / 255f)
+        assertTrue(DarkTokens.primary != Color(0xFFD8C08E))
         assertEquals(HabitOrange, LightTokens.primary)
         for (tokens in listOf(DarkTokens, LightTokens)) {
             // 버튼 글자(onAccent) 대 primary 배경: AA 본문 기준 4.5:1

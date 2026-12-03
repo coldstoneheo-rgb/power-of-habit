@@ -149,7 +149,7 @@ class FirstRunJourneyTest {
         waitForText("아직 습관이 없습니다")
         rule.onNodeWithContentDescription("설정").performClick()
         waitForText("설정 및 동기화")
-        // 테마를 고른 적이 없으면 처음 값 = 다크(차콜 + 골드 기본 테마 · 2026-12-02) — 시스템이 라이트여도 스위치가 켜져 있다
+        // 테마를 고른 적이 없으면 처음 값 = 다크(차콜 기본 테마 · 2026-12-02) — 시스템이 라이트여도 스위치가 켜져 있다
         rule.onAllNodes(isToggleable()).onFirst().assertIsOn()
         rule.onNodeWithText("개인정보처리방침").performScrollTo().assertIsDisplayed().performClick()
         shot("05-settings")

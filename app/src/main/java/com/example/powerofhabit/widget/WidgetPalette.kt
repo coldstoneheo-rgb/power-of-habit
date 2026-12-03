@@ -56,7 +56,7 @@ class WidgetTones internal constructor(
 object WidgetPalette {
     val dark = WidgetTones(
         isDark = true,
-        // 85% bgBase(다크 = 차콜 + 골드 기본 벌). res 값(widget_colors · drawable-night 미리보기)과 같은지 WidgetPaletteTest가 확인
+        // 85% bgBase(다크 = 차콜 기본 벌). res 값(widget_colors · drawable-night 미리보기)과 같은지 WidgetPaletteTest가 확인
         background = Color((0xD9 shl 24) or (DarkTokens.bgBase.toArgb() and 0xFFFFFF)),
         ink = DarkTokens.textPrimary,
         inkMuted = DarkTokens.textSecondary,
