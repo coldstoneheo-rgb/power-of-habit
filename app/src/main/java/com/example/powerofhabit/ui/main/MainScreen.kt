@@ -905,7 +905,8 @@ private fun HabitRow(
 }
 
 /**
- * 홈 위젯 바탕 불투명도(전역 1개 · 6단계). 끌기를 놓을 때 한 번만 저장 · 위젯 다시 그리기.
+ * 홈 위젯 «기본» 바탕 불투명도(6단계) — 위젯 설정에서 따로 정하지 않은 위젯과 새로 놓는 위젯의 첫 값(12-03 덧붙임 3).
+ * 끌기를 놓을 때 한 번만 저장 · 위젯 다시 그리기.
  * 바탕만 바뀌고 글자 · 표시는 그대로다(widget/WidgetOpacity).
  */
 @Composable
@@ -921,7 +922,7 @@ private fun WidgetOpacitySetting(level: Int, onChange: (Int) -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "위젯 바탕 불투명도",
+                text = "위젯 기본 불투명도",
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
@@ -942,7 +943,7 @@ private fun WidgetOpacitySetting(level: Int, onChange: (Int) -> Unit) {
             modifier = Modifier.semantics { contentDescription = "위젯 바탕 불투명도" }
         )
         Text(
-            text = "모든 홈 위젯의 바탕에 함께 적용됩니다. 글자와 표시는 그대로입니다.",
+            text = "따로 정하지 않은 위젯에 적용됩니다. 위젯마다 바꾸려면 위젯을 길게 눌러 «설정»을 여세요.",
             color = HabitTheme.colors.textSecondary,
             fontSize = 12.sp,
             lineHeight = 16.sp

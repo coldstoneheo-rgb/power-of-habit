@@ -65,13 +65,15 @@ class CalendarGlanceWidget : GlanceAppWidget() {
         val repo = context.widgetRepository()
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         provideContent {
-            val habitId = currentState(HabitWidgets.HABIT_ID)
-            val data by remember(habitId) { calendarData(repo, habitId) }.collectAsState(initial = null)
-            val loaded = data
-            if (loaded == null) {
-                Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
-            } else {
-                CalendarContent(loaded.habit, loaded.month, loaded.grid, loaded.today, appWidgetId)
+            ProvideWidgetStyle {
+                val habitId = currentState(HabitWidgets.HABIT_ID)
+                val data by remember(habitId) { calendarData(repo, habitId) }.collectAsState(initial = null)
+                val loaded = data
+                if (loaded == null) {
+                    Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
+                } else {
+                    CalendarContent(loaded.habit, loaded.month, loaded.grid, loaded.today, appWidgetId)
+                }
             }
         }
     }
@@ -123,7 +125,7 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
         return
     }
 
-    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor)
+    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor, LocalWidgetStyle.current.mode)
     Column(modifier = base.clickable(actionStartActivity(HabitWidgets.openHabitIntent(context, habit.habitId)))) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -165,6 +167,7 @@ private fun CalendarContent(habit: HabitEntity?, month: YearMonth, grid: List<Li
 }
 
 /** status = RecordOutcome 이름. 성공 큰 습관색 / 기준미달 중간 어두운 습관색 / 미수행(기록 있음) 작은 적색 / 건너뜀 작은 회색 / 기록 없음 희미 */
+@Composable
 private fun dotStyle(status: String?, accent: Color): Pair<ColorProvider, Dp> = when (status) {
     "SUCCESS" -> HabitWidgets.Colors.accent(accent) to 9.dp
     "PARTIAL" -> HabitWidgets.Colors.partial(accent) to 7.dp

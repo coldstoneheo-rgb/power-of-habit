@@ -65,12 +65,14 @@ class TodayListGlanceWidget : GlanceAppWidget() {
         val repo = context.widgetRepository()
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         provideContent {
-            val data by remember { todayData(repo) }.collectAsState(initial = null)
-            val loaded = data
-            if (loaded == null) {
-                Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
-            } else {
-                TodayListContent(loaded, appWidgetId)
+            ProvideWidgetStyle {
+                val data by remember { todayData(repo) }.collectAsState(initial = null)
+                val loaded = data
+                if (loaded == null) {
+                    Box(modifier = HabitWidgets.backgroundModifier(context, GlanceModifier.fillMaxSize())) {}
+                } else {
+                    TodayListContent(loaded, appWidgetId)
+                }
             }
         }
     }
@@ -151,7 +153,7 @@ private fun TodayListContent(day: TodayListModel.Day, appWidgetId: Int) {
 @Composable
 private fun TodayRow(context: Context, row: TodayListModel.Row, renderedDate: String, appWidgetId: Int) {
     val habit = row.habit
-    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor)
+    val accent = HabitWidgets.parseThemeColor(context, habit.themeColor, LocalWidgetStyle.current.mode)
     val action = if (row.isValue) {
         actionStartActivity(HabitWidgets.valueInputIntent(context, habit.habitId, renderedDate, appWidgetId))
     } else {
