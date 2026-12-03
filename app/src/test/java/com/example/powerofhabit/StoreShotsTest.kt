@@ -101,7 +101,7 @@ class StoreShotsTest {
             rule.onAllNodesWithText("책 10쪽").onFirst().performClick()
             waitForIcon("수정")
             shot(scenario, "2-detail-score")
-            rule.onNodeWithText("연간 빈도 매트릭스").performScrollTo()
+            rule.onNodeWithText("년 빈도", substring = true).performScrollTo()
             shot(scenario, "3-detail-history")
             rule.onNodeWithContentDescription("수정").performScrollTo().performClick() // 위쪽 막대도 함께 스크롤된다
             waitFor("습관 수정하기")

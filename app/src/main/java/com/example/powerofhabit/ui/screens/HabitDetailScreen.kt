@@ -183,34 +183,9 @@ private fun HabitDetailContent(
     }
     
     // 5) Heatmap calculation
-    val heatmapFrequencies = remember(records, habit) {
-        val today = LocalDate.now()
-        val oneYearAgo = today.minusWeeks(51).with(java.time.DayOfWeek.SUNDAY)
-        val matrix = List(7) { MutableList(52) { 0 } }
-        records.forEach { record ->
-            try {
-                val date = LocalDate.parse(record.date)
-                if (!date.isBefore(oneYearAgo) && !date.isAfter(today)) {
-                    val daysBetween = java.time.temporal.ChronoUnit.DAYS.between(oneYearAgo, date).toInt()
-                    if (daysBetween >= 0) {
-                        val week = daysBetween / 7
-                        val dayOfWeek = date.dayOfWeek.value % 7
-                        if (week in 0..51 && dayOfWeek in 0..6) {
-                            // 캘린더·위젯과 같은 판정(RecordOutcomes)을 쓴다: 성공 10 / 기준미달 6 / 건너뜀 3 / 미수행 0
-                            matrix[dayOfWeek][week] = when (RecordOutcomes.of(habit.habitType, record.status, record.inputValue, habit.targetValue, habit.targetType)) {
-                                com.example.powerofhabit.domain.RecordOutcome.SUCCESS -> 10
-                                com.example.powerofhabit.domain.RecordOutcome.PARTIAL -> 6
-                                com.example.powerofhabit.domain.RecordOutcome.SKIPPED -> 3
-                                com.example.powerofhabit.domain.RecordOutcome.NONE -> 0
-                            }
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore parsing errors
-            }
-        }
-        matrix
+    // «연간 빈도»: 그 해 1 ~ 12월 × 요일 — 홈 위젯 «빈도»와 같은 집계(StatsWidgetModel.frequencyFrom) · 같은 색 단계(HeatmapRamp)
+    val heatmapYear = remember(records, habit, today) { // today를 키에 넣어 해가 바뀌면 새 해 표로
+        com.example.powerofhabit.widget.StatsWidgetModel.frequencyYear(habit, records, today.year, today)
     }
     
     Column(
@@ -541,10 +516,13 @@ private fun HabitDetailContent(
             }
             
             // 6. Heatmap Frequencies
-            CardSection(accent = themeColor, title = "연간 빈도 매트릭스") {
+            CardSection(accent = themeColor, title = "${today.year}년 빈도") {
                 HeatmapWidget(
-                    frequencies = heatmapFrequencies,
-                    themeColor = themeColor
+                    counts = heatmapYear.counts,
+                    monthLabels = heatmapYear.monthLabels,
+                    themeColor = themeColor,
+                    background = HabitTheme.colors.bgLayer2,
+                    summary = "${today.year}년 요일별 해낸 날 ${heatmapYear.counts.sumOf { it.sum() }}일"
                 )
             }
 
