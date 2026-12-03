@@ -11,6 +11,23 @@
 ```yaml
 date: 2026-12-03
 project: power-of-habit
+agent: claude-code (LC TASK-2026-1203 113 업로드 · 스토어 그림)
+summary: 서명본 113을 비공개 Alpha에 올려 출시됐고, 새 대표 그림(금 고리 + 캘리 B)과 아이콘 512를 AI 라벨과 함께 등록정보 초안에 저장했다(검토 전송은 사용자 확인 대기)
+status: on_track
+progress: "제출 활동 6 · 12-03 12:50 Alpha 113 출시됨 · 110 출시됨(제출 5) · 대표 그림 검사 3종 0 · 옵트인 3일/12명 · effort PR #79 머지 e5e6f54"
+changes: ["이 PR(REPORT · LISTING §6·7·11 · OPTIN 장부 · scripts/make-feature-graphic.py · make-feature-calli.py · scout.md 1줄)", "#79(effort 설정)"]
+next: 스토어 등록정보 검토 전송(사용자 확인) · «빈도» 잔디맵 PR 시험 · 캡처
+blockers: 없음(검토 전송은 [ASK] 대기)
+learning_need: PIL에서 알파를 곱한 데이터를 'RGBA'로 크기 조절하면 가장자리 색이 커진다 — 'RGBa' 모드로 넘길 것
+```
+## 의미
+테스터 12명이 새 아이콘과 앱 안 업데이트 띠를 처음 받는 판이 나갔고, 공개 전 스토어 얼굴(아이콘 · 대표 그림)이 앱과 같은 차콜 + 금으로 맞춰졌다.
+
+---
+
+```yaml
+date: 2026-12-03
+project: power-of-habit
 agent: claude-code (LC TASK-2026-1203 아이콘 · 잔디맵 설계)
 summary: 확정 아이콘(넓은 금띠) — 원본에서 고리 · 체크만 떼어 adaptive 전경 · 바탕 · 단색 · 옛 아이콘 · 스토어 512를 만들고, «습관 빈도» 잔디맵 설계 1쪽(구현 0)을 썼다
 status: on_track
