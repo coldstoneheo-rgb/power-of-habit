@@ -79,8 +79,17 @@ data class HabitColorTokens(
     fun partialAccent(accent: Color, background: Color = bgBase): Color =
         accentForText(lerp(accent, textSecondary, PARTIAL_MIX), background)
 
-    /** 액센트로 채운 면 위의 글자/아이콘 색. 액센트 명도에 따라 어두운/밝은 잉크를 고른다. */
-    fun onAccent(accent: Color): Color = if (accent.luminance() > 0.4f) Color(0xFF1C1C1E) else Color(0xFFF2F2F7)
+    /**
+     * 액센트로 채운 면(상세 머리띠 · 상태 칩 · 단추 · 위젯 체크 타일 · 달력 성공 칸) 위의 글자/아이콘 색.
+     * 두 잉크(어두운 `#1C1C1E` · 밝은 `#F2F2F7`) 중 **대비가 큰 쪽**을 고르고, 그래도 4.5:1 미만이면 순수 검정/흰색 중 큰 쪽
+     * (두 극단 중 큰 쪽은 어떤 색 위에서도 4.58:1 이상 — 수학적 하한). 2026-12-04 LC 결정: 옛 «휘도 0.4» 한 줄 규칙은
+     * 중간 밝기 습관색(예: `#4DB6AC`) 위에서 밝은 잉크를 골라 2.2:1까지 떨어졌다. 37색 중 19색의 원색 면 글자가 밝은 → 어두운 잉크로 바뀐다.
+     */
+    fun onAccent(accent: Color): Color {
+        val best = if (contrastRatio(INK_DARK, accent) >= contrastRatio(INK_LIGHT, accent)) INK_DARK else INK_LIGHT
+        if (contrastRatio(best, accent) >= 4.5f) return best
+        return if (contrastRatio(Color.Black, accent) >= contrastRatio(Color.White, accent)) Color.Black else Color.White
+    }
 
     /**
      * 바탕(bgBase) 위에 액센트 글자를 쓸 때 4.5:1(AA)이 될 때까지 다크는 밝게, 라이트는 어둡게 당긴다.
@@ -185,6 +194,10 @@ data class HabitColorTokens(
     companion object {
         /** 기준미달 색을 만들 때 text.secondary 쪽으로 당기는 비율. */
         const val PARTIAL_MIX = 0.6f
+
+        /** 습관색 면 위 잉크(어두운 · 밝은). */
+        val INK_DARK = Color(0xFF1C1C1E)
+        val INK_LIGHT = Color(0xFFF2F2F7)
 
         /** 비글자 표시(선 · 점 · 아이콘 · 조작 요소)의 최소 대비 — WCAG 1.4.11. */
         const val MARK_MIN = 3.0f

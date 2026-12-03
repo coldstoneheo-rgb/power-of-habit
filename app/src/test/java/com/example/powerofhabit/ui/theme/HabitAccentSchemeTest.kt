@@ -12,6 +12,7 @@ import kotlin.random.Random
  * 샴페인골드는 앱 강조색이 아니라 습관 색 팔레트의 한 색이다.
  */
 class HabitAccentSchemeTest {
+    private val HabitEntityDefault = "#FF9800"
     private val themes = listOf(DarkTokens, LightTokens)
 
     @Test
@@ -73,6 +74,23 @@ class HabitAccentSchemeTest {
         // 밤 바탕 · 카드에서 보정되는 색은 클래식 블루 하나
         val changed = PremiumMatteColors.filter { (_, c) -> DarkTokens.markColor(c, DarkTokens.bgLayer2) != c }.map { it.first }
         assertEquals(listOf("#3F51B5"), changed)
+    }
+
+    /** LC 결정 2026-12-04(㉤3): 습관색 면 위 글자는 37색 · 낮밤 모두 4.5:1 이상 — 원색 면(타일 · 머리띠)과 M3 primary 면(단추) 둘 다. */
+    @Test
+    fun onAccent_isReadable_onEveryHabitColorSurface() {
+        for ((hex, c) in PremiumMatteColors + (HabitEntityDefault to HabitOrange)) {
+            val surfaces = listOf(c, DarkTokens.accentScheme(DarkTokens.toColorScheme(), c).primary, LightTokens.accentScheme(LightTokens.toColorScheme(), c).primary)
+            for (s in surfaces) {
+                for (t in listOf(DarkTokens, LightTokens)) {
+                    val r = HabitColorTokens.contrastRatio(t.onAccent(s), s)
+                    assertTrue("$hex on $s ratio=$r", r >= 4.5f)
+                }
+            }
+        }
+        // 대비가 큰 쪽을 고른다: 핫핑크 계열 원색 면은 어두운 잉크
+        assertEquals(HabitColorTokens.INK_DARK, DarkTokens.onAccent(Color(0xFFF06292)))
+        assertEquals(HabitColorTokens.INK_LIGHT, DarkTokens.onAccent(Color(0xFF3F51B5)))
     }
 
     @Test
