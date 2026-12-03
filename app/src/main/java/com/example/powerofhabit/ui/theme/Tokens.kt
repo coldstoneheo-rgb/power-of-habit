@@ -97,6 +97,23 @@ data class HabitColorTokens(
         return c
     }
 
+    /**
+     * 습관색 «선 · 점 · 체크 표시 · 조작 요소»(글자 아님 · 면 아님)의 밤 보정: 다크에서 [background] 위 3.0:1(WCAG 비글자 대비)이 될 때까지
+     * 흰색 쪽으로 12%씩 당긴다. 라이트는 원색 그대로(2026-12-02 «라이트 테마는 바꾸지 않는다»). 막대 · 달력 칸 · 타일 같은 **면에는 쓰지 않는다**.
+     * 2026-12-04 LC 결정: 밤 3.0 미만 습관색(`#3F51B5` 2.61)은 팔레트에서 빼지 않고 이 보정으로 푼다 — 이미 그 색을 쓰는 습관도 함께 고쳐진다.
+     * 팔레트 37색 중 밤 바탕 · 카드 위에서 실제로 바뀌는 색은 `#3F51B5` 하나(→ 약 `#5267BF`)다.
+     */
+    fun markColor(accent: Color, background: Color = bgBase): Color {
+        if (!isDark) return accent
+        var c = accent
+        var i = 0
+        while (contrastRatio(c, background) < MARK_MIN && i < 12) {
+            c = lerp(c, Color.White, 0.12f)
+            i++
+        }
+        return c
+    }
+
     /** M3 colorScheme. surfaceContainer* 계열까지 톤 계단에 매핑해 기본 컴포넌트가 팔레트 밖 회색을 쓰지 않게 한다. */
     fun toColorScheme(): ColorScheme {
         val base = if (isDark) darkColorScheme() else lightColorScheme()
@@ -168,6 +185,9 @@ data class HabitColorTokens(
     companion object {
         /** 기준미달 색을 만들 때 text.secondary 쪽으로 당기는 비율. */
         const val PARTIAL_MIX = 0.6f
+
+        /** 비글자 표시(선 · 점 · 아이콘 · 조작 요소)의 최소 대비 — WCAG 1.4.11. */
+        const val MARK_MIN = 3.0f
 
         /** WCAG 대비비. 알파가 있는 색은 배경 위에 합성해 계산한다. */
         fun contrastRatio(fg: Color, bg: Color): Float {

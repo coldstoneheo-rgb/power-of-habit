@@ -42,8 +42,12 @@ class WidgetTones internal constructor(
     /** 대비를 잴 때 쓰는 가장 나쁜 경우의 바탕(반투명 바탕을 반대색 배경화면 위에 합성). */
     val worstBackdrop: Color get() = background.compositeOver(if (isDark) Color.White else Color.Black)
 
-    /** 습관색 글자 · 완료 표시 · 달력 성공 점. 밤은 원색(지금 모습), 낮은 옅은 바탕에서 4.5:1로 보정. */
-    fun accent(accent: Color): Color = if (isDark) accent else tokens.accentForText(accent, worstBackdrop)
+    /**
+     * 습관색 글자 · 완료 표시 · 달력 성공 점(선 · 점 · 글자 — 면 아님). 낮은 옅은 바탕에서 4.5:1로 보정.
+     * 밤은 위젯 기본 바탕(다크 bgBase) 위 3.0:1 보정([HabitColorTokens.markColor] · 2026-12-04) — 실제로 바뀌는 색은 `#3F51B5` 하나.
+     * 막대 · 이력 칸은 [HabitWidgets.Colors.face](밤 원색) · 체크 타일은 [HabitWidgets.Colors.fill](원색)을 쓴다.
+     */
+    fun accent(accent: Color): Color = if (isDark) tokens.markColor(accent, tokens.bgBase) else tokens.accentForText(accent, worstBackdrop)
 
     /** 기준미달 수행: 앱과 같은 함수. 밤은 지금과 같이 다크 토큰 기본 바탕 기준. */
     fun partial(accent: Color): Color =

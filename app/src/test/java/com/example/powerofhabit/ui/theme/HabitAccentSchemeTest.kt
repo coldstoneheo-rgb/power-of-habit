@@ -56,6 +56,25 @@ class HabitAccentSchemeTest {
         assertTrue(ChampagneGoldHex in picks)
     }
 
+    /** LC 결정 2026-12-04: 밤 3.0 미만 색(#3F51B5)은 빼지 않고 선 · 점 · 조작 요소만 보정. 라이트 · 면은 그대로. */
+    @Test
+    fun markColor_liftsOnlyLowContrastColors_atNight_andLeavesLightAlone() {
+        for ((hex, c) in PremiumMatteColors) {
+            for (bg in listOf(DarkTokens.bgBase, DarkTokens.bgLayer2)) {
+                val m = DarkTokens.markColor(c, bg)
+                assertTrue("$hex", HabitColorTokens.contrastRatio(m, bg) >= HabitColorTokens.MARK_MIN)
+                if (HabitColorTokens.contrastRatio(c, bg) >= HabitColorTokens.MARK_MIN) assertEquals(hex, c, m)
+            }
+            assertEquals("라이트는 원색", c, LightTokens.markColor(c))
+        }
+        val blue = Color(0xFF3F51B5)
+        assertTrue(HabitColorTokens.contrastRatio(blue, DarkTokens.bgBase) < 3f) // 2.61
+        assertNotEquals(blue, DarkTokens.markColor(blue))
+        // 밤 바탕 · 카드에서 보정되는 색은 클래식 블루 하나
+        val changed = PremiumMatteColors.filter { (_, c) -> DarkTokens.markColor(c, DarkTokens.bgLayer2) != c }.map { it.first }
+        assertEquals(listOf("#3F51B5"), changed)
+    }
+
     @Test
     fun darkAppAccent_isNotChampagneGold_andFallbackIsHabitDefault() {
         assertNotEquals(Color(0xFFD8C08E), DarkTokens.primary)

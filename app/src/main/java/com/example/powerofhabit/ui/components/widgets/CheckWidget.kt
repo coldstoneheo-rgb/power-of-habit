@@ -134,7 +134,7 @@ fun CheckWidget(
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = "완료",
-                    tint = themeColor,
+                    tint = HabitTheme.colors.markColor(themeColor), // 체크 표시 = 선 → 밤 3.0:1 보정
                     modifier = Modifier.size(16.dp)
                 )
             } else if (isSkipped) {
@@ -168,7 +168,7 @@ fun CheckWidget(
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = themeColor,
+                tint = HabitTheme.colors.markColor(themeColor),
                 modifier = Modifier
                     .size(24.dp)
                     .scale(animScale.value)

@@ -236,9 +236,13 @@ object HabitWidgets {
         val fail: ColorProvider @Composable get() = pick(WidgetPalette.light.fail, WidgetPalette.dark.fail)
         val dotEmpty: ColorProvider @Composable get() = pick(WidgetPalette.light.dotEmpty, WidgetPalette.dark.dotEmpty)
 
-        /** 습관색 글자 · 완료 표시 · 성공 점(낮은 옅은 바탕 대비 보정, 밤은 원색). */
+        /** 습관색 글자 · 완료 표시 · 성공 점 · 고리(낮 = 옅은 바탕 4.5:1 보정 · 밤 = 3.0:1 보정 — [WidgetPalette.accent]). */
         @Composable
         fun accent(accent: Color): ColorProvider = pick(WidgetPalette.light.accent(accent), WidgetPalette.dark.accent(accent))
+
+        /** 습관색 «면»(진행 막대 · 이력 칸): 낮은 지금처럼 보정색, 밤은 원색 — 밤 보정은 면에 걸지 않는다(2026-12-04 LC 결정). */
+        @Composable
+        fun face(accent: Color): ColorProvider = pick(WidgetPalette.light.accent(accent), accent)
 
         /** 기준미달 수행: 앱과 완전히 같은 함수(테마별 토큰). */
         @Composable
