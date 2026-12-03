@@ -10,6 +10,8 @@
 - [x] 2 다크 습관 밖 강조색 = 중립 `#D4D4D8` · 대비 — §2 (코드 쓰기 완료 · 실행 확인은 아침)
 - [x] 3 팔레트에 샴페인골드 · 무작위 배정 · 대비 표 — §3 (코드 쓰기 완료 · 실행 확인은 아침)
 - [x] 4 위젯 습관색 · «연속 위젯» 규칙 확인 — §4
+- [x] LC 보강 1(㉤3 `onAccent`) A · B · C — §3-b (코드 쓰기 · 실행은 아침)
+- [x] LC 보강 2 «사용자가 정할 것» ① ~ ③(+④) — 구현 0
 - [ ] 5 에뮬레이터 캡처 — 아침 `[HEAVY?]` 뒤 (§N4)
 - [x] 6 DESIGN_GUIDE · Tokens.kt 주석 — 커밋 2ad9be3
 - [ ] 7 가벼움 — 의존성 0 · 권한 0(`git diff origin/main -- app/build.gradle.kts app/src/main/AndroidManifest.xml` = 0줄) · 설정 항목 0(SettingsManager는 주석 1줄만) · APK 크기 앞뒤는 아침(B1 · B2)
@@ -244,6 +246,90 @@
 - **낮(라이트) 3.0 미만 = 28색**: 팔레트가 «무광 파스텔» 계열이라 흰 바탕 원색으로는 대부분 미달. 글자로 쓰는 자리는 이미 `accentForText`가 4.5:1까지 어둡게 당기고(이번 `accentScheme`의 primary도 같은 보정 — 시뮬레이션 최저 4.54), 위젯은 `WidgetPalette.light.accent`가 보정한다(`WidgetPaletteTest`). 원색이 그대로 나가는 것은 면 채움 · 점 · 고리뿐. 안: 그대로 둔다(라이트는 기본 테마가 아니고, 바꾸면 기존 습관 색이 달라 보인다). 색별로 빼는 안은 내지 않는다.
 - 새로 찾은 것(고치지 않음): `onAccent`는 휘도 0.4를 기준으로 잉크를 고르는데, 밤에 `accentForText`로 밝힌 중간 밝기 색(예: `#4DB6AC` · `#B5A642` · `#90A4AE`) 위에서는 밝은 잉크가 골라져 **2.2 ~ 2.5:1**(Oklab 시뮬레이션). 이번 PR에서 채움 버튼은 습관 화면에 거의 없어 드러나는 곳이 적다. «두 잉크 중 대비가 큰 쪽» 규칙으로 바꾸면 최저 ≈ 3.9가 되지만 위젯 체크 타일 글자색(흰 → 검정)까지 바뀌어 레퍼런스 모습과 달라지므로 **다음 발주 후보**로만 적는다.
 
+## 3-b. 습관색 면 위 글자(`onAccent`) — LC 보강 1(㉤3을 이번 PR에)
+
+규칙(커밋 b66b79a): 두 잉크 `#1C1C1E` · `#F2F2F7` 중 **대비가 큰 쪽**, 그래도 4.5 미만이면 순수 `#000000` / `#FFFFFF` 중 큰 쪽(두 극단 중 큰 쪽은 어떤 색 위에서도 ≥ 4.58 — 수학적 하한). 쓰는 자리: 상세 머리띠 글자 · 아이콘, 기록 수정 상태 칩, M3 채운 단추(`onPrimary`), 달력 성공 칸 숫자, 위젯 체크 타일 글자 · 고리, 위젯 달력 성공 칸.
+
+**A) 37색 + 기본 오렌지 — 면 위 글자 대비(전 → 후 · 바뀐 칸만 화살표)** · 최저: 전 **2.19** → 후 **4.51**(Oklab 시뮬레이션 · 시험 `HabitAccentSchemeTest.onAccent_isReadable_onEveryHabitColorSurface`가 ≥ 4.5를 37색 × 원색/밤 primary/낮 primary로 고정). 큰 글자 · 아이콘 기준 3.0도 자동 충족.
+
+|습관색|원색 면(위젯 타일 · 머리띠 · 상태 칩)|밤 M3 primary 면(단추)|낮 M3 primary 면|
+|---|---|---|---|
+|`#E57373` Matte Red|F2F2F7 2.68 → 1C1C1E 5.70|#E57373 · F2F2F7 2.68 → 1C1C1E 5.70|#A35050 · F2F2F7 4.95|
+|`#F06292` Matte Rose|F2F2F7 2.74 → 1C1C1E 5.56|#F06292 · F2F2F7 2.74 → 1C1C1E 5.56|#AB4366 · F2F2F7 5.05|
+|`#BA68C8` Matte Purple|F2F2F7 3.19 → 1C1C1E 4.78|#BA68C8 · F2F2F7 3.19 → 1C1C1E 4.78|#83488D · F2F2F7 5.74|
+|`#9575CD` Matte Deep Purple|F2F2F7 3.30 → 1C1C1E 4.62|#9575CD · F2F2F7 3.30 → 1C1C1E 4.62|#7D62AD · F2F2F7 4.47 → FFFFFF 4.99|
+|`#7986CB` Matte Indigo|F2F2F7 3.09 → 1C1C1E 4.93|#7986CB · F2F2F7 3.09 → 1C1C1E 4.93|#545E90 · F2F2F7 5.60|
+|`#64B5F6` Matte Blue|1C1C1E 7.68|#64B5F6 · 1C1C1E 7.68|#396B93 · F2F2F7 5.11|
+|`#4FC3F7` Matte Light Blue|1C1C1E 8.49|#4FC3F7 · 1C1C1E 8.49|#2C7394 · F2F2F7 4.70|
+|`#4DD0E1` Matte Cyan|1C1C1E 9.26|#4DD0E1 · 1C1C1E 9.26|#226770 · F2F2F7 5.79|
+|`#4DB6AC` Matte Teal|F2F2F7 2.19 → 1C1C1E 6.97|#4DB6AC · F2F2F7 2.19 → 1C1C1E 6.97|#2A6B65 · F2F2F7 5.53|
+|`#81C784` Matte Green|1C1C1E 8.46|#81C784 · 1C1C1E 8.46|#4B764C · F2F2F7 4.72|
+|`#AED581` Matte Light Green|1C1C1E 10.24|#AED581 · 1C1C1E 10.24|#556A3D · F2F2F7 5.36|
+|`#DCE775` Matte Lime|1C1C1E 12.75|#DCE775 · 1C1C1E 12.75|#6D7337 · F2F2F7 4.51|
+|`#FFF176` Matte Yellow|1C1C1E 14.66|#FFF176 · 1C1C1E 14.66|#6B652D · F2F2F7 5.36|
+|`#FFD54F` Matte Amber|1C1C1E 12.06|#FFD54F · 1C1C1E 12.06|#806A23 · F2F2F7 4.71|
+|`#FFB74D` Matte Orange|1C1C1E 9.83|#FFB74D · 1C1C1E 9.83|#805A22 · F2F2F7 5.53|
+|`#FF8A65` Matte Deep Orange|1C1C1E 7.35|#FF8A65 · 1C1C1E 7.35|#995039 · F2F2F7 5.29|
+|`#A1887F` Matte Brown|F2F2F7 2.97 → 1C1C1E 5.14|#A1887F · F2F2F7 2.97 → 1C1C1E 5.14|#715F58 · F2F2F7 5.41|
+|`#E0E0E0` Matte Silver Grey|1C1C1E 12.89|#E0E0E0 · 1C1C1E 12.89|#707070 · F2F2F7 4.46 → FFFFFF 4.98|
+|`#90A4AE` Matte Blue Grey|F2F2F7 2.32 → 1C1C1E 6.57|#90A4AE · F2F2F7 2.32 → 1C1C1E 6.57|#546066 · F2F2F7 5.79|
+|`#C2B280` Matte Sand|1C1C1E 8.08|#C2B280 · 1C1C1E 8.08|#73694A · F2F2F7 4.90|
+|`#8E9F80` Matte Sage|F2F2F7 2.54 → 1C1C1E 6.01|#8E9F80 · F2F2F7 2.54 → 1C1C1E 6.01|#637059 · F2F2F7 4.73|
+|`#CD7F32` Matte Bronze|F2F2F7 2.82 → 1C1C1E 5.41|#CD7F32 · F2F2F7 2.82 → 1C1C1E 5.41|#915820 · F2F2F7 5.17|
+|`#B5A642` Matte Brass|F2F2F7 2.21 → 1C1C1E 6.89|#B5A642 · F2F2F7 2.21 → 1C1C1E 6.89|#6B6124 · F2F2F7 5.58|
+|`#B87333` Matte Copper|F2F2F7 3.40 → 000000 5.54|#B87333 · F2F2F7 3.40 → 000000 5.54|#9B6029 · F2F2F7 4.60|
+|`#D4AF37` Matte Gold|1C1C1E 8.09|#D4AF37 · 1C1C1E 8.09|#7E671D · F2F2F7 4.90|
+|`#808000` Matte Olive|F2F2F7 3.76 → 000000 5.01|#8E8F36 · F2F2F7 3.07 → 1C1C1E 4.96|#6B6B00 · F2F2F7 5.05|
+|`#3F51B5` Matte Classic Blue|F2F2F7 6.16|#7689D0 · F2F2F7 3.01 → 1C1C1E 5.07|#3F51B5 · F2F2F7 6.16|
+|`#E040FB` Matte Neon Purple|F2F2F7 2.99 → 1C1C1E 5.10|#E040FB · F2F2F7 2.99 → 1C1C1E 5.10|#9F2BB3 · F2F2F7 5.44|
+|`#00E676` Matte Neon Green|1C1C1E 10.19|#00E676 · 1C1C1E 10.19|#007338 · F2F2F7 5.38|
+|`#26A69A` Matte Persian Green|F2F2F7 2.69 → 1C1C1E 5.67|#26A69A · F2F2F7 2.69 → 1C1C1E 5.67|#18756C · F2F2F7 4.97|
+|`#FF7043` Matte Coral|F2F2F7 2.46 → 1C1C1E 6.20|#FF7043 · F2F2F7 2.46 → 1C1C1E 6.20|#B54E2D · F2F2F7 4.60|
+|`#A7FFEB` Matte Mint|1C1C1E 14.70|#A7FFEB · 1C1C1E 14.70|#436B62 · F2F2F7 5.35|
+|`#9E9D24` Matte Mustard Yellow|F2F2F7 2.58 → 1C1C1E 5.92|#9E9D24 · F2F2F7 2.58 → 1C1C1E 5.92|#6F6E16 · F2F2F7 4.79|
+|`#00BCD4` Matte Ocean Blue|1C1C1E 7.41|#00BCD4 · 1C1C1E 7.41|#006F7E · F2F2F7 5.26|
+|`#009688` Matte Forest Teal|F2F2F7 3.29 → 1C1C1E 4.63|#009688 · F2F2F7 3.29 → 1C1C1E 4.63|#007E72 · F2F2F7 4.46 → FFFFFF 4.98|
+|`#8D6E63` Matte Cocoa Brown|F2F2F7 4.14 → FFFFFF 4.62|#9A7E74 · F2F2F7 3.34 → 1C1C1E 4.57|#765C52 · F2F2F7 5.51|
+|`#D8C08E` Champagne Gold|1C1C1E 9.60|#D8C08E · 1C1C1E 9.60|#6B5F44 · F2F2F7 5.63|
+
+**B) 위젯 체크 타일(원색 면) 글자색이 바뀌는 색 = 19색** — 레퍼런스 앱(진한 Material 600 ~ 800 팔레트 + 흰 글자)과 달리 우리 팔레트가 무광 파스텔이라, 흰 글자를 지키면 읽히지 않는다.
+
+|습관색|전 잉크 · 대비|후 잉크 · 대비|
+|---|---|---|
+|`#E57373` Matte Red|`#F2F2F7` 2.68|`#1C1C1E` 5.70|
+|`#F06292` Matte Rose|`#F2F2F7` 2.74|`#1C1C1E` 5.56|
+|`#BA68C8` Matte Purple|`#F2F2F7` 3.19|`#1C1C1E` 4.78|
+|`#9575CD` Matte Deep Purple|`#F2F2F7` 3.30|`#1C1C1E` 4.62|
+|`#7986CB` Matte Indigo|`#F2F2F7` 3.09|`#1C1C1E` 4.93|
+|`#4DB6AC` Matte Teal|`#F2F2F7` 2.19|`#1C1C1E` 6.97|
+|`#A1887F` Matte Brown|`#F2F2F7` 2.97|`#1C1C1E` 5.14|
+|`#90A4AE` Matte Blue Grey|`#F2F2F7` 2.32|`#1C1C1E` 6.57|
+|`#8E9F80` Matte Sage|`#F2F2F7` 2.54|`#1C1C1E` 6.01|
+|`#CD7F32` Matte Bronze|`#F2F2F7` 2.82|`#1C1C1E` 5.41|
+|`#B5A642` Matte Brass|`#F2F2F7` 2.21|`#1C1C1E` 6.89|
+|`#B87333` Matte Copper|`#F2F2F7` 3.40|`#000000` 5.54|
+|`#808000` Matte Olive|`#F2F2F7` 3.76|`#000000` 5.01|
+|`#E040FB` Matte Neon Purple|`#F2F2F7` 2.99|`#1C1C1E` 5.10|
+|`#26A69A` Matte Persian Green|`#F2F2F7` 2.69|`#1C1C1E` 5.67|
+|`#FF7043` Matte Coral|`#F2F2F7` 2.46|`#1C1C1E` 6.20|
+|`#9E9D24` Matte Mustard Yellow|`#F2F2F7` 2.58|`#1C1C1E` 5.92|
+|`#009688` Matte Forest Teal|`#F2F2F7` 3.29|`#1C1C1E` 4.63|
+|`#8D6E63` Matte Cocoa Brown|`#F2F2F7` 4.14|`#FFFFFF` 4.62|
+
+- 보이는 변화가 크다: 사용자 예시 «핫핑크»(Matte Rose `#F06292`) 타일 · 머리띠 글자가 흰 → 거의 검정으로 바뀐다. 코드 범위는 함수 1개라 반박하지 않고 넣었지만, **별도 커밋(되돌리기 1줄)**으로 두고 아침 캡처를 사용자가 본 뒤 유지 · 되돌리기를 고르게 한다(«사용자가 정할 것» ④).
+- 순수 검정 · 흰 잉크로 가는 색 3개(`#B87333` · `#808000` → 검정 · `#8D6E63` → 흰): «순수 검정 0»은 바탕 원칙이라 면 위 잉크에는 적용하지 않았다.
+
+**C) 아침 캡처 더함**: C2에 Matte Teal `#4DB6AC`(전 2.19 · 가장 낮던 색) 습관을 하나 더 → 그 색의 위젯 체크 타일(완료 상태) · 상세 머리띠 · 기록 수정 대화 상자의 선택된 상태 칩(채운 면)을 찍는다. 핫핑크 타일도 같이.
+
+## 사용자가 정할 것(LC 보강 2 · 구현 0)
+
+| # | 안 | 바뀌는 것 | 근거 수치 |
+|---|---|---|---|
+| ① ㉤1 색 고르기 목록 줄이기 | **안 1: 37 → 36** — Matte Light Blue `#4FC3F7` 빼기(가장 가까운 Matte Blue `#64B5F6`와 Oklab 거리 3.9 — 팔레트에서 가장 가까운 쌍). 6열이 6줄로 맞는다. **안 2: 37 → 30** — 차례로 가장 가까운 쌍에서 1개씩 7개: Light Blue `#4FC3F7`(↔ Blue 3.9) · Brass `#B5A642`(↔ Mustard `#9E9D24` 4.9) · Copper `#B87333`(↔ Bronze `#CD7F32` 5.0) · Persian Green `#26A69A`(↔ Forest Teal `#009688` 5.2) · Sand `#C2B280`(↔ 샴페인골드 `#D8C08E` 5.2) · Coral `#FF7043`(↔ Deep Orange `#FF8A65` 5.4) · Lime `#DCE775`(↔ Yellow `#FFF176` 5.6). 남는 색끼리 최소 거리 3.9 → 5.7. | 색 고르기 대화 상자 · 무작위 배정 후보만. **이미 그 색을 쓰는 습관은 그대로**(저장된 hex는 그대로 그려진다 — 팔레트는 고르기 목록일 뿐). | Oklab 거리 × 100(눈으로 겨우 구분 ≈ 2 · 확실히 다름 ≈ 5 이상 — 어림) |
+| ② ㉤2 라이트 테마 오렌지 → 중립 | `LightTokens.primary` 1줄. 바뀌는 자리 = 코드에서 primary를 직접 쓰는 **19곳**(`MainScreen` 10 · `WidgetConfigActivity` 5 · `InAppUpdateBanner` 2 · `HabitDetailScreen` 로딩 1 · `BadgesScreen` 1) + 색을 안 준 M3 부품(습관 밖). 습관 화면은 이미 `HabitAccentTheme`이라 영향 0. | 12-02 사용자 «라이트 테마는 바꾸지 않는다»를 **사용자가 풀어야** 한다 — 12-04 원칙 «색은 습관에서만»과 낮/밤이 어긋나는 마지막 자리. `HabitEntity` 기본 습관색(오렌지)은 그대로 둘 수 있다(습관 폴백과 앱 강조는 이 PR로 이미 분리됨). | — |
+| ③ ㉤4 상세의 💡 문장 2줄 빼기 | 원문 ⓐ «💡 EMA 점수는 최근 완료 여부에 더 가중치를 둔 습관 형성 정도(0~100점)를 나타냅니다.»(`HabitDetailScreen.kt` 349 · 11sp 2줄 + 상자 여백 10dp×2) ⓑ «💡 날짜를 누르면 과거 실행 기록을 수정할 수 있습니다.»(499 · 12sp 1줄) | 상세 화면 높이 약 **85 ~ 90dp** 줄어듦(ⓐ 상자 ≈ 50dp + 간격 12 · ⓑ ≈ 16dp + 간격 12 — 어림) — 목록 줄 하나 반 정도. 상태 · 설정 추가 0(빼기만). | 어림 |
+| ④ 위젯 · 머리띠 글자색 19색 변경(§3-b B) 유지? | 유지 = 읽힘(최저 4.51) · 레퍼런스와 모양 다름(파스텔 위 검정 글자). 되돌림 = 흰 글자 모양 · 19색에서 2.2 ~ 4.1:1 | 이 PR 안 · 되돌리기 = 커밋 하나 revert | §3-b |
+
 ## 4. 위젯
 
 - 6종 + 오늘 목록 모두 `HabitWidgets.parseThemeColor(…habit.themeColor…)` 한 색을 막대 · 점 · 달력 칸 · 연속 기록 · 고리에 쓴다(Glance 파일들에서 테마 primary 사용 0 — `grep -c primary` = 0). 이번 고침은 폴백(골드 → 습관 기본색)뿐.
@@ -268,8 +354,8 @@
 | B1 | **앞 크기**: 이미 origin/main 3770df5에 서 있는 worktree `.claude/worktrees/widget-style`(local.properties 복사)에서 `./gradlew.bat assembleRelease` → `app/build/outputs/apk/release/*.apk` 크기 KB | 수치 1개 | ~5분 |
 | B2 | 이 가지에서 같은 명령 → 뒤 크기 | 앞뒤 차 ±5 KB 안팎(코드 몇십 줄) · 의존성 0 · 권한 0(`git diff origin/main -- app/build.gradle.kts app/src/main/AndroidManifest.xml` 빈 출력) | ~5분 |
 | C1 | 에뮬레이터(API 34 AVD · RAM 여유 4GB 이상일 때) 기동 · `./gradlew.bat installDebug` | 설치 성공 | ~4분 |
-| C2 | 습관 3개 만들기: 핫핑크(`#F06292` Matte Rose 또는 `#E040FB`) · 초록(`#81C784`) · 샴페인골드(`#D8C08E` — 색 고르기 마지막 줄) | 3개 목록에 보임 | — |
-| C3 | 캡처 → `D:\사진\power-of-habit\habit-color-20261204\`: ① 목록(밤) ② 상세 3개(밤) ③ 상세 1개(낮) ④ 만들기 화면 칩 · 포커스된 입력 칸(라벨 · 커서가 습관색) ⑤ 수치 입력 대화 상자 ⑥ 설정(스위치 · 백업 버튼이 중립 회) ⑦ 위젯 3종 이상(체크 · 달력 · 연속) | 습관 맥락에 골드 0 · 설정에 골드 0 | ~10분 |
+| C2 | 습관 4 ~ 5개: 핫핑크(`#F06292` Matte Rose) · 초록(`#81C784`) · 샴페인골드(`#D8C08E` — 색 고르기 마지막 줄) · Matte Teal `#4DB6AC`(§3-b C) · (선택) Classic Blue `#3F51B5`(밤 보정) | 목록에 보임 | — |
+| C3 | 캡처 → `D:\사진\power-of-habit\habit-color-20261204\`: ① 목록(밤) ② 상세 3개(밤) ③ 상세 1개(낮) ④ 만들기 화면 칩 · 포커스된 입력 칸(라벨 · 커서가 습관색) ⑤ 수치 입력 대화 상자 ⑥ 설정(스위치 · 백업 버튼이 중립 회) ⑦ 위젯 3종 이상(체크 · 달력 · 연속) ⑧ 핫핑크 · Teal 체크 타일(완료) · 기록 수정 상태 칩(채운 면) — 글자색(§3-b) | 습관 맥락에 골드 0 · 설정에 골드 0 | ~10분 |
 | C4 | 비교판 1장: 기준 `…1796297261734.jpg` · `…1796297511835.jpg` 옆에 ②⑦ | PNG 1장 | 파이썬 1줄(PIL) |
 | D1 | critic(`.claude/agents/critic.md` · effort high) → draft PR → LC `[GATE?]` | critic PASS | — |
 
@@ -283,6 +369,7 @@
 - 2ad9be3 샴페인골드 → 팔레트 · 다크 강조 중립 · `HabitAccentTheme` · 폴백 · DESIGN_GUIDE · 시험
 - 6882f7d 밤 3.0 미만 습관색 선 · 점 · 조작 요소 보정(`markColor`) · 위젯 면 `Colors.face` · 시험
 - 1d7adac REPORT §0
+- b66b79a `onAccent` 대비 큰 잉크(§3-b · 되돌리려면 이 커밋 하나만 revert)
 
 ## 모름(밤에 실행하지 못해 모르는 것)
 
