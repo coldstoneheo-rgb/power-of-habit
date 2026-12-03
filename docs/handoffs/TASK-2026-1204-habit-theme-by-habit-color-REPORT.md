@@ -12,7 +12,7 @@
 - [x] 4 위젯 습관색 · «연속 위젯» 규칙 확인 — §4
 - [ ] 5 에뮬레이터 캡처 — 아침 `[HEAVY?]` 뒤 (§N4)
 - [x] 6 DESIGN_GUIDE · Tokens.kt 주석 — 커밋 2ad9be3
-- [ ] 7 가벼움(의존성 · 권한 · 설정 0 · APK 크기 앞뒤) — 0 · 0 · 0은 diff로 확인, 크기는 아침
+- [ ] 7 가벼움 — 의존성 0 · 권한 0(`git diff origin/main -- app/build.gradle.kts app/src/main/AndroidManifest.xml` = 0줄) · 설정 항목 0(SettingsManager는 주석 1줄만) · APK 크기 앞뒤는 아침(B1 · B2)
 - [ ] 8 전체 스위트 · critic · draft PR · `[GATE?]` — 아침
 - [x] 9 설정 파일 되돌리기 · pull — §9
 - [ ] 10 고아 작업 폴더 — 낮
@@ -278,6 +278,12 @@
 - `.claude/settings.json`(커밋본) `modelSettings.effortLevel = "medium"`(50-52줄) = 정본 «세션 medium 기본»과 같다.
 - `.claude/agents/critic.md` `effort: high` · `.claude/agents/scout.md` `effort: low` = 정본 «critic high · 수집 low»와 같다. 고칠 안 없음.
 
+## 커밋(로컬 · push 0)
+
+- 2ad9be3 샴페인골드 → 팔레트 · 다크 강조 중립 · `HabitAccentTheme` · 폴백 · DESIGN_GUIDE · 시험
+- 6882f7d 밤 3.0 미만 습관색 선 · 점 · 조작 요소 보정(`markColor`) · 위젯 면 `Colors.face` · 시험
+- 1d7adac REPORT §0
+
 ## 모름(밤에 실행하지 못해 모르는 것)
 
 1. 컴파일 성공 여부(새 import `LocalTextSelectionColors` · `TextSelectionColors` · `MaterialTheme` in Tokens.kt · `@Suppress` 붙은 표현식 함수) — A1에서 확인.
@@ -285,3 +291,5 @@
 3. 다이얼로그(`AlertDialog`)가 `HabitAccentTheme`의 MaterialTheme을 물려받는지(컴포지션 로컬은 대화 상자 창으로 전달되는 것이 Compose 규칙) — C3 ④⑤ 캡처로 확인.
 4. 오늘 날짜 강조가 사라져 보이는 정도(§2 부작용 1) — C3 ①.
 5. 색 고르기 마지막 줄 1색 배치의 모양(§3) — C3 ④.
+6. `WidgetPaletteTest`의 «밤에 바뀌는 색 = `#3F51B5` 하나»와 `HabitAccentSchemeTest`의 같은 단언 — 파이썬 시뮬레이션은 바탕 · 카드 모두 1색이나 Compose 실측은 A1.
+7. 위젯 밤 `#3F51B5` 점 · 글자의 실제 모양 — 캡처에 그 색 습관을 하나 더 넣으면 확인(C2에 선택 추가).
