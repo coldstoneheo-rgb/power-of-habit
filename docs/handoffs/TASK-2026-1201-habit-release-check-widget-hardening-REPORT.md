@@ -54,7 +54,7 @@
 ```bash
 set -u
 S=<스크래치 폴더>
-WT=/c/Users/colds/AI/antigravity/power-of-habit/.claude/worktrees
+WT=<메인 체크아웃>/.claude/worktrees
 export POH_STORE_FILE="<사용자 홈>/.android/debug.keystore" POH_STORE_PASSWORD=android POH_KEY_ALIAS=androiddebugkey POH_KEY_PASSWORD=android
 mkdir -p "$S/apk"
 build() { # $1 worktree  $2 versionCode  $3 label
