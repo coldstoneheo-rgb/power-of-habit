@@ -9,6 +9,27 @@
 ---
 
 ```yaml
+date: 2026-12-04
+project: power-of-habit
+agent: claude-code (LC TASK-2026-1204 습관색 테마 · 창 마감)
+summary: 습관 화면 · 위젯이 그 습관의 색을 테마로 쓰고, 샴페인골드는 앱 강조색에서 팔레트 37번째 색으로 내려갔다(다크 습관 밖 강조 = 중립 회 #D4D4D8) — PR #84 draft, 게이트 PASS 통보 대기
+status: on_track
+progress: "testDebugUnitTest 207/207(worktree · TokensInitOrderTest 4 포함 · 변이 확인) · 미서명 릴리스 크기 차 0 · 에뮬 캡처(상세 · 편집 · 위젯 4종 · onAccent 비교판) · critic PASS · LC 코드 차단 0 · #85 머지 d88f3b4"
+changes: ["#84(draft)", "#85"]
+next: LC PASS → #84 머지 · 사용자 답 ①~④ · 홈 목록 도넛 호 밤 보정
+blockers: 사용자 답 대기(REPORT «사용자가 정할 것» ①~④ · CLAUDE.md:55)
+learning_need: Kotlin 최상위 val과 object가 서로 읽으면 어느 클래스가 먼저 초기화되느냐에 따라 값이 null — 새 클래스로더 시험으로만 순서를 고정해 잡을 수 있다
+```
+## 의미
+테스터가 습관 하나를 열면 화면 · 위젯 전체가 그 습관의 색으로 칠해져, 어느 습관을 보고 있는지 색만으로 안다. 금색이 «앱 색»이 아니라 고를 수 있는 한 색이 됐다.
+### 배운 것
+- 정적 초기화 고리는 시험 23개를 한꺼번에 깨뜨렸지만, 같은 JVM의 다른 시험이 순서를 가려 재현이 들쭉날쭉 — 부모 null 새 로더로 순서별 시험 4개.
+- 공개 레포 경로 검사는 드라이브 문자 꼴과 Git Bash 꼴(/c/Users · /d/) 둘 다 센다.
+- 위젯을 APK 재설치 직후 놓으면 런처가 옛 APK 경로를 쥐어 «Problem loading widget» — 런처 다시 시작으로 풀림(앱 결함 아님).
+
+---
+
+```yaml
 date: 2026-12-03
 project: power-of-habit
 agent: claude-code (LC TASK-2026-1203 덧붙임 1 ~ 3 · 잔디맵 · 위젯 설정)

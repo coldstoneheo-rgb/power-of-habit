@@ -3,6 +3,18 @@
 > 발주서: `life-coordinator/handoffs/TASK-2026-1204-habit-theme-by-habit-color.md` · 가지 `feature/habit-color-theme`(worktree `.claude/worktrees/habit-color`) · 밤(12-04 새벽) 범위 = 읽기 · 쓰기 · 로컬 커밋만(gradle · 에뮬레이터 · 브라우저 · push 0).
 > 이 레포는 PUBLIC — 테스터 · 계정 식별값 0. uhabits(GPL-3.0) 코드 · 리소스 · 그림은 옮기지 않았다(얕은 clone = 레포 밖 워커 PC의 레포 밖 실험 폴더 · 82c1ff2). 아래는 «무엇을 썼는가»를 적은 표뿐이다.
 
+## 재개 지점(새 창은 여기부터 · 12-04 창 마감)
+
+- PR #84 draft · 가지 `feature/habit-color-theme` · head = 이 줄을 담은 커밋(= PR #84 최신 head · `gh pr view 84 --json headRefOid`로 확인) · main(d88f3b4 · #85 절대 경로 정리 머지)과 merge됨.
+- LC 게이트: 코드 차단 0 · 문서 차단(절대 경로) 해소 확인. **PASS 통보 = 대기(12-04 창 마감 때 `[GATE?]` 보냄)**. PASS 뒤 머지 위임(critic PASS + LC PASS · `--match-head-commit`).
+- 마지막 실행(§N4-결과 2차): `testDebugUnitTest` **207/207**(`TokensInitOrderTest` 4 포함 · 옛 배치로 되돌리면 `charcoalSetsFirst` 실패 확인) · 위젯 4종 캡처(아래 2차 표)
+- 사용자 답 대기
+  - «사용자가 정할 것» ① 색 37 → 36 · ② 라이트 오렌지 → 중립 · ③ 상세 💡 문장 2줄 빼기 — 구현 0
+  - ④ 습관색 면 위 글자: 어두운 잉크 유지 / 흰 글자 — «흰 글자»면 **b66b79a 하나만** `git revert`(뒤 커밋이 기대지 않음 · critic 확인)
+  - `CLAUDE.md:55` 계정 이름 든 절대 경로 — 지침 파일이라 사용자 손
+- 다음 발주 후보(이 PR 밖 · main에도 있음): 홈 목록 도넛 호 밤 보정(`MainScreen.kt` `drawArc`) · 점수 그래프 마지막 날짜 이름표 세로 꺾임 · 편집 «색» 칸 이름표 잘림(main에도 같음 — density 360 `edit-label-main` / `edit-label-branch` 대조)
+- 안 한 것: 완료 조건 10(고아 작업 폴더) · 11(콘솔 읽기) — 낮 일로 남음.
+
 ## 체크리스트 (완료 조건 번호)
 
 - [x] 0 레퍼런스 앱 비교 1쪽(㉠ ~ ㉥) — §0
@@ -375,10 +387,19 @@
 | critic | **PASS**(Low 2 · 정보 2). Low 1 = 수치 입력 대화상자 «저장» 글자 · 입력칸 테두리가 원색(main에도 같음) → 이 PR에서 고침(글자 `primary` · 테두리 `markColor`) — **컴파일 · 시험은 다음 LC `[GO]`(위젯 캡처 차례)에서** |
 | 끝 | 에뮬레이터 끔(홈 화면으로 돌린 뒤) · `gradlew --stop` · Kotlin 데몬 PID로 끔 → java 0 · emulator 0 |
 
+### 2차(12-04 오후 · LC `[GO]` · worktree에서 실행)
+
+| 번호 | 결과 |
+|---|---|
+| 시험 | 31e6c8b에서 `./gradlew.bat testDebugUnitTest` → **207/207 통과**(203 + `TokensInitOrderTest` 4). 첫 판(부모 = `getPlatformClassLoader`)은 컴파일 실패(android.jar API에 없음) → 부모 `null`로 고침. 7577d36 앞 배치(`DarkNeutralAccent`를 `Tokens.kt`에)로 되돌리면 `charcoalSetsFirst_darkTokensReady`가 실패함을 확인 |
+| 위젯 | 홈 화면(밤 · 배경 «휴대전화 설정 따름»)에 4개: 체크 핫핑크(오늘 완료 · 고리 원색) · 체크 샴페인(고리 원색 · 3.0 넘음) · 체크 #3F51B5(고리가 `markColor`로 밝아짐) · 이력 캘린더 핫핑크(이름 · 점 습관색). 위젯 처음 놓을 때 «Problem loading widget» 1회 — logcat `Failed to open APK … I/O error`(설치 직후 런처가 옛 APK 경로를 쥠) → 런처 다시 시작 뒤 정상. 앱 결함 아님 |
+| 캡처 | 레포 밖 캡처 폴더 `habit-color-20261204/` — `widgets-home-dark` · `widget-check-hotpink` · `widget-check-champagne` · `widget-check-3F51B5` · `widget-stats-calendar-hotpink` · `edit-label-main` · `edit-label-branch` |
+| «색» 이름표 | main(3770df5) 편집 화면도 같은 자리에서 잘림(density 360) → 이 PR 밖 |
+| 끝 | 에뮬레이터 홈으로 돌린 뒤 `emu kill` · adb 서버 끔 · gradle 데몬 0 · java 0 · emulator 0 |
+
 남은 것(이번 PR 밖 · 기록만)
-- 홈 화면 위젯 체크 타일 캡처 — 못 찍음(무거운 실행 1회 더 필요).
 - 홈 목록 줄의 도넛 호(`MainScreen.kt` `drawArc(color = themeColor)`)가 원색(밤 #3F51B5 대비 3 미만 · main에도 같음). 목록의 체크 표시는 이미 `markColor` — 목록은 여러 습관이 섞이는 화면이라 이번 범위(습관 화면) 밖. 다음 발주 후보.
-- 점수 추이 그래프 마지막 날짜 이름표가 세로로 꺾임 · 편집 화면 «색» 칸 이름표 잘림 — 이 가지의 변경과 무관해 보임(main 대조 전).
+- 점수 추이 그래프 마지막 날짜 이름표가 세로로 꺾임(이 가지는 그 파일을 건드리지 않음) · 편집 화면 «색» 칸 이름표 잘림(main에도 같음 · 2차 표).
 - ㉤5(오늘 날짜 강조 약함) — c1 홈에서 «금 4» 열이 다른 열과 구분 안 됨 → 사용자가 정할 것에 둔다.
 
 ## N6. effort 적용 확인(REF-2026-1015 §4)
@@ -397,7 +418,10 @@
 - c032c7e 상세 · 편집 화면에 남은 원색 8곳(글자 `primary` · 선 · 조작 요소 `markColor`)
 - d7e0e18 REPORT 아침 결과
 - 94b8795 critic Low 1 — 수치 입력 대화상자 2줄 · REPORT 정리
-- (다음) LC 게이트 차단 1 — 이 문서의 로컬 절대 경로 제거 · 초기화 순서 전용 시험 `TokensInitOrderTest`(다음 `[GO]`에서 실행) · 위젯 기준 · 폴백 의견
+- (LC 게이트 차단 1) 이 문서의 로컬 절대 경로 제거 · 초기화 순서 전용 시험 `TokensInitOrderTest` · 위젯 기준 · 폴백 의견
+- b68485a main(d88f3b4) merge — `docs/DESIGN_GUIDE.md` 충돌 손으로 풂
+- 31e6c8b `TokensInitOrderTest` 부모 로더 `null`
+- (이 커밋) REPORT 재개 지점 · 2차 결과 · AGENT_STATUS · WORKLOG
 
 ## 모름(밤에 실행하지 못해 모르는 것)
 
