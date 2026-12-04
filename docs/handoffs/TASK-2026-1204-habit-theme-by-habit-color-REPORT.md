@@ -12,10 +12,10 @@
 - [x] 4 위젯 습관색 · «연속 위젯» 규칙 확인 — §4
 - [x] LC 보강 1(㉤3 `onAccent`) A · B · C — §3-b (코드 쓰기 · 실행은 아침)
 - [x] LC 보강 2 «사용자가 정할 것» ① ~ ③(+④) — 구현 0
-- [ ] 5 에뮬레이터 캡처 — 아침 `[HEAVY?]` 뒤 (§N4)
+- [x] 5 에뮬레이터 캡처 — 13장 · 비교판 1장(§N4-결과) · 위젯 체크 타일은 못 찍음(§N4-결과 «남은 것»)
 - [x] 6 DESIGN_GUIDE · Tokens.kt 주석 — 커밋 2ad9be3
-- [ ] 7 가벼움 — 의존성 0 · 권한 0(`git diff origin/main -- app/build.gradle.kts app/src/main/AndroidManifest.xml` = 0줄) · 설정 항목 0(SettingsManager는 주석 1줄만) · APK 크기 앞뒤는 아침(B1 · B2)
-- [ ] 8 전체 스위트 · critic · draft PR · `[GATE?]` — 아침
+- [x] 7 가벼움 — 의존성 0 · 권한 0(`git diff origin/main -- app/build.gradle.kts app/src/main/AndroidManifest.xml` = 0줄) · 설정 항목 0(SettingsManager는 주석 1줄만) · APK 3,454,738 → 3,454,738 B(§N4-결과)
+- [ ] 8 전체 스위트 203/203 통과(worktree) · critic · draft PR · `[GATE?]`
 - [x] 9 설정 파일 되돌리기 · pull — §9
 - [ ] 10 고아 작업 폴더 — 낮
 - [ ] 11 비공개 테스트 조건 값(콘솔 읽기) — 낮
@@ -359,6 +359,24 @@
 | C4 | 비교판 1장: 기준 `…1796297261734.jpg` · `…1796297511835.jpg` 옆에 ②⑦ | PNG 1장 | 파이썬 1줄(PIL) |
 | C5 | **b66b79a 비교판(LC 12-04 · 사용자가 그림으로 고름)**: 핫핑크 `#F06292` 습관 하나로 «상세 머리띠 · 채운 단추(기록 수정 선택 칩) · 위젯 체크 타일(완료)»을 ⓐ b66b79a 있는 판(가지 HEAD) ⓑ 없는 판(`git revert --no-commit b66b79a` → `installDebug` → 캡처 → `git revert --abort`로 되돌림 · 커밋 0) 두 벌로 찍어 나란히 1장 → `D:\사진\power-of-habit\habit-color-20261204\onaccent-compare.png` · 장마다 대비 캡션(ⓐ `#1C1C1E` 5.56 · ⓑ `#F2F2F7` 2.74) | PNG 1장 · 작업 트리 깨끗 | ~8분 |
 | D1 | critic(`.claude/agents/critic.md` · effort high) → draft PR → LC `[GATE?]` | critic PASS | — |
+
+## N4-결과. 아침 실행(12-04 11:01 ~ · LC `[GO]` · worktree에서 실행)
+
+| 번호 | 결과 |
+|---|---|
+| A1 | 첫 실행 **23/203 실패** — `ExceptionInInitializerError` → `TokensKt.getDarkTokens()` null. 원인: `DarkNeutralAccent`를 `Tokens.kt` 맨 윗줄 값으로 두어 `CharcoalSets` 초기화 → `TokensKt` 초기화 → `DarkTokens = CharcoalSets.selected`(아직 null) 고리. `Color.kt`로 옮김(7577d36) → **203/203 통과**. c032c7e 뒤 다시 **203/203** |
+| B1 · B2 | `assembleRelease`(미서명 · 같은 방법): main 3770df5 **3,454,738 B** → 가지 **3,454,738 B**(차 0). `classes.dex` 압축 전 3,903,400 → 3,907,464(+4,064) · 압축 후 +2,203 — zip 정렬 여백에 흡수 |
+| C | AVD lc_api30 · `-gpu swiftshader_indirect` · 밤 모드 · 습관 5개(핫핑크 · 초록 · 샴페인 · Teal · #3F51B5)와 60일 기록은 sqlite3로 넣음(가짜 이름 · 사람 정보 0). 검은 화면 0 |
+| 캡처 | `D:\사진\power-of-habit\habit-color-20261204\` — c1 홈 · c2/c3/c3b 핫핑크 상세 · c4 샴페인 상세 · c5/c5b #3F51B5 상세 · c6 핫핑크 편집 · x-with/without-top/cal 4장 · **onaccent-compare.png** |
+| C5 | 비교판: ⓐ 있는 판 잉크 `#1C1C1E` 5.56:1 · ⓑ 없는 판 `#F2F2F7` 2.74:1. 머리띠와 실행 이력 완료 칸(같은 `onAccent` 규칙). ⓑ APK는 `git revert --no-commit b66b79a` → `assembleDebug` → `git revert --abort`(커밋 0 · 트리 깨끗 확인) |
+| 고침 | #3F51B5 캡처에서 원색이 남은 곳 8개를 찾아 c032c7e로 고침. 글자 → `primary`(4.5): 달성률 숫자 · 기간 단추 · 기록 대화상자 저장 · 편집 저장 · 알림 시각. 선 · 조작 요소 → `markColor`(밤 3.0): EMA 고리 · 입력칸 테두리 · 스위치 길. 면은 원색 |
+| 끝 | 에뮬레이터 끔(홈 화면으로 돌린 뒤) · `gradlew --stop` · Kotlin 데몬 PID로 끔 → java 0 · emulator 0 |
+
+남은 것(이번 PR 밖 · 기록만)
+- 홈 화면 위젯 체크 타일 캡처 — 못 찍음(무거운 실행 1회 더 필요).
+- 홈 목록의 #3F51B5 체크 표시 · 고리가 원색(밤 대비 3 미만) — 목록은 여러 습관이 섞이는 화면이라 이번 범위(습관 화면) 밖. 다음 발주 후보.
+- 점수 추이 그래프 마지막 날짜 이름표가 세로로 꺾임 · 편집 화면 «색» 칸 이름표 잘림 — 이 가지의 변경과 무관해 보임(main 대조 전).
+- ㉤5(오늘 날짜 강조 약함) — c1 홈에서 «금 4» 열이 다른 열과 구분 안 됨 → 사용자가 정할 것에 둔다.
 
 ## N6. effort 적용 확인(REF-2026-1015 §4)
 
