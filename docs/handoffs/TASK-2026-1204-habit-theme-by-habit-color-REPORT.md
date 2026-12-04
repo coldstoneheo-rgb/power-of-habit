@@ -1,7 +1,7 @@
 # TASK-2026-1204 습관의 힘 — 습관 화면 · 위젯을 그 습관의 색으로 · 레퍼런스 앱(uhabits) 비교 — REPORT
 
 > 발주서: `life-coordinator/handoffs/TASK-2026-1204-habit-theme-by-habit-color.md` · 가지 `feature/habit-color-theme`(worktree `.claude/worktrees/habit-color`) · 밤(12-04 새벽) 범위 = 읽기 · 쓰기 · 로컬 커밋만(gradle · 에뮬레이터 · 브라우저 · push 0).
-> 이 레포는 PUBLIC — 테스터 · 계정 식별값 0. uhabits(GPL-3.0) 코드 · 리소스 · 그림은 옮기지 않았다(얕은 clone = 레포 밖 `D:\AI\claude\_spikes\uhabits` · 82c1ff2). 아래는 «무엇을 썼는가»를 적은 표뿐이다.
+> 이 레포는 PUBLIC — 테스터 · 계정 식별값 0. uhabits(GPL-3.0) 코드 · 리소스 · 그림은 옮기지 않았다(얕은 clone = 레포 밖 워커 PC의 레포 밖 실험 폴더 · 82c1ff2). 아래는 «무엇을 썼는가»를 적은 표뿐이다.
 
 ## 체크리스트 (완료 조건 번호)
 
@@ -23,7 +23,7 @@
 
 ## 0. 레퍼런스 앱(uhabits) 비교 1쪽
 
-> 근거: uhabits = 얕은 clone `D:\AI\claude\_spikes\uhabits`(82c1ff2 · 2026-10-21) 읽기 + `gh search`/`gh api`(GET) — 아래 URL · SHA는 응답에서 실제로 본 값만. 경로 줄임: `P` = `uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/preferences/Preferences.kt` · `X` = `uhabits-android/src/main/res/xml/preferences.xml` · `E` = `uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/edit/EditHabitActivity.kt`. 우리 경로 줄임: `MS` = `ui/main/MainScreen.kt` · `AE` = `ui/screens/AddEditHabitScreen.kt` · `WC` = `widget/WidgetConfigActivity.kt` · `SM` = `data/local/SettingsManager.kt`(모두 `app/src/main/java/com/example/powerofhabit/` 아래 · origin/main 3770df5 줄).
+> 근거: uhabits = 얕은 clone 워커 PC의 레포 밖 실험 폴더(82c1ff2 · 2026-10-21) 읽기 + `gh search`/`gh api`(GET) — 아래 URL · SHA는 응답에서 실제로 본 값만. 경로 줄임: `P` = `uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/preferences/Preferences.kt` · `X` = `uhabits-android/src/main/res/xml/preferences.xml` · `E` = `uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/edit/EditHabitActivity.kt`. 우리 경로 줄임: `MS` = `ui/main/MainScreen.kt` · `AE` = `ui/screens/AddEditHabitScreen.kt` · `WC` = `widget/WidgetConfigActivity.kt` · `SM` = `data/local/SettingsManager.kt`(모두 `app/src/main/java/com/example/powerofhabit/` 아래 · origin/main 3770df5 줄).
 
 ### ㉠ 환경설정 구성표
 
@@ -146,7 +146,7 @@
 
 ## 1. 기준 화면과의 대조표
 
-기준 = 사용자 폰 캡처 `D:\사진\power-of-habit\screenwriter_temp_1796297261734.jpg`(상세 낮) · `…1796297511835.jpg`(위젯 6종). 레퍼런스는 머리띠 · 절 제목 · 막대 · 꺾은선 · 달력 칸 · 연속 기록 · 빈도 점이 모두 습관색, 위젯은 제목이 흰 글자 · 자료 표시가 습관색 · 체크 위젯은 면 전체가 습관색.
+기준 = 사용자 폰 캡처 레포 밖 캡처 폴더의 `screenwriter_temp_1796297261734.jpg`(상세 낮) · `…1796297511835.jpg`(위젯 6종). 레퍼런스는 머리띠 · 절 제목 · 막대 · 꺾은선 · 달력 칸 · 연속 기록 · 빈도 점이 모두 습관색, 위젯은 제목이 흰 글자 · 자료 표시가 습관색 · 체크 위젯은 면 전체가 습관색.
 
 | 자리 | 지금(origin/main 3770df5) | 습관색이어야? | 고침(2ad9be3) |
 |---|---|---|---|
@@ -334,6 +334,8 @@
 
 - 6종 + 오늘 목록 모두 `HabitWidgets.parseThemeColor(…habit.themeColor…)` 한 색을 막대 · 점 · 달력 칸 · 연속 기록 · 고리에 쓴다(Glance 파일들에서 테마 primary 사용 0 — `grep -c primary` = 0). 이번 고침은 폴백(골드 → 습관 기본색)뿐.
 - 사용자 규칙 «수치가 기준인 습관에는 연속 기록 위젯이 없다 · 매일 하는 습관에는 있다» 대조: 지금 앱은 `StatsKind.STREAK.accepts = habitType != "VALUE"`(`widget/StatsWidgetModel.kt:23`) — **수치형 제외는 같다**. 차이 1개: 우리는 «체크형이면 빈도와 무관하게»(주 3회 같은 체크형도) 연속 위젯을 고를 수 있다. 사용자 문장의 «매일»이 조건인지 예시인지는 모름 — 고치지 않고 보고만. (앱 상세의 «연속 기록» 절은 레퍼런스 상세처럼 모든 습관에 보인다.)
+- 밤 보정 기준(LC 게이트 관찰): 위젯 밤 `accent` = `markColor(c, bgBase)` — **불투명 바탕** 기준. 낮 `accent`는 기존대로 **가장 나쁜 배경** 기준. 기준이 달라 생기는 차이는 3.0 미만인 `#3F51B5` 한 색뿐이다(밤 보정값 `#5267BF` 3.45:1). 위젯 바탕 투명도를 낮추면 실제 대비는 배경화면에 달린다.
+- 색을 못 읽을 때의 위젯 폴백 = 오렌지(`HabitWidgets.kt` `parseThemeColor` → `HabitFallbackAccent`). **워커 의견: 그대로 둔다** — DB 기본값(`HabitEntity.DEFAULT_THEME_COLOR_HEX` `#FF9800`) · 앱 화면 폴백과 같은 색이라 같은 습관이 앱과 위젯에서 같은 색으로 보인다. 중립 회로 바꾸면 «색이 없는 습관»처럼 보여 «색은 습관에서만» 원칙과 오히려 어긋난다.
 
 ## 9. 설정 파일 되돌리기 · 주 트리 최신화 (12-04 새벽)
 
@@ -344,7 +346,7 @@
 
 ## N4. 아침 실행 체크리스트 (08시 뒤 · LC `[HEAVY?]` → `[GO]` 한 번으로 묶음)
 
-모두 worktree `C:\Users\colds\AI\antigravity\power-of-habit\.claude\worktrees\habit-color`에서. 먼저 `cp ../../../local.properties .`(메인 체크아웃의 것 · gitignore). `gradlew --stop` 금지(공유 데몬).
+모두 worktree 이 가지의 worktree(`.claude/worktrees/habit-color`)에서. 먼저 `cp ../../../local.properties .`(메인 체크아웃의 것 · gitignore). `gradlew --stop` 금지(공유 데몬).
 
 | 순서 | 명령 | 통과 기준 | 시간 |
 |---|---|---|---|
@@ -355,9 +357,9 @@
 | B2 | 이 가지에서 같은 명령 → 뒤 크기 | 앞뒤 차 ±5 KB 안팎(코드 몇십 줄) · 의존성 0 · 권한 0(`git diff origin/main -- app/build.gradle.kts app/src/main/AndroidManifest.xml` 빈 출력) | ~5분 |
 | C1 | 에뮬레이터(API 34 AVD · RAM 여유 4GB 이상일 때) 기동 · `./gradlew.bat installDebug` | 설치 성공 | ~4분 |
 | C2 | 습관 4 ~ 5개: 핫핑크(`#F06292` Matte Rose) · 초록(`#81C784`) · 샴페인골드(`#D8C08E` — 색 고르기 마지막 줄) · Matte Teal `#4DB6AC`(§3-b C) · (선택) Classic Blue `#3F51B5`(밤 보정) | 목록에 보임 | — |
-| C3 | 캡처 → `D:\사진\power-of-habit\habit-color-20261204\`: ① 목록(밤) ② 상세 3개(밤) ③ 상세 1개(낮) ④ 만들기 화면 칩 · 포커스된 입력 칸(라벨 · 커서가 습관색) ⑤ 수치 입력 대화 상자 ⑥ 설정(스위치 · 백업 버튼이 중립 회) ⑦ 위젯 3종 이상(체크 · 달력 · 연속) ⑧ 핫핑크 · Teal 체크 타일(완료) · 기록 수정 상태 칩(채운 면) — 글자색(§3-b) | 습관 맥락에 골드 0 · 설정에 골드 0 | ~10분 |
+| C3 | 캡처 → 레포 밖 캡처 폴더 `habit-color-20261204/`: ① 목록(밤) ② 상세 3개(밤) ③ 상세 1개(낮) ④ 만들기 화면 칩 · 포커스된 입력 칸(라벨 · 커서가 습관색) ⑤ 수치 입력 대화 상자 ⑥ 설정(스위치 · 백업 버튼이 중립 회) ⑦ 위젯 3종 이상(체크 · 달력 · 연속) ⑧ 핫핑크 · Teal 체크 타일(완료) · 기록 수정 상태 칩(채운 면) — 글자색(§3-b) | 습관 맥락에 골드 0 · 설정에 골드 0 | ~10분 |
 | C4 | 비교판 1장: 기준 `…1796297261734.jpg` · `…1796297511835.jpg` 옆에 ②⑦ | PNG 1장 | 파이썬 1줄(PIL) |
-| C5 | **b66b79a 비교판(LC 12-04 · 사용자가 그림으로 고름)**: 핫핑크 `#F06292` 습관 하나로 «상세 머리띠 · 채운 단추(기록 수정 선택 칩) · 위젯 체크 타일(완료)»을 ⓐ b66b79a 있는 판(가지 HEAD) ⓑ 없는 판(`git revert --no-commit b66b79a` → `installDebug` → 캡처 → `git revert --abort`로 되돌림 · 커밋 0) 두 벌로 찍어 나란히 1장 → `D:\사진\power-of-habit\habit-color-20261204\onaccent-compare.png` · 장마다 대비 캡션(ⓐ `#1C1C1E` 5.56 · ⓑ `#F2F2F7` 2.74) | PNG 1장 · 작업 트리 깨끗 | ~8분 |
+| C5 | **b66b79a 비교판(LC 12-04 · 사용자가 그림으로 고름)**: 핫핑크 `#F06292` 습관 하나로 «상세 머리띠 · 채운 단추(기록 수정 선택 칩) · 위젯 체크 타일(완료)»을 ⓐ b66b79a 있는 판(가지 HEAD) ⓑ 없는 판(`git revert --no-commit b66b79a` → `installDebug` → 캡처 → `git revert --abort`로 되돌림 · 커밋 0) 두 벌로 찍어 나란히 1장 → 레포 밖 캡처 폴더 `habit-color-20261204/onaccent-compare.png` · 장마다 대비 캡션(ⓐ `#1C1C1E` 5.56 · ⓑ `#F2F2F7` 2.74) | PNG 1장 · 작업 트리 깨끗 | ~8분 |
 | D1 | critic(`.claude/agents/critic.md` · effort high) → draft PR → LC `[GATE?]` | critic PASS | — |
 
 ## N4-결과. 아침 실행(12-04 11:01 ~ · LC `[GO]` · worktree에서 실행)
@@ -367,7 +369,7 @@
 | A1 | 첫 실행 **23/203 실패** — `ExceptionInInitializerError` → `TokensKt.getDarkTokens()` null. 원인: `DarkNeutralAccent`를 `Tokens.kt` 맨 윗줄 값으로 두어 `CharcoalSets` 초기화 → `TokensKt` 초기화 → `DarkTokens = CharcoalSets.selected`(아직 null) 고리. `Color.kt`로 옮김(7577d36) → **203/203 통과**. c032c7e 뒤 다시 **203/203** |
 | B1 · B2 | `assembleRelease`(미서명 · 같은 방법): main 3770df5 **3,454,738 B** → 가지 **3,454,738 B**(차 0). `classes.dex` 압축 전 3,903,400 → 3,907,464(+4,064) · 압축 후 +2,203 — zip 정렬 여백에 흡수 |
 | C | AVD lc_api30 · `-gpu swiftshader_indirect` · 밤 모드 · 습관 5개(핫핑크 · 초록 · 샴페인 · Teal · #3F51B5)와 60일 기록은 sqlite3로 넣음(가짜 이름 · 사람 정보 0). 검은 화면 0 |
-| 캡처 | `D:\사진\power-of-habit\habit-color-20261204\` — c1 홈 · c2/c3/c3b 핫핑크 상세 · c4 샴페인 상세 · c5/c5b #3F51B5 상세 · c6 핫핑크 편집 · x-with/without-top/cal 4장 · **onaccent-compare.png** |
+| 캡처 | 레포 밖 캡처 폴더 `habit-color-20261204/` — c1 홈 · c2/c3/c3b 핫핑크 상세 · c4 샴페인 상세 · c5/c5b #3F51B5 상세 · c6 핫핑크 편집 · x-with/without-top/cal 4장 · **onaccent-compare.png** |
 | C5 | 비교판: ⓐ 있는 판 잉크 `#1C1C1E` 5.56:1 · ⓑ 없는 판 `#F2F2F7` 2.74:1. 머리띠와 실행 이력 완료 칸(같은 `onAccent` 규칙). ⓑ APK는 `git revert --no-commit b66b79a` → `assembleDebug` → `git revert --abort`(커밋 0 · 트리 깨끗 확인) |
 | 고침 | #3F51B5 캡처에서 원색이 남은 곳 8개를 찾아 c032c7e로 고침. 글자 → `primary`(4.5): 달성률 숫자 · 기간 단추 · 기록 대화상자 저장 · 편집 저장 · 알림 시각. 선 · 조작 요소 → `markColor`(밤 3.0): EMA 고리 · 입력칸 테두리 · 스위치 길. 면은 원색 |
 | critic | **PASS**(Low 2 · 정보 2). Low 1 = 수치 입력 대화상자 «저장» 글자 · 입력칸 테두리가 원색(main에도 같음) → 이 PR에서 고침(글자 `primary` · 테두리 `markColor`) — **컴파일 · 시험은 다음 LC `[GO]`(위젯 캡처 차례)에서** |
@@ -384,7 +386,7 @@
 - `.claude/settings.json`(커밋본) `modelSettings.effortLevel = "medium"`(50-52줄) = 정본 «세션 medium 기본»과 같다.
 - `.claude/agents/critic.md` `effort: high` · `.claude/agents/scout.md` `effort: low` = 정본 «critic high · 수집 low»와 같다. 고칠 안 없음.
 
-## 커밋(로컬 · push 0)
+## 커밋(push됨 · PR #84 draft)
 
 - 2ad9be3 샴페인골드 → 팔레트 · 다크 강조 중립 · `HabitAccentTheme` · 폴백 · DESIGN_GUIDE · 시험
 - 6882f7d 밤 3.0 미만 습관색 선 · 점 · 조작 요소 보정(`markColor`) · 위젯 면 `Colors.face` · 시험
@@ -394,7 +396,8 @@
 - 7577d36 정적 초기화 고리 해소(`DarkNeutralAccent` → `Color.kt`)
 - c032c7e 상세 · 편집 화면에 남은 원색 8곳(글자 `primary` · 선 · 조작 요소 `markColor`)
 - d7e0e18 REPORT 아침 결과
-- (다음) critic Low 1 — 수치 입력 대화상자 2줄 · REPORT 정리
+- 94b8795 critic Low 1 — 수치 입력 대화상자 2줄 · REPORT 정리
+- (다음) LC 게이트 차단 1 — 이 문서의 로컬 절대 경로 제거 · 초기화 순서 전용 시험 `TokensInitOrderTest`(다음 `[GO]`에서 실행) · 위젯 기준 · 폴백 의견
 
 ## 모름(밤에 실행하지 못해 모르는 것)
 
