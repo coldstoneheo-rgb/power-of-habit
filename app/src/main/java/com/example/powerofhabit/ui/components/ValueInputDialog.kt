@@ -93,7 +93,7 @@ private fun ValueInputDialogBody(
                     onSave(value, RecordOutcomes.of(RecordOutcomes.TYPE_VALUE, null, value, habit.targetValue, habit.targetType))
                 }
             ) {
-                Text("저장", color = if (parsedValue != null) accent else HabitTheme.colors.textDisabled, fontWeight = FontWeight.Bold)
+                Text("저장", color = if (parsedValue != null) MaterialTheme.colorScheme.primary /* 글자: 4.5 보정 */ else HabitTheme.colors.textDisabled, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

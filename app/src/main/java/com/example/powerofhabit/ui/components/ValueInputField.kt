@@ -73,7 +73,7 @@ fun ValueInputField(
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = HabitTheme.colors.textPrimary,
             unfocusedTextColor = HabitTheme.colors.textPrimary,
-            focusedBorderColor = accent,
+            focusedBorderColor = HabitTheme.colors.markColor(accent), // 선: 밤 3.0 보정
             unfocusedBorderColor = HabitTheme.colors.lineStrong
         ),
         modifier = modifier

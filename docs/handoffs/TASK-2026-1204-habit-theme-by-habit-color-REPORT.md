@@ -370,11 +370,12 @@
 | 캡처 | `D:\사진\power-of-habit\habit-color-20261204\` — c1 홈 · c2/c3/c3b 핫핑크 상세 · c4 샴페인 상세 · c5/c5b #3F51B5 상세 · c6 핫핑크 편집 · x-with/without-top/cal 4장 · **onaccent-compare.png** |
 | C5 | 비교판: ⓐ 있는 판 잉크 `#1C1C1E` 5.56:1 · ⓑ 없는 판 `#F2F2F7` 2.74:1. 머리띠와 실행 이력 완료 칸(같은 `onAccent` 규칙). ⓑ APK는 `git revert --no-commit b66b79a` → `assembleDebug` → `git revert --abort`(커밋 0 · 트리 깨끗 확인) |
 | 고침 | #3F51B5 캡처에서 원색이 남은 곳 8개를 찾아 c032c7e로 고침. 글자 → `primary`(4.5): 달성률 숫자 · 기간 단추 · 기록 대화상자 저장 · 편집 저장 · 알림 시각. 선 · 조작 요소 → `markColor`(밤 3.0): EMA 고리 · 입력칸 테두리 · 스위치 길. 면은 원색 |
+| critic | **PASS**(Low 2 · 정보 2). Low 1 = 수치 입력 대화상자 «저장» 글자 · 입력칸 테두리가 원색(main에도 같음) → 이 PR에서 고침(글자 `primary` · 테두리 `markColor`) — **컴파일 · 시험은 다음 LC `[GO]`(위젯 캡처 차례)에서** |
 | 끝 | 에뮬레이터 끔(홈 화면으로 돌린 뒤) · `gradlew --stop` · Kotlin 데몬 PID로 끔 → java 0 · emulator 0 |
 
 남은 것(이번 PR 밖 · 기록만)
 - 홈 화면 위젯 체크 타일 캡처 — 못 찍음(무거운 실행 1회 더 필요).
-- 홈 목록의 #3F51B5 체크 표시 · 고리가 원색(밤 대비 3 미만) — 목록은 여러 습관이 섞이는 화면이라 이번 범위(습관 화면) 밖. 다음 발주 후보.
+- 홈 목록 줄의 도넛 호(`MainScreen.kt` `drawArc(color = themeColor)`)가 원색(밤 #3F51B5 대비 3 미만 · main에도 같음). 목록의 체크 표시는 이미 `markColor` — 목록은 여러 습관이 섞이는 화면이라 이번 범위(습관 화면) 밖. 다음 발주 후보.
 - 점수 추이 그래프 마지막 날짜 이름표가 세로로 꺾임 · 편집 화면 «색» 칸 이름표 잘림 — 이 가지의 변경과 무관해 보임(main 대조 전).
 - ㉤5(오늘 날짜 강조 약함) — c1 홈에서 «금 4» 열이 다른 열과 구분 안 됨 → 사용자가 정할 것에 둔다.
 
@@ -389,8 +390,15 @@
 - 6882f7d 밤 3.0 미만 습관색 선 · 점 · 조작 요소 보정(`markColor`) · 위젯 면 `Colors.face` · 시험
 - 1d7adac REPORT §0
 - b66b79a `onAccent` 대비 큰 잉크(§3-b · 되돌리려면 이 커밋 하나만 revert)
+- fefbb76 · ef27b12 · 6a1b81f REPORT(§3-b · C5)
+- 7577d36 정적 초기화 고리 해소(`DarkNeutralAccent` → `Color.kt`)
+- c032c7e 상세 · 편집 화면에 남은 원색 8곳(글자 `primary` · 선 · 조작 요소 `markColor`)
+- d7e0e18 REPORT 아침 결과
+- (다음) critic Low 1 — 수치 입력 대화상자 2줄 · REPORT 정리
 
 ## 모름(밤에 실행하지 못해 모르는 것)
+
+> 12-04 아침 갱신: 1 = 컴파일 성공(시험 203/203) · 2 = 통과 · 3 = 편집 화면 칩 면이 습관색(c6)으로 물려받음 확인 · 4 = c1에서 «금 4» 열 강조 없음(사용자가 정할 것) · 5 = 이번에 색 고르기 화면은 찍지 않음.
 
 1. 컴파일 성공 여부(새 import `LocalTextSelectionColors` · `TextSelectionColors` · `MaterialTheme` in Tokens.kt · `@Suppress` 붙은 표현식 함수) — A1에서 확인.
 2. `HabitAccentSchemeTest`의 라이트 대비(4.5) — 파이썬 Oklab 시뮬레이션 최저 4.54로 통과 예상이나 Compose `lerp` 실측은 아침.

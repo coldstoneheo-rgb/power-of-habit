@@ -142,7 +142,7 @@ fun AddEditHabitScreen(
         }
     }
     
-    val themeColor = habitAccent(selectedThemeHex) // 목록·상세와 같은 파싱·폴백(primary)
+    val themeColor = habitAccent(selectedThemeHex) // 목록·상세와 같은 파싱·폴백(HabitFallbackAccent = 오렌지)
     
     val scrollState = rememberScrollState()
     
