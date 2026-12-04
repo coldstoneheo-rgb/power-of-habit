@@ -29,8 +29,9 @@ class TokensInitOrderTest {
         listOf(CharcoalSets::class.java, Color::class.java, Unit::class.java)
             .mapNotNull { it.protectionDomain?.codeSource?.location }
             .forEach { urls += it }
-        // 부모 = 플랫폼 로더: 앱 · 라이브러리 클래스는 반드시 이 로더가 새로 읽는다.
-        return URLClassLoader(urls.toTypedArray(), ClassLoader.getPlatformClassLoader())
+        // 부모 = 부트스트랩(null): 앱 · 라이브러리 클래스는 반드시 이 로더가 새로 읽는다.
+        // (Android 단위 시험은 android.jar API로 컴파일되어 getPlatformClassLoader를 쓸 수 없다.)
+        return URLClassLoader(urls.toTypedArray(), null)
     }
 
     /** [first]를 맨 먼저 초기화한 뒤 DarkTokens의 primary(ARGB long)를 돌려준다. */
