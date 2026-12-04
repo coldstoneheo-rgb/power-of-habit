@@ -31,7 +31,7 @@
 - 서명: 사용자 `sign-release.sh --expect 2466418…` → «일치»(사용자 · LC 전달). AAB 3,276,110바이트 13:29 · 폴더 HEAD `2466418`.
 - 올리기 전 확인(워커): 릴리스 병합 매니페스트 `versionCode="102"` · `versionName="1.0.102"` · `package="com.woodpeckerai.powerofhabit"` · AAB 서명 SHA-256 `B5:C9:BE:92:…:4B:EC:66`(keytool -printcert). Play가 업로드를 받아들임 = 업로드 키 일치(다른 키면 거부).
 
-| 사용자 단계(워커가 Chrome에서) | 화면에 보인 상태 글자 | 캡처(`D:\사진\power-of-habit\upload-20261201\`) |
+| 사용자 단계(워커가 Chrome에서) | 화면에 보인 상태 글자 | 캡처(레포 밖 폴더 `upload-20261201/`) |
 |---|---|---|
 | 개발자 계정 선택 | «WoodpeckerAI» · 패키지 com.woodpeckerai.powerofhabit | — |
 | 대시보드 카드 | «현재 1일 동안 참여를 선택한 테스터 12명» | 01 |

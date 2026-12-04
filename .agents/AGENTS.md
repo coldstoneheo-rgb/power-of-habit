@@ -32,9 +32,9 @@
   7. **[Worklog Sync]**: 루트 `WORKLOG.md` **맨 위**에 이번 세션 2-Layer 보고 블록 append(최신 위, append-only). devlog(§4, 콘텐츠 원재료)와 **별개** — 오케스트레이터(LC)의 `/project-scan`이 읽는 프로젝트 보고다(§5).
 
 ## 4. L2C Devlog 캡처 규칙 (L2C Integration & 정식 프로젝트명 통합)
-- **저장 경로**: `D:\AI\claude\L2C\devlog\<정식프로젝트명>\<YYYY-MM-DD>.md` (Direct Write, 아티팩트 저장 절대 금지).
+- **저장 경로**: `<L2C devlog 폴더>/<정식프로젝트명>/<YYYY-MM-DD>.md` (Direct Write, 아티팩트 저장 절대 금지).
 - **논리 프로젝트 통합 수칙**: 작업 폴더명이 변형 폴더(예: `-by-agy`, `-antigravity`)라 하더라도 devlog 디렉터리 및 세션 제목의 `[프로젝트]` 태그는 접미사를 뗀 **정식 이름**을 사용한다.
-- **이미지 규격**: `D:\AI\claude\L2C\devlog\<정식프로젝트명>\shots\<YYYYMMDD>_<세션ID8자>_<설명>.png` (`shots/` 하위 폴더 위치 & 본문 `![설명](shots/<파일명>.png)` 첨부).
+- **이미지 규격**: `<L2C devlog 폴더>/<정식프로젝트명>/shots/<YYYYMMDD>_<세션ID8자>_<설명>.png` (`shots/` 하위 폴더 위치 & 본문 `![설명](shots/<파일명>.png)` 첨부).
 - **origin 필드**: `Antigravity · 생성` (필수 표기, 출처 추적의 시작점).
 - **동시쓰기 안전 & 멱등성**: 쓰기 직전 파일을 재읽어 동일 세션 ID 블록만 교체 (덮어쓰기로 인한 타 세션 유실 방지).
 - **Claude Code 100% 호환**: 기존 `/l2c-draft` 페르소나 파이프라인 호환성 완전 유지.
@@ -44,7 +44,7 @@
 - **마스킹**: 쓰기 전 비밀번호/API 키/토큰은 `***REDACTED***`로 가린다.
 
 ## 5. Worklog 보고 규칙 (오케스트레이터 연동 — devlog와 별개)
-> **devlog ≠ WORKLOG.** devlog(§4)는 L2C 콘텐츠 원재료(`D:\...\L2C\devlog\`)고, `WORKLOG.md`는
+> **devlog ≠ WORKLOG.** devlog(§4)는 L2C 콘텐츠 원재료(`<L2C devlog 폴더>/`)고, `WORKLOG.md`는
 > 오케스트레이터(Life Coordinator)의 `/project-scan`이 1차 소스로 읽는 프로젝트 보고다. 목적·위치가 다르므로 **세션 끝에 둘 다** 남긴다.
 - **위치·방식**: repo 루트 `WORKLOG.md` **맨 위** append-only(최신이 위), 블록 사이 `---`. 규약 전문: LC `docs/WORKLOG_PROTOCOL.md`.
 - **블록 형식**:

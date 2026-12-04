@@ -5,7 +5,7 @@ description: 바이브코딩 세션의 주요 프롬프트, 편집 파일, 실�
 
 # L2C 캡처 규칙 (Log-to-Contents Pipeline - Canonical Project Spec)
 
-본 스킬은 Antigravity 작업 세션을 블로그/유튜브 콘텐츠 원재료인 `devlog` 파일로 정확히 추출하고 저장하는 가이드라인입니다. 정본 기준: `C:\Users\colds\AI\claude\log-to-contents\docs\ANTIGRAVITY-CAPTURE-PROMPT.md`.
+본 스킬은 Antigravity 작업 세션을 블로그/유튜브 콘텐츠 원재료인 `devlog` 파일로 정확히 추출하고 저장하는 가이드라인입니다. 정본 기준: `<L2C 레포>/docs/ANTIGRAVITY-CAPTURE-PROMPT.md`.
 
 ## 1. 역할과 경계
 - **원재료 전용**: 코드가 아니라 사람이 읽을 **devlog 원재료만 생성**합니다. (블로그/유튜브 완성문 작성 및 페르소나 가공은 Claude Code `/l2c-draft` 몫)
@@ -13,11 +13,11 @@ description: 바이브코딩 세션의 주요 프롬프트, 편집 파일, 실�
 - **Claude Code 100% 호환**: 기존 `/l2c-draft` (PR #42 호환) 파이프라인과 완벽히 연동됩니다.
 
 ## 2. 저장 경로 및 프로젝트명 통일 규칙
-- **Devlog 마크다운**: `D:\AI\claude\L2C\devlog\<정식프로젝트명>\<YYYY-MM-DD>.md`
+- **Devlog 마크다운**: `<L2C devlog 폴더>/<정식프로젝트명>/<YYYY-MM-DD>.md`
   - **작업 폴더명 ≠ devlog 프로젝트명 수칙 준수**: 작업 폴더명이 `-by-agy`, `-agy`, `-antigravity` 접미사가 붙은 변형 폴더이더라도 devlog 디렉터리는 접미사를 뗀 **정식 이름**을 사용합니다. (예: `power-of-habit`)
   - **세션 제목 태그**: 세션 제목의 `[프로젝트]` 태그도 정식 이름(`## 세션: [power-of-habit] ...`)으로 표기합니다.
   - **출처 추적**: 폴더명으로 에이전트를 구분하지 않으며, 출처는 세션 헤더의 `Antigravity · 생성` origin 필드가 담당하므로 통합 트리를 유지합니다.
-- **이미지 자산 경로**: `D:\AI\claude\L2C\devlog\<정식프로젝트명>\shots\<YYYYMMDD>_<세션ID8자>_<설명>.png`
+- **이미지 자산 경로**: `<L2C devlog 폴더>/<정식프로젝트명>/shots/<YYYYMMDD>_<세션ID8자>_<설명>.png`
   - **반드시 `shots/` 하위 폴더에 저장**: 워드프레스/Notion 발행 파이프라인이 `shots/` 경로의 자산을 찾아 호스팅 및 URL 치환합니다.
   - **본문 참조**: `![설명](shots/<YYYYMMDD>_<세션ID8자>_<설명>.png)` 접두사 필수.
 

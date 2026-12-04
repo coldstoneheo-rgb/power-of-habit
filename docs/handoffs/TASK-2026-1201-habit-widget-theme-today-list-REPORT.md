@@ -46,7 +46,7 @@
 - 잉크(낮, 위젯 전용): ink 13.03 · inkMuted `5E5E68` 4.91 · inkDisabled `7A7A84` 3.25(표시) · fail 3.88. 앱 라이트 토큰 그대로면 textSecondary 4.04 · textDisabled 1.56이라 위젯 전용 값을 둠.
 - 밤(지금 모습 · 안 바꿈) 참고: 원색 대비 최저 `#3F51B5` 1.81 · inkDisabled 1.69.
 
-## 에뮬레이터(lc_pixel8_api36 · API 36 · 릴리스 R8 APK 임시 키) — 캡처 `D:\사진\power-of-habit\widget-theme-20261201\`
+## 에뮬레이터(lc_pixel8_api36 · API 36 · 릴리스 R8 APK 임시 키) — 레포 밖 캡처 폴더 `widget-theme-20261201/`
 | 항목 | 결과 | 캡처 |
 |---|---|---|
 | 라이트: 오늘 목록 · 1×1 켜짐/꺼짐 · 2×2 | 옅은 바탕 · 진한 글자로 그려짐 | 01 · 02 · 04 |

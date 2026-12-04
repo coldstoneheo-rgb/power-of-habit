@@ -18,7 +18,7 @@
 - [~] 9. 머리 줄 아래 1dp 경계선 + 간격 — 전후 캡처 대기
 - [ ] 10. (인계) 앱이 죽어 있을 때 줄 누름 · 건너뜀 줄 누름 · 화면 읽기 순서
 - [x] 11. #65 PR 본문에 첫 릴리스 빌드 원인 미상 실패 1줄 · #65 REPORT «진행 중» 닫음(`21cf8dd`)
-- [~] 12. head SHA는 보냄 · 캡처 · #66 빌드 수치는 인계 — 캡처 `D:\사진\power-of-habit\widget-hardening-20261201\` · 시험 · 빌드 수치 · 새 head SHA
+- [~] 12. head SHA는 보냄 · 캡처 · #66 빌드 수치는 인계 — 레포 밖 캡처 폴더 `widget-hardening-20261201/` · 시험 · 빌드 수치 · 새 head SHA
 
 **다. 마감**
 - [~] 13. #67 머지 · 가지 정리 끝 · #65 · #66은 실측 뒤 — LC 게이트 PASS 받은 PR만 머지(가 → #65 → #66 base main → #66) · 가지 정리
@@ -46,16 +46,16 @@
 1. 무거운 작업은 LC에 «빌드 시작» → «가» 뒤.
 2. 짝 빌드: 스크립트 사본은 아래 «빌드 짝». 102와 같은 코드 = `2466418`(versionCode = `git rev-list --count` = 102 · 그 뒤 main은 문서 · 검사만) — worktree `.claude/worktrees/v102`(detached)에 있음. #66 = `.claude/worktrees/today-list`. 둘 다 임시 키 = `~/.android/debug.keystore`(POH_* 환경변수 · 업로드 키 아님) · `-PversionCode=102` / `105`.
 3. 5번(업데이트 덮어쓰기): `lc_pixel8_api36`에서 기존 앱 지우기 → v102 설치 → 습관 2개(체크 1 · 수치 1) → 1×1 · 2×2 놓기 → `adb shell screenrecord`를 켠 채 `adb install -r pr66.apk` → 프레임(ffmpeg 있음)으로 «엉뚱한 그림» 구간 확인 · 전후 캡처. `MyPackageReplacedReceiver`(Glance)가 다시 그리는 주체 — 검사 목록에 들어 있음.
-4. 6번(API 30): 이미지 `system-images;android-30;google_apis;x86_64`를 `D:\android-sdk-api30`에 받음(C: 여유 9.6GB라 C:는 안 씀). **받기 끝(4.3GB)**. AVD `lc_api30`(Pixel 4 · 2GB RAM · 데이터 4GB) = `D:\Android\avd\lc_api30.avd`(API 36 AVD와 같은 폴더) · 포인터 `~/.android/avd/lc_api30.ini` · config.ini `image.sysdir.1`은 D: 절대 경로 — `emulator -list-avds`에 보임, **한 번도 띄워 보지 않음**. 띄우기: `$SDK/emulator/emulator.exe -avd lc_api30 -no-snapshot-save`. (빈 폴더 `D:\android-avd`는 지우기 차단으로 남음 — 사용자가 지워도 됨.) 그려짐 · 스크롤 · 줄 누름 · 낮/밤 전환 뒤(31 미만은 다음 갱신 때 반영이 문서상 예상 — 지연 실측 1줄) · 7 ~ 9(«–» 이름은 `adb shell uiautomator dump` 접근성 트리로 · n/m · 경계선 전후).
+4. 6번(API 30): 이미지 `system-images;android-30;google_apis;x86_64`를 `<SDK 밖 이미지 폴더>`에 받음(C: 여유 9.6GB라 C:는 안 씀). **받기 끝(4.3GB)**. AVD `lc_api30`(Pixel 4 · 2GB RAM · 데이터 4GB) = `<AVD 폴더>/lc_api30.avd`(API 36 AVD와 같은 폴더) · 포인터 `~/.android/avd/lc_api30.ini` · config.ini `image.sysdir.1`은 D: 절대 경로 — `emulator -list-avds`에 보임, **한 번도 띄워 보지 않음**. 띄우기: `$SDK/emulator/emulator.exe -avd lc_api30 -no-snapshot-save`. (빈 폴더 `<빈 옛 AVD 폴더>`는 지우기 차단으로 남음 — 사용자가 지워도 됨.) 그려짐 · 스크롤 · 줄 누름 · 낮/밤 전환 뒤(31 미만은 다음 갱신 때 반영이 문서상 예상 — 지연 실측 1줄) · 7 ~ 9(«–» 이름은 `adb shell uiautomator dump` 접근성 트리로 · n/m · 경계선 전후).
 5. 10번: 앱 강제 종료(`am force-stop`) 뒤 줄 누름 · 건너뜀 줄 누름 · 화면 읽기 순서(uiautomator dump 순서).
-6. 캡처는 `D:\사진\power-of-habit\widget-hardening-20261201\`. 깨지면 고치기 전에 캡처 · logcat 요지 1줄 LC로.
+6. 캡처는 레포 밖 캡처 폴더 `widget-hardening-20261201/`. 깨지면 고치기 전에 캡처 · logcat 요지 1줄 LC로.
 
 ### 빌드 짝(이 창이 쓴 스크립트 사본 — 실행 전 경로 확인)
 ```bash
 set -u
 S=<스크래치 폴더>
 WT=/c/Users/colds/AI/antigravity/power-of-habit/.claude/worktrees
-export POH_STORE_FILE="C:/Users/colds/.android/debug.keystore" POH_STORE_PASSWORD=android POH_KEY_ALIAS=androiddebugkey POH_KEY_PASSWORD=android
+export POH_STORE_FILE="<사용자 홈>/.android/debug.keystore" POH_STORE_PASSWORD=android POH_KEY_ALIAS=androiddebugkey POH_KEY_PASSWORD=android
 mkdir -p "$S/apk"
 build() { # $1 worktree  $2 versionCode  $3 label
   ( cd "$WT/$1" && ./gradlew.bat assembleRelease -PversionCode=$2 > "$S/build-$3.log" 2>&1 ); local rc=$?
@@ -108,7 +108,7 @@ BUILD SUCCESSFUL in 5m 5s
 - **증명 수단 = 고장 주입 속성**(평소 빌드에서는 비어 있음): `-PverifyReleaseKeeps.dropCtors=<클래스,…>`(R8이 생성자만 지운 꼴) · `-PverifyReleaseKeeps.dropClasses=<클래스,…>`(클래스째 없음). 옛 방식(`ctors.keys`)이었다면 `dropCtors`가 그 클래스를 후보에서 빼므로 통과했을 꼴이다.
 - **① 같이 넣음(수용)**: `gradle.taskGraph.whenReady` — `:app` 그래프에 `minifyReleaseWithR8`이 있는데 `verifyReleaseKeeps`가 없으면 실패한다(결과물 태스크 이름이 바뀐 경우. `-x verifyReleaseKeeps`도 막힌다).
 - **② 같이 넣음(수용 · 대안)**: `sign-release.sh`의 `-q`는 그대로 두고 통과 줄을 `logger.quiet`로 올렸다. `-q` 빌드 로그에도 «N개 확인» 줄이 남는다(아래 f).
-- 문서: 49줄 제어문자 0x07 2개를 바로잡음 → `D:\Android\avd` · `D:\android-avd`.
+- 문서: 49줄 제어문자 0x07 2개를 바로잡음 → `<AVD 폴더>` · `<빈 옛 AVD 폴더>`.
 - 시험: worktree `keeps-always`에서 `./gradlew.bat testDebugUnitTest` = 132개 · 실패 0 · 오류 0.
 
 ### 실측 출력 (worktree `keeps-always` · 원본 로그에서 해당 줄)
