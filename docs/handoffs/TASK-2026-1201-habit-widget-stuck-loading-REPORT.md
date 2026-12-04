@@ -27,7 +27,7 @@
 ## 7 — WorkManager 자체 규칙이 왜 안 먹었나
 Glance 1.2.0이 끌어오는 `work-runtime` **2.7.1**(Gradle 캐시에 이 판 하나 · `~/.gradle/caches/modules-2/files-2.1/androidx.work/work-runtime/2.7.1/…aar` 안 `proguard.txt` 2줄째)의 규칙은 `-keep class * extends androidx.work.InputMerger` — 멤버 지정이 없다. AGP **9.2.1**(`gradle/libs.versions.toml:2`)의 R8은 full mode가 기본이라 멤버 지정 없는 `-keep class`는 클래스 이름만 지키고 기본 생성자는 지키지 않는다. 그래서 클래스는 남고 생성자만 지워졌다(오류 문구 «has no zero argument constructor»와 일치). `ToggleCheckAction`도 같은 꼴이다: Glance 1.2.0 aar `proguard.txt:21`에 `-keep public class * extends androidx.glance.appwidget.action.ActionCallback`이 있지만 멤버 지정이 없어 생성자는 지켜지지 않았다(LC 검수 지적으로 고침 · 워커 재확인).
 
-## 3 — 고친 뒤 같은 릴리스 빌드(에뮬레이터 · 캡처 `D:\사진\power-of-habit\widget-fix-20261201\`)
+## 3 — 고친 뒤 같은 릴리스 빌드(에뮬레이터 · 레포 밖 캡처 폴더 `widget-fix-20261201/`)
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | (a) 새 1×1을 놓고 고르면 3초 안 | **통과** — 설정 창이 닫히기 전에 그려짐 | logcat `notify widget update … id: 5` 18:51:16.007 < 설정 창 닫힘 18:51:16.395 · `09-new-1x1-drawn-on-pick.png` |
