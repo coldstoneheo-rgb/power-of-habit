@@ -371,7 +371,7 @@ private fun HabitDetailBody(
                             ) {
                                 CircularProgressIndicator(
                                     progress = { currentEmaScore / 100f },
-                                    color = themeColor,
+                                    color = HabitTheme.colors.markColor(themeColor, HabitTheme.colors.bgLayer2), // 선: 밤 3.0 보정
                                     strokeWidth = 6.dp,
                                     modifier = Modifier.fillMaxSize(),
                                     trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
@@ -400,7 +400,7 @@ private fun HabitDetailBody(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                StatCard(label = "이번 달 달성률", value = "${(progress * 100).toInt()}%", color = themeColor, modifier = Modifier.weight(1f))
+                                StatCard(label = "이번 달 달성률", value = "${(progress * 100).toInt()}%", color = MaterialTheme.colorScheme.primary, /* 글자: 4.5 보정된 습관색 */ modifier = Modifier.weight(1f))
                                 StatCard(label = "이번 달 완료", value = "${records.count { it.date.startsWith(LocalDate.now().toString().substring(0, 7)) && it.status == "COMPLETED" }}회", color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                             }
                             Row(
@@ -436,7 +436,7 @@ private fun HabitDetailBody(
                         Box {
                             TextButton(
                                 onClick = { showFilterMenu = true },
-                                colors = ButtonDefaults.textButtonColors(contentColor = themeColor)
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary)
                             ) {
                                 Text(text = "$selectedFilter ▾", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
@@ -640,7 +640,7 @@ private fun HabitDetailBody(
                     }
                 ) {
                     // 비활성(값 없음)일 때도 습관색으로 그리면 "무반응 탭"이 된다 — ValueInputDialog와 같은 규칙
-                    Text("저장", color = if (!isValueRecord || value != null) themeColor else HabitTheme.colors.textDisabled, fontWeight = FontWeight.Bold)
+                    Text("저장", color = if (!isValueRecord || value != null) MaterialTheme.colorScheme.primary else HabitTheme.colors.textDisabled, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
