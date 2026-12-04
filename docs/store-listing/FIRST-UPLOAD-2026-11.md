@@ -29,12 +29,12 @@ cd ~\AI\antigravity\power-of-habit
 ```
 줄 앞의 경로가 `…\power-of-habit>`으로 바뀌었는지 본다. **안 바뀌었으면 멈춘다**(다른 폴더에 키가 생긴다).
 ```
-& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore release.jks -alias powerofhabit -keyalg RSA -keysize 2048 -validity 10000
+& "<Android Studio 폴더>\jbr\bin\keytool.exe" -genkeypair -v -keystore release.jks -alias powerofhabit -keyalg RSA -keysize 2048 -validity 10000
 ```
 비밀번호 2번(화면에 안 보임) → 이름 등은 Enter → 마지막 «맞습니까? [no]»에는 `y`. 키 비밀번호를 따로 물으면 Enter(같은 값). **«이미 있습니다»가 나오면 멈춘다**(덮어쓰지 않는다). reading-diary 키와 다른 파일이다.
 - **됐는지:** 아래 1줄에 `powerofhabit`과 `PrivateKeyEntry`가 보인다.
 ```
-& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -keystore release.jks
+& "<Android Studio 폴더>\jbr\bin\keytool.exe" -list -keystore release.jks
 ```
 
 ## 2. 키 사본 두 곳 — 5분

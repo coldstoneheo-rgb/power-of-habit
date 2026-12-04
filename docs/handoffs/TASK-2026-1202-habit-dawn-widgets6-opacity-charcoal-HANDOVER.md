@@ -6,7 +6,7 @@
 - [x] 1. #68 차단 1 + 같이 넣을 것 2 고침 → **재게이트 PASS-관찰**(head `296434136dd32f82b8beab952f4e1648d079cbe7` · base main · draft). **이 head에 커밋을 더 얹지 않는다.** 머지는 사용자 복귀 뒤.
 - [x] 2. 색 3벌 값 표 — `docs/DESIGN_GUIDE.md` B2 «다크 = 딥 다크 차콜 + 샴페인골드».
 - [x] 3. 대비 표 · 습관색 36개(발주서 «37»은 실제 36개) 미달 수와 보정 — 같은 곳.
-- [x] 4. 벌마다 에뮬레이터 캡처 7장 → `D:\사진\power-of-habit\charcoal-gold-20261202\`(A-titanium · B-magnesium · C-graphite · `compare-ABC.png` · `compare-widgets.png`). LC 선택 = **A 티타늄** → #69에 반영.
+- [x] 4. 벌마다 에뮬레이터 캡처 7장 → 레포 밖 캡처 폴더 `charcoal-gold-20261202/`(A-titanium · B-magnesium · C-graphite · `compare-ABC.png` · `compare-widgets.png`). LC 선택 = **A 티타늄** → #69에 반영.
 - [ ] 5. 위젯 설계 1쪽 — **안 함**(아래 «창 ②가 할 것»). 레퍼런스 소스 사실은 아래 표에 확보.
 - [ ] 6. 불투명도 — **코드 · 시험만 됨, 기기 실측 안 함**(아래).
 - [x] 7. 이 파일.
@@ -40,7 +40,7 @@
 
 ## 창 ②가 할 것(권하는 순서)
 1. 조건 6 마무리(위 «안 한 것») → `feature/widget-opacity` PR(draft).
-2. 조건 5 설계 1쪽(발주서 `TASK-2026-1202-habit-reference-widgets.md` «가»): 레퍼런스 6종 표(위 사실 + 에뮬레이터에 Loop 놓기 캡처 `D:\사진\power-of-habit\reference-widgets-20261202\`) · PRD §4 대 구현 차이표 · 종별 방식 · 견적.
+2. 조건 5 설계 1쪽(발주서 `TASK-2026-1202-habit-reference-widgets.md` «가»): 레퍼런스 6종 표(위 사실 + 에뮬레이터에 Loop 놓기 레포 밖 캡처 폴더 `reference-widgets-20261202/`) · PRD §4 대 구현 차이표 · 종별 방식 · 견적.
 3. 위젯 순서 안(이 창의 안): ① 체크 1×1에 점수 고리(앱 점수 함수 재사용 · 작음) ② 이력(지금 2×2 달력을 레퍼런스 꼴로 · 작음) ③ 연속(체크형만 · Glance 막대 = Row 폭 비율로 · 중간) ④ 목표(수치형만 · 막대 · 중간) ⑤ 빈도(요일 × 월 점 격자 · Glance Box 크기로 · 중간) ⑥ 점수 꺾은선(Glance가 선을 못 그려 Bitmap · 큼). 설정 화면 유형 거르기는 ③ 때 공통으로.
 4. 재게이트 관찰(LC · 다음 `verifyReleaseKeeps` 손볼 때): **A** 고장 주입 `dropClasses`로 사슬 중간 상위 클래스를 빼면 후보에서 사라져 통과할 수 있다 → 주입 속성이 하나라도 켜진 실행은 끝에서 반드시 실패하게. **D** whenReady 넣은 뒤 `./gradlew.bat bundleRelease testDebugUnitTest` 한 번에 돌린 출력 원문을 REPORT에.
 
