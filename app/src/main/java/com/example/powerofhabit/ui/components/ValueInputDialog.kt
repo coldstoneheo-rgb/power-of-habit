@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.powerofhabit.data.local.HabitEntity
 import com.example.powerofhabit.domain.RecordOutcome
 import com.example.powerofhabit.domain.RecordOutcomes
+import com.example.powerofhabit.ui.theme.HabitAccentTheme
 import com.example.powerofhabit.ui.theme.HabitTheme
 import com.example.powerofhabit.ui.theme.Space
 
@@ -37,6 +38,21 @@ fun ValueInputDialog(
     onDismiss: () -> Unit,
     onSave: (value: Float, outcome: RecordOutcome) -> Unit,
     autoFocus: Boolean = false
+) {
+    // 습관 맥락: 입력 필드의 포커스 라벨 · 커서 · 글자 선택색까지 그 습관의 색(앱 강조색이 새지 않게 · 2026-12-04)
+    HabitAccentTheme(accent) {
+        ValueInputDialogBody(habit, initialValue, accent, onDismiss, onSave, autoFocus)
+    }
+}
+
+@Composable
+private fun ValueInputDialogBody(
+    habit: HabitEntity,
+    initialValue: Float?,
+    accent: Color,
+    onDismiss: () -> Unit,
+    onSave: (value: Float, outcome: RecordOutcome) -> Unit,
+    autoFocus: Boolean
 ) {
     var input by remember(habit.habitId, initialValue) { mutableStateOf(ValueInput.format(initialValue)) }
     val focusRequester = remember { FocusRequester() }
@@ -77,7 +93,7 @@ fun ValueInputDialog(
                     onSave(value, RecordOutcomes.of(RecordOutcomes.TYPE_VALUE, null, value, habit.targetValue, habit.targetType))
                 }
             ) {
-                Text("저장", color = if (parsedValue != null) accent else HabitTheme.colors.textDisabled, fontWeight = FontWeight.Bold)
+                Text("저장", color = if (parsedValue != null) MaterialTheme.colorScheme.primary /* 글자: 4.5 보정 */ else HabitTheme.colors.textDisabled, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

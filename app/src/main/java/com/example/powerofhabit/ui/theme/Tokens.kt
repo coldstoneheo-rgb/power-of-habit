@@ -1,11 +1,15 @@
 package com.example.powerofhabit.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
@@ -54,8 +58,11 @@ data class HabitColorTokens(
     /** 시스템 오류(삭제·복원 실패 등)에만. */
     val statusError: Color,
     /**
-     * 브랜드 강조(primary): 버튼·스위치·로딩·오늘 날짜 등 **습관 컨텍스트 밖** 강조와, 습관색을 파싱할 수 없을 때의 폴백.
-     * 습관 하나의 색은 항상 `habit.themeColor`(accent)를 쓴다. M3 colorScheme.primary에 매핑. 다크 = 샴페인골드 · 라이트 = 브랜드 오렌지(그대로).
+     * 앱 강조(primary): 설정 · 목록 머리 · 버튼 · 스위치 · 로딩 · 오늘 날짜 등 **습관 맥락 밖** 강조에만 쓴다.
+     * 다크 = 색 없는 중립 밝은 회(2026-12-04 사용자 지시: «샴페인골드는 앱의 기본 테마가 아니라 습관 색 팔레트의 한 색»).
+     * 라이트 = 브랜드 오렌지(2026-12-02 «라이트 테마는 바꾸지 않는다»).
+     * 습관 맥락(상세 · 목록의 줄 · 입력 대화 상자 · 습관 만들기/수정 · 위젯)은 이 값을 쓰지 않는다 — 그 습관의 `habit.themeColor`를
+     * [HabitAccentTheme]로 M3 primary 자리에 덮어 쓰고, 색을 못 읽으면 [HabitFallbackAccent](습관 기본색)로 간다.
      */
     val primary: Color
 ) {
@@ -72,8 +79,17 @@ data class HabitColorTokens(
     fun partialAccent(accent: Color, background: Color = bgBase): Color =
         accentForText(lerp(accent, textSecondary, PARTIAL_MIX), background)
 
-    /** 액센트로 채운 면 위의 글자/아이콘 색. 액센트 명도에 따라 어두운/밝은 잉크를 고른다. */
-    fun onAccent(accent: Color): Color = if (accent.luminance() > 0.4f) Color(0xFF1C1C1E) else Color(0xFFF2F2F7)
+    /**
+     * 액센트로 채운 면(상세 머리띠 · 상태 칩 · 단추 · 위젯 체크 타일 · 달력 성공 칸) 위의 글자/아이콘 색.
+     * 두 잉크(어두운 `#1C1C1E` · 밝은 `#F2F2F7`) 중 **대비가 큰 쪽**을 고르고, 그래도 4.5:1 미만이면 순수 검정/흰색 중 큰 쪽
+     * (두 극단 중 큰 쪽은 어떤 색 위에서도 4.58:1 이상 — 수학적 하한). 2026-12-04 LC 결정: 옛 «휘도 0.4» 한 줄 규칙은
+     * 중간 밝기 습관색(예: `#4DB6AC`) 위에서 밝은 잉크를 골라 2.2:1까지 떨어졌다. 37색 중 19색의 원색 면 글자가 밝은 → 어두운 잉크로 바뀐다.
+     */
+    fun onAccent(accent: Color): Color {
+        val best = if (contrastRatio(INK_DARK, accent) >= contrastRatio(INK_LIGHT, accent)) INK_DARK else INK_LIGHT
+        if (contrastRatio(best, accent) >= 4.5f) return best
+        return if (contrastRatio(Color.Black, accent) >= contrastRatio(Color.White, accent)) Color.Black else Color.White
+    }
 
     /**
      * 바탕(bgBase) 위에 액센트 글자를 쓸 때 4.5:1(AA)이 될 때까지 다크는 밝게, 라이트는 어둡게 당긴다.
@@ -85,6 +101,23 @@ data class HabitColorTokens(
         var i = 0
         while (contrastRatio(c, background) < 4.5f && i < 12) {
             c = lerp(c, toward, 0.12f)
+            i++
+        }
+        return c
+    }
+
+    /**
+     * 습관색 «선 · 점 · 체크 표시 · 조작 요소»(글자 아님 · 면 아님)의 밤 보정: 다크에서 [background] 위 3.0:1(WCAG 비글자 대비)이 될 때까지
+     * 흰색 쪽으로 12%씩 당긴다. 라이트는 원색 그대로(2026-12-02 «라이트 테마는 바꾸지 않는다»). 막대 · 달력 칸 · 타일 같은 **면에는 쓰지 않는다**.
+     * 2026-12-04 LC 결정: 밤 3.0 미만 습관색(`#3F51B5` 2.61)은 팔레트에서 빼지 않고 이 보정으로 푼다 — 이미 그 색을 쓰는 습관도 함께 고쳐진다.
+     * 팔레트 37색 중 밤 바탕 · 카드 위에서 실제로 바뀌는 색은 `#3F51B5` 하나(→ 약 `#5267BF`)다.
+     */
+    fun markColor(accent: Color, background: Color = bgBase): Color {
+        if (!isDark) return accent
+        var c = accent
+        var i = 0
+        while (contrastRatio(c, background) < MARK_MIN && i < 12) {
+            c = lerp(c, Color.White, 0.12f)
             i++
         }
         return c
@@ -114,7 +147,7 @@ data class HabitColorTokens(
             onError = onAccent(statusError)
         ).let { scheme ->
             if (!isDark) scheme // 라이트는 그대로(2026-12-02 사용자: 라이트 테마는 바꾸지 않는다)
-            // 다크: M3 기본 보라(secondary · tertiary 계열)가 선택 칩 등에 새지 않게 골드 · 차콜 계단으로 묶는다
+            // 다크: M3 기본 보라(secondary · tertiary 계열)가 선택 칩 등에 새지 않게 중립 강조 · 차콜 계단으로 묶는다
             else scheme.copy(
                 secondary = primary,
                 onSecondary = onAccent(primary),
@@ -133,9 +166,41 @@ data class HabitColorTokens(
         }
     }
 
+    /**
+     * 습관 맥락의 M3 colorScheme: [base]의 primary · secondary · tertiary 계열을 그 습관의 색으로 바꾼다.
+     * 칩 선택 면 · 입력 필드 포커스 라벨/커서 · 기본 TextButton · Switch처럼 색을 따로 주지 않은 M3 부품도 습관색을 따른다.
+     * primary는 바탕(bgBase) 위 글자로 4.5:1이 되게 [accentForText]로 보정한 값(라이트의 파스텔 · 다크의 진한 남색 대비).
+     */
+    fun accentScheme(base: ColorScheme, accent: Color): ColorScheme {
+        val a = accentForText(accent)
+        val container = lerp(bgLayer3, accent, 0.22f)
+        return base.copy(
+            primary = a,
+            onPrimary = onAccent(a),
+            primaryContainer = container,
+            onPrimaryContainer = textPrimary,
+            secondary = a,
+            onSecondary = onAccent(a),
+            secondaryContainer = container,
+            onSecondaryContainer = textPrimary,
+            tertiary = a,
+            onTertiary = onAccent(a),
+            tertiaryContainer = container,
+            onTertiaryContainer = textPrimary,
+            inversePrimary = a
+        )
+    }
+
     companion object {
         /** 기준미달 색을 만들 때 text.secondary 쪽으로 당기는 비율. */
         const val PARTIAL_MIX = 0.6f
+
+        /** 습관색 면 위 잉크(어두운 · 밝은). */
+        val INK_DARK = Color(0xFF1C1C1E)
+        val INK_LIGHT = Color(0xFFF2F2F7)
+
+        /** 비글자 표시(선 · 점 · 아이콘 · 조작 요소)의 최소 대비 — WCAG 1.4.11. */
+        const val MARK_MIN = 3.0f
 
         /** WCAG 대비비. 알파가 있는 색은 배경 위에 합성해 계산한다. */
         fun contrastRatio(fg: Color, bg: Color): Float {
@@ -148,13 +213,15 @@ data class HabitColorTokens(
 }
 
 /**
- * «딥 다크 차콜 + 샴페인골드»(2026-12-02 · 사용자 지시) — 다크 = 기본 테마.
+ * «딥 다크 차콜»(2026-12-02 · 사용자 지시) — 다크 = 기본 테마. 강조(primary)는 색 없는 중립 밝은 회 [DarkNeutralAccent].
+ * 2026-12-04 사용자 정정: 샴페인골드는 앱 기본 강조색이 아니라 **습관 색 팔레트의 한 색**(`Color.kt` [ChampagneGoldHex])이다.
+ * 색은 습관에서만 나온다(레퍼런스 앱과 같은 원칙) — 차콜 벌의 primary를 다시 금색으로 돌리지 않는다.
  * 순수 검정(#000000)은 쓰지 않는다. 무광 금속(마그네슘 · 티타늄) 느낌은 무늬 이미지가 아니라 바탕 → 카드 → 떠 있는 면의
  * 작은 명도 계단(약 1.12 ~ 1.17배)과 8% 헤어라인으로 낸다. 광택 · 그라데이션은 넣지 않는다.
- * 벌 3개를 남겨 두고 [selected] 한 줄로 고른다(값 · 대비 표 = docs/DESIGN_GUIDE.md B2 «차콜 + 골드 후보»).
+ * 벌 3개를 남겨 두고 [selected] 한 줄로 고른다(값 · 대비 표 = docs/DESIGN_GUIDE.md B2 «차콜 바탕 후보»).
  */
-object CharcoalGoldSets {
-    /** A 티타늄 — 차가운 중성 차콜 · 표준 샴페인골드 */
+object CharcoalSets {
+    /** A 티타늄 — 차가운 중성 차콜 */
     val titanium = HabitColorTokens(
         isDark = true,
         bgBase = Color(0xFF16171A),
@@ -170,9 +237,9 @@ object CharcoalGoldSets {
         statusSkip = Color(0xFFA4A39E),
         statusFail = Color(0xFFD0806F),
         statusError = Color(0xFFF2786B),
-        primary = Color(0xFFD8C08E)
+        primary = DarkNeutralAccent
     )
-    /** B 마그네슘 — 한 단 밝은 중성 회 차콜 · 밝은 샴페인골드 */
+    /** B 마그네슘 — 한 단 밝은 중성 회 차콜 */
     val magnesium = HabitColorTokens(
         isDark = true,
         bgBase = Color(0xFF1B1B1C),
@@ -188,9 +255,9 @@ object CharcoalGoldSets {
         statusSkip = Color(0xFFA9A59E),
         statusFail = Color(0xFFD4846F),
         statusError = Color(0xFFF47E6E),
-        primary = Color(0xFFE2C99B)
+        primary = DarkNeutralAccent
     )
-    /** C 그라파이트 — 깊은 웜 차콜 · 진한 샴페인골드 */
+    /** C 그라파이트 — 깊은 웜 차콜 */
     val graphite = HabitColorTokens(
         isDark = true,
         bgBase = Color(0xFF131312),
@@ -206,14 +273,14 @@ object CharcoalGoldSets {
         statusSkip = Color(0xFFA6A094),
         statusFail = Color(0xFFCC7B68),
         statusError = Color(0xFFEE7666),
-        primary = Color(0xFFCFB07A)
+        primary = DarkNeutralAccent
     )
 
     /** 기본 테마로 쓰는 벌. 위젯 밤 바탕(res widget_colors · drawable-night 미리보기)도 이 벌의 bgBase 85%와 같아야 한다(WidgetPaletteTest). */
     val selected: HabitColorTokens get() = titanium
 }
 
-val DarkTokens: HabitColorTokens = CharcoalGoldSets.selected
+val DarkTokens: HabitColorTokens = CharcoalSets.selected
 
 val LightTokens = HabitColorTokens(
     isDark = false,
@@ -276,13 +343,33 @@ val HabitShapes = Shapes(
 )
 
 /**
- * 습관색 hex → Color. 파싱할 수 없으면 테마의 primary(라이트 = 브랜드 오렌지 · 다크 = 샴페인골드)로 폴백한다. 메인 목록·상세·입력 다이얼로그가 공용.
- * (위젯은 컴포지션 밖이라 `HabitWidgets.parseThemeColor`가 그릴 때의 시스템 낮/밤으로 `LightTokens` · `DarkTokens`의 primary를 골라 같은 규칙을 쓴다.)
+ * 습관색을 못 읽을 때의 대체 색 = 데이터 계층의 기본 습관색(`HabitEntity.DEFAULT_THEME_COLOR_HEX` · 브랜드 오렌지).
+ * 테마 primary로 폴백하지 않는다 — 습관 맥락에 앱 강조색이 새면 «색은 습관에서만 나온다» 규칙이 깨진다(2026-12-04).
+ */
+val HabitFallbackAccent: Color = HabitOrange
+
+/**
+ * 습관색 hex → Color. 파싱할 수 없으면 [HabitFallbackAccent]. 메인 목록 · 상세 · 입력 대화 상자 · 만들기/수정이 공용.
+ * (위젯은 컴포지션 밖이라 `HabitWidgets.parseThemeColor`가 같은 대체 색으로 같은 규칙을 쓴다.)
  */
 @Composable
-fun habitAccent(hex: String?): Color {
-    val fallback = HabitTheme.colors.primary
-    return remember(hex, fallback) { parseHabitColorOr(hex, fallback) }
+fun habitAccent(hex: String?): Color = remember(hex) { parseHabitColorOr(hex, HabitFallbackAccent) }
+
+/**
+ * 습관 맥락 화면(상세 · 만들기/수정 · 수치 입력 대화 상자)을 감싸 M3 primary 계열과 글자 선택색을 그 습관의 색으로 덮는다.
+ * 색을 직접 주지 않은 부품(칩 · 입력 필드 포커스 · TextButton · 로딩)이 앱 강조색 대신 습관색을 쓰게 하는 한 곳.
+ */
+@Composable
+fun HabitAccentTheme(accent: Color, content: @Composable () -> Unit) {
+    val tokens = HabitTheme.colors
+    val base = MaterialTheme.colorScheme
+    val scheme = remember(tokens, base, accent) { tokens.accentScheme(base, accent) }
+    val selection = remember(scheme.primary) {
+        TextSelectionColors(handleColor = scheme.primary, backgroundColor = scheme.primary.copy(alpha = 0.4f))
+    }
+    CompositionLocalProvider(LocalTextSelectionColors provides selection) {
+        MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes, content = content)
+    }
 }
 
 /** 습관색 hex 파싱 규칙 한 곳(순수). 앱은 [habitAccent], Glance 위젯은 `HabitWidgets.parseThemeColor`가 이 함수에 위임한다. */

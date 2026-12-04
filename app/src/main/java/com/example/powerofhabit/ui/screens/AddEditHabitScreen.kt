@@ -142,7 +142,7 @@ fun AddEditHabitScreen(
         }
     }
     
-    val themeColor = habitAccent(selectedThemeHex) // 목록·상세와 같은 파싱·폴백(primary)
+    val themeColor = habitAccent(selectedThemeHex) // 목록·상세와 같은 파싱·폴백(HabitFallbackAccent = 오렌지)
     
     val scrollState = rememberScrollState()
     
@@ -304,6 +304,10 @@ fun AddEditHabitScreen(
         )
     }
     
+    // 습관 맥락: 고르는 중인 색이 곧 이 화면의 테마색(칩 선택 면 · 입력 필드 포커스 · 커서 · 2026-12-04)
+    HabitAccentTheme(themeColor) {
+    // 선 · 조작 요소(입력칸 테두리 · 스위치 길): 밤에 3.0 미만인 습관색만 밝힌다. 면(색 견본)은 원색 그대로.
+    val themeMark = HabitTheme.colors.markColor(themeColor)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -322,7 +326,7 @@ fun AddEditHabitScreen(
                         }
                     }
                     TextButton(onClick = { performSave() }) {
-                        Text("저장", color = themeColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("저장", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -356,7 +360,7 @@ fun AddEditHabitScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = MaterialTheme.colorScheme.onBackground,
                         unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
-                        focusedBorderColor = themeColor,
+                        focusedBorderColor = themeMark,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     ),
                     singleLine = true
@@ -421,7 +425,7 @@ fun AddEditHabitScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = MaterialTheme.colorScheme.onBackground,
                     unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
-                    focusedBorderColor = themeColor,
+                    focusedBorderColor = themeMark,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 ),
                 singleLine = true
@@ -455,7 +459,7 @@ fun AddEditHabitScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = MaterialTheme.colorScheme.onBackground,
                         unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
-                        focusedBorderColor = themeColor,
+                        focusedBorderColor = themeMark,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     ),
                     singleLine = true
@@ -475,7 +479,7 @@ fun AddEditHabitScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = MaterialTheme.colorScheme.onBackground,
                             unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
-                            focusedBorderColor = themeColor,
+                            focusedBorderColor = themeMark,
                             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                         ),
                         singleLine = true,
@@ -589,7 +593,7 @@ fun AddEditHabitScreen(
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = themeColor,
+                                checkedTrackColor = themeMark,
                                 uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 uncheckedTrackColor = MaterialTheme.colorScheme.background
                             )
@@ -606,7 +610,7 @@ fun AddEditHabitScreen(
                             Text("시간", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 text = reminderTime ?: "09:00",
-                                color = themeColor,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
@@ -682,7 +686,7 @@ fun AddEditHabitScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = MaterialTheme.colorScheme.onBackground,
                     unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
-                    focusedBorderColor = themeColor,
+                    focusedBorderColor = themeMark,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 ),
                 maxLines = 4,
@@ -691,5 +695,6 @@ fun AddEditHabitScreen(
             
             Spacer(modifier = Modifier.height(20.dp))
         }
+    }
     }
 }

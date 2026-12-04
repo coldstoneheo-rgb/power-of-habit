@@ -135,7 +135,7 @@ private fun StatsFrame(kind: StatsKind, data: StatsData, appWidgetId: Int, body:
 /** 칸 색: 성공 = 습관색 · 기준미달 = 어두운 습관색 · 건너뜀 = 회색 · 미수행/기록 없음 = 희미. */
 @Composable
 private fun cellColor(status: String, accent: Color): ColorProvider = when (status) {
-    "SUCCESS" -> HabitWidgets.Colors.accent(accent)
+    "SUCCESS" -> HabitWidgets.Colors.face(accent) // 칸 = 면 → 밤 원색(밤 보정은 선 · 점 · 글자에만)
     "PARTIAL" -> HabitWidgets.Colors.partial(accent)
     "SKIPPED" -> HabitWidgets.Colors.skip
     else -> HabitWidgets.Colors.dotEmpty
@@ -207,7 +207,7 @@ class StreakGlanceWidget : StatsGlanceWidget(StatsKind.STREAK) {
         Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             StatBar("현재 연속", "${s.current}${s.unit}", s.currentFraction, HabitWidgets.Colors.partial(accent))
             Spacer(modifier = GlanceModifier.height(8.dp))
-            StatBar("최고 연속", "${s.best}${s.unit}", if (s.best > 0) 1f else 0f, HabitWidgets.Colors.accent(accent))
+            StatBar("최고 연속", "${s.best}${s.unit}", if (s.best > 0) 1f else 0f, HabitWidgets.Colors.face(accent))
         }
     }
 }
@@ -227,11 +227,11 @@ class TargetGoalGlanceWidget : StatsGlanceWidget(StatsKind.TARGET) {
     override fun Body(data: StatsData, habit: HabitEntity, accent: Color) {
         val t = StatsWidgetModel.target(habit, data.records, data.today)
         Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            StatBar("오늘", t.todayText, t.todayFraction, HabitWidgets.Colors.accent(accent))
+            StatBar("오늘", t.todayText, t.todayFraction, HabitWidgets.Colors.face(accent))
             Spacer(modifier = GlanceModifier.height(6.dp))
             // 매일 습관은 «이번 기간» = 오늘이라 첫 줄과 겹친다 — 그때는 빼고 이번 달만.
             if (t.periodLabel != "오늘") {
-                StatBar(t.periodLabel, t.periodText, t.periodFraction, HabitWidgets.Colors.accent(accent))
+                StatBar(t.periodLabel, t.periodText, t.periodFraction, HabitWidgets.Colors.face(accent))
                 Spacer(modifier = GlanceModifier.height(6.dp))
             }
             StatBar("이번 달", "${(t.monthFraction * 100).toInt()}%", t.monthFraction, HabitWidgets.Colors.partial(accent))

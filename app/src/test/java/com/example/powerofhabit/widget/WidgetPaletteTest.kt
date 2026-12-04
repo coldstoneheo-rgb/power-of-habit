@@ -64,10 +64,15 @@ class WidgetPaletteTest {
         assertEquals(DarkTokens.textDisabled, t.inkDisabled)
         assertEquals(DarkTokens.statusSkip, t.skip)
         assertEquals(DarkTokens.statusFail, t.fail)
-        for ((_, c) in habitColors) {
-            assertEquals("밤 습관색은 원색", c, t.accent(c))
+        for ((hex, c) in habitColors) {
+            // 밤 표시(선 · 점 · 글자)는 위젯 기본 바탕 위 3.0:1 보정(2026-12-04) — 3.0 이상인 색은 원색 그대로
+            assertEquals(hex, DarkTokens.markColor(c, DarkTokens.bgBase), t.accent(c))
+            assertTrue(hex, HabitColorTokens.contrastRatio(t.accent(c), DarkTokens.bgBase) >= 3f)
+            if (HabitColorTokens.contrastRatio(c, DarkTokens.bgBase) >= 3f) assertEquals("밤 습관색은 원색: $hex", c, t.accent(c))
             assertEquals(DarkTokens.partialAccent(c), t.partial(c))
         }
+        // 실제로 바뀌는 색은 클래식 블루 하나
+        assertEquals(listOf("#3F51B5"), habitColors.filter { (_, c) -> t.accent(c) != c }.map { it.first })
     }
 
     /**

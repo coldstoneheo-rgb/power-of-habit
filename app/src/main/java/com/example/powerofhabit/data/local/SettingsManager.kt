@@ -19,7 +19,7 @@ class SettingsManager @Inject constructor(
 ) {
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    // 처음 설치 값 = 다크(«딥 다크 차콜 + 샴페인골드»가 기본 테마 · 2026-12-02). 고른 적이 없는 기존 사용자도 이 값을 따른다.
+    // 처음 설치 값 = 다크(«딥 다크 차콜»이 기본 테마 · 2026-12-02 · 강조는 습관색 · 12-04). 고른 적이 없는 기존 사용자도 이 값을 따른다.
     // 위젯은 이 설정과 따로 시스템 낮/밤을 따른다.
     private val _themeMode = MutableStateFlow(prefs.getString("key_theme_mode", DEFAULT_THEME_MODE) ?: DEFAULT_THEME_MODE)
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()

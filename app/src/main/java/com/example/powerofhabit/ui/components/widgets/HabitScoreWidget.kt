@@ -28,6 +28,8 @@ fun HabitScoreWidget(
 ) {
     val yLabels = listOf("100%", "80%", "60%", "40%", "20%")
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    // 꺾은선 · 점 = 선 표시 → 밤 카드 위 3.0:1 보정(면이 아니므로 · 2026-12-04 LC 결정)
+    val lineColor = HabitTheme.colors.markColor(themeColor, HabitTheme.colors.bgLayer2)
     val gridColor = HabitTheme.colors.lineHair
 
     Column(
@@ -104,14 +106,14 @@ fun HabitScoreWidget(
 
                 drawPath(
                     path = path,
-                    color = themeColor,
+                    color = lineColor,
                     style = Stroke(width = 2.5.dp.toPx())
                 )
 
                 // Draw nodes for each data point
                 points.forEach { point ->
                     drawCircle(
-                        color = themeColor,
+                        color = lineColor,
                         radius = 4.5.dp.toPx(),
                         center = point
                     )

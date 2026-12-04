@@ -24,8 +24,7 @@ import androidx.glance.color.ColorProvider as DayNight
 import com.example.powerofhabit.MainActivity
 import com.example.powerofhabit.R
 import com.example.powerofhabit.data.DataRepository
-import com.example.powerofhabit.ui.theme.DarkTokens
-import com.example.powerofhabit.ui.theme.LightTokens
+import com.example.powerofhabit.ui.theme.HabitFallbackAccent
 import com.example.powerofhabit.ui.theme.parseHabitColorOr
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -205,17 +204,13 @@ object HabitWidgets {
     }
 
     /**
-     * Glance(컴포지션 밖) 전용 습관색 — 앱 화면은 habitAccent. 습관색 hex를 못 읽을 때만 대체 색을 쓰는데,
-     * 그 값은 그릴 때의 시스템 낮/밤에 맞춘 테마 primary다(낮 = 오렌지 · 밤 = 샴페인골드 · LC 게이트 관찰 2026-12-02).
+     * Glance(컴포지션 밖) 전용 습관색 — 앱 화면은 habitAccent. 위젯의 막대 · 점 · 달력 칸 · 연속 기록 · 고리는 모두 이 색 하나를 테마색으로 쓴다.
+     * 습관색 hex를 못 읽을 때만 [HabitFallbackAccent](습관 기본색)로 간다 — 낮/밤 테마 강조색으로 폴백하지 않는다(2026-12-04 «색은 습관에서만»).
+     * [context] · [mode]는 호출 자리를 바꾸지 않으려고 남겨 둔 인자다(대체 색이 낮/밤에 따라 갈리지 않는다).
      */
-    fun parseThemeColor(context: Context, hex: String?, mode: WidgetStyle.Mode = WidgetStyle.Mode.SYSTEM): Color {
-        val night = when (mode) {
-            WidgetStyle.Mode.LIGHT -> false
-            WidgetStyle.Mode.DARK -> true
-            WidgetStyle.Mode.SYSTEM -> isNight(context)
-        }
-        return parseHabitColorOr(hex, if (night) DarkTokens.primary else LightTokens.primary)
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun parseThemeColor(context: Context, hex: String?, mode: WidgetStyle.Mode = WidgetStyle.Mode.SYSTEM): Color =
+        parseHabitColorOr(hex, HabitFallbackAccent)
 
     /**
      * 위젯 색: 낮/밤 두 값을 묶은 Glance ColorProvider(시스템 테마를 따른다 · 2026-12-01 테마 A).
@@ -241,9 +236,13 @@ object HabitWidgets {
         val fail: ColorProvider @Composable get() = pick(WidgetPalette.light.fail, WidgetPalette.dark.fail)
         val dotEmpty: ColorProvider @Composable get() = pick(WidgetPalette.light.dotEmpty, WidgetPalette.dark.dotEmpty)
 
-        /** 습관색 글자 · 완료 표시 · 성공 점(낮은 옅은 바탕 대비 보정, 밤은 원색). */
+        /** 습관색 글자 · 완료 표시 · 성공 점 · 고리(낮 = 옅은 바탕 4.5:1 보정 · 밤 = 3.0:1 보정 — [WidgetPalette.accent]). */
         @Composable
         fun accent(accent: Color): ColorProvider = pick(WidgetPalette.light.accent(accent), WidgetPalette.dark.accent(accent))
+
+        /** 습관색 «면»(진행 막대 · 이력 칸): 낮은 지금처럼 보정색, 밤은 원색 — 밤 보정은 면에 걸지 않는다(2026-12-04 LC 결정). */
+        @Composable
+        fun face(accent: Color): ColorProvider = pick(WidgetPalette.light.accent(accent), accent)
 
         /** 기준미달 수행: 앱과 완전히 같은 함수(테마별 토큰). */
         @Composable
