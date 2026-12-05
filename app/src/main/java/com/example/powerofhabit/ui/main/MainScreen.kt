@@ -479,7 +479,7 @@ internal fun MainScreenContent(
                         Column(
                             modifier = Modifier
                                 .width(32.dp)
-                                .semantics(mergeDescendants = true) { if (isToday) contentDescription = TodayMarker.label(date.dayOfMonth) },
+                                .semantics(mergeDescendants = true) { if (isToday) contentDescription = TodayMarker.label(date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN), date.dayOfMonth) },
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -970,5 +970,6 @@ internal object TodayMarker {
     const val WIDTH_DP = 14
     const val HEIGHT_DP = 3
     const val GAP_DP = 2
-    fun label(dayOfMonth: Int) = "오늘 ${dayOfMonth}일"
+    /** 오늘 칸은 contentDescription이 합쳐진 요일 · 숫자를 대신하므로 요일까지 넣는다(예: «오늘 수요일 25일»). */
+    fun label(dayOfWeekShort: String, dayOfMonth: Int) = "오늘 ${dayOfWeekShort}요일 ${dayOfMonth}일"
 }
