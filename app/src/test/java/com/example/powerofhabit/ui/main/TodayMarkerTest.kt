@@ -22,5 +22,9 @@ class TodayMarkerTest {
         assertTrue(TodayMarker.WIDTH_DP in 10..20)
         assertTrue(src.contains("TodayMarker.label(date.dayOfMonth)"))
         assertEquals("오늘 5일", TodayMarker.label(5))
+        // 막대는 오늘만 · 숫자와 같은 잉크, 숫자 4칸은 같은 잉크(막대가 빠지거나 다른 날에 붙는 변이를 잡는다)
+        assertTrue(src.contains(".background(if (isToday) ink else Color.Transparent)"))
+        assertTrue(src.contains("text = date.dayOfMonth.toString(),
+                                color = ink,") || src.contains("color = ink,"))
     }
 }
