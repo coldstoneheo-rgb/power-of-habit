@@ -146,7 +146,7 @@ data class HabitColorTokens(
             error = statusError,
             onError = onAccent(statusError)
         ).let { scheme ->
-            if (!isDark) scheme // 라이트는 그대로(2026-12-02 사용자: 라이트 테마는 바꾸지 않는다)
+            if (!isDark) scheme // 라이트: M3 기본 스킴 + primary만 중립 진회(2026-12-05 · 나머지 보라 계열 매핑은 다음 PR 후보)
             // 다크: M3 기본 보라(secondary · tertiary 계열)가 선택 칩 등에 새지 않게 중립 강조 · 차콜 계단으로 묶는다
             else scheme.copy(
                 secondary = primary,

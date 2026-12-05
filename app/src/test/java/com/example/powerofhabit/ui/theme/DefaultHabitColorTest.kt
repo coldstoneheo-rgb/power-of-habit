@@ -45,7 +45,7 @@ class DefaultHabitColorTest {
     }
 
     @Test
-    fun defaultThemeColorHex_matchesPrimaryToken_inBothThemes() {
+    fun defaultThemeColorHex_isFallbackAccent_notLightPrimary() {
         // android.graphics.Color.parseColor는 JVM 테스트에서 스텁이라 직접 파싱한다
         val rgb = HabitEntity.DEFAULT_THEME_COLOR_HEX.removePrefix("#").toLong(16)
         val fromHex = Color(0xFF000000L or rgb)
@@ -71,7 +71,7 @@ class DefaultHabitColorTest {
     }
 
     @Test
-    fun primaryToken_isNeutralDarkOrangeLight_andReadableOnItself() {
+    fun primaryToken_isNeutralInBothThemes_andReadableOnItself() {
         assertEquals(CharcoalSets.selected.primary, DarkTokens.primary)
         assertEquals(DarkNeutralAccent, DarkTokens.primary)
         // 다크 강조색은 색이 없다(R · G · B 차 ≤ 6/255) — 샴페인골드로 되돌리지 않는다
@@ -80,9 +80,10 @@ class DefaultHabitColorTest {
         assertTrue("spread=$spread", spread <= 6f / 255f)
         assertTrue(DarkTokens.primary != Color(0xFFD8C08E))
         assertEquals(LightNeutralAccent, LightTokens.primary)
+        assertEquals(Color(0xFF545458), LightNeutralAccent) // 회의 값 고정
         val q = LightTokens.primary
         assertTrue(maxOf(q.red, q.green, q.blue) - minOf(q.red, q.green, q.blue) <= 6f / 255f) // 라이트도 색 없음
-        // 조작 요소(스위치 · 슬라이더) 기준 3.0 — 옛 오렌지는 1.96
+        // 바탕 위 4.5(글자로도 쓰임 · 조작 요소 기준 3.0보다 높게) — 옛 오렌지는 1.96
         assertTrue(HabitColorTokens.contrastRatio(LightTokens.primary, LightTokens.bgBase) >= 4.5f)
         for (tokens in listOf(DarkTokens, LightTokens)) {
             // 버튼 글자(onAccent) 대 primary 배경: AA 본문 기준 4.5:1
