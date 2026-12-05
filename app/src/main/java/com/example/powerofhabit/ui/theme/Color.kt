@@ -96,3 +96,30 @@ val PremiumMatteColors = listOf(
  */
 fun randomHabitColorHex(random: kotlin.random.Random = kotlin.random.Random.Default): String =
     PremiumMatteColors[random.nextInt(PremiumMatteColors.size)].first
+
+/**
+ * 색 고르기 대화 상자에 그릴 목록. 저장된 색이 팔레트에 없으면(옛 기본 `#42A5F5` · 옛 앱 DB 가져오기의 `#FF9800` · 그 백업 복원)
+ * 그 색을 **맨 앞 1칸**으로 더해 선택 표시가 보이게 하고, 다른 색을 골랐다가도 원래 색으로 돌아갈 수 있게 한다(2026-12-05 회의).
+ * 팔레트 안의 색이거나 읽을 수 없는 값이면 팔레트 그대로. 순수 함수(JVM 시험용 — `android.graphics.Color`를 쓰지 않는다).
+ */
+fun colorPickerEntries(
+    savedHex: String?,
+    palette: List<Pair<String, Color>> = PremiumMatteColors
+): List<Pair<String, Color>> {
+    val hex = savedHex?.trim().orEmpty()
+    if (hex.isEmpty() || palette.any { it.first.equals(hex, ignoreCase = true) }) return palette
+    val color = parseHexColorOrNull(hex) ?: return palette
+    return listOf(hex to color) + palette
+}
+
+/** `#RRGGBB` · `#AARRGGBB`만 읽는다(그 밖은 null). */
+internal fun parseHexColorOrNull(hex: String): Color? {
+    val body = hex.removePrefix("#")
+    if (body.any { it.lowercaseChar() !in "0123456789abcdef" }) return null
+    val v = body.toLongOrNull(16) ?: return null
+    return when (body.length) {
+        6 -> Color(0xFF000000L or v)
+        8 -> Color(v)
+        else -> null
+    }
+}
