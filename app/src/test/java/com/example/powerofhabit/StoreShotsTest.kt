@@ -43,6 +43,8 @@ class StoreShotsTest {
 
     private val app: PowerOfHabitApp get() = ApplicationProvider.getApplicationContext()
 
+    private val seededColors = mutableListOf<String>()
+
     private fun seed() = runBlocking {
         val today = LocalDate.now()
         val repo = app.repository
@@ -58,9 +60,10 @@ class StoreShotsTest {
         ).forEachIndexed { i, s ->
             val habit = HabitEntity(
                 title = s.title, question = s.question, frequencyType = "DAILY", frequencyValue = "",
-                reminderTime = null, themeColor = PremiumMatteColors[(i * 5) % PremiumMatteColors.size].first,
+                reminderTime = null, themeColor = PremiumMatteColors[(i * 4) % PremiumMatteColors.size].first /* 30색에서 7습관 모두 다른 색 */,
                 habitType = if (s.unit == null) "CHECK" else "VALUE", unit = s.unit, targetValue = s.target
             )
+            seededColors += habit.themeColor
             val id = repo.insertHabit(habit).toInt()
             for (d in 0L..70L) {
                 val miss = (d + i).toInt() % s.missEvery == s.missEvery - 1
@@ -109,5 +112,6 @@ class StoreShotsTest {
             shot(scenario, "4-edit")
         }
         assertEquals(7, runBlocking { app.repository.getAllHabits().first() }.size)
+        assertEquals("스토어 그림 7습관은 모두 다른 색", 7, seededColors.toSet().size)
     }
 }
