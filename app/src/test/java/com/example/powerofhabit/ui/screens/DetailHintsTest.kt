@@ -19,6 +19,8 @@ class DetailHintsTest {
             assertTrue("한 줄(20자 이하): $t", t.length <= 20)
         }
         assertEquals("점수", DetailHints.SCORE_LABEL)
+        assertEquals("최근 기록일수록 크게 반영", DetailHints.SCORE)
+        assertEquals("날짜를 눌러 기록 고치기", DetailHints.CALENDAR)
     }
 
     @Test
