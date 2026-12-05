@@ -27,5 +27,9 @@ class DetailHintsTest {
         assertFalse(src.contains("\"EMA 점수\""))
         assertFalse(src.contains("가중치를 둔 습관 형성 정도"))
         assertFalse(src.contains("💡 날짜를 누르면"))
+        // 세 문구가 화면에 실제로 쓰인다(상수만 남고 줄이 빠지는 변이를 잡는다)
+        for (ref in listOf("text = DetailHints.SCORE_LABEL", "text = DetailHints.SCORE,", "text = DetailHints.CALENDAR")) {
+            assertTrue("화면에 $ref", src.contains(ref))
+        }
     }
 }
