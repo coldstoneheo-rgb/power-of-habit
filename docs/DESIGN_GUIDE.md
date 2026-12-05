@@ -159,7 +159,7 @@
 | `text.primary` | `#F2F2F7` | 제목·숫자 |
 | `text.secondary` | `#9A9AA3` | 캡션·단위·축 |
 | `text.disabled` | `#55555E` | 미완료 마크, 비활성 |
-| `accent.habit` | 습관별 36색(기존 `PremiumMatteColors`) | 이름·완료 마크·차트·섹션 제목 |
+| `accent.habit` | 습관별 30색(`PremiumMatteColors` · 12-05 회의로 37 → 30) | 이름·완료 마크·차트·섹션 제목 |
 | `accent.habit.dim` | accent @ 45% | 바 트랙 위 비강조 구간, 이력 막대 |
 | `accent.habit.glow` | accent @ 12% | 선택 셀 배경, 캘린더 오늘 |
 | `accent.habit.partial` | `lerp(accent, text.secondary, 0.6)` + AA 보정 | 수치형 "수행했지만 기준 미달" — 성공(accent)·미수행(text.disabled)과 3상태 구분. 위젯은 다크 값 고정 |

@@ -69,7 +69,7 @@
 ■ 화면
 
 · 다크 테마와 라이트 테마를 지원합니다.
-· 습관 색은 36가지 중에서 고릅니다.
+· 습관 색은 30가지 중에서 고릅니다.
 ```
 - «백업: 파일 내보내기(JSON·CSV) + 본인 Google Drive(선택).» 1줄 포함(HO 요구).
 - 2026-12-02: «새 버전 확인» 1줄 추가(인앱 업데이트 #74 · 처리방침 9항). 고치기 전 콘솔 자세한 설명 = 이 블록(1,213자 같음)을 확인했다. 위젯 문단(1×1 · 2×2만)은 콘솔도 같은 옛 글이다 — 이번 범위 밖.
@@ -161,4 +161,4 @@
 | 파일 내보내기 JSON·CSV | RELEASE.md §4-1 · `ui/screens/HabitDetailScreen.kt:762`(CSV) |
 | Drive 앱 전용 숨김 공간 | `backup/GoogleDriveBackupManager.kt:59-60`(`DRIVE_APPDATA`) |
 | 다크/라이트 | `ui/main/MainScreen.kt` «다크 모드 적용» · `data/local/SettingsManager.kt:27` |
-| 36색 | `PremiumMatteColors` 36개 · `AddEditHabitScreen.kt:232` `chunked(6)` |
+| 30색 | `PremiumMatteColors` 30개(12-05 회의 · 37 → 30) · `AddEditHabitScreen.kt` `colorPickerEntries(…).chunked(6)` |

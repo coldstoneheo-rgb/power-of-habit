@@ -32,4 +32,14 @@ class ColorPickerEntriesTest {
         assertEquals(Color(0xFF3F51B5), parseHexColorOrNull("#3F51B5"))
         assertEquals(Color(0x803F51B5), parseHexColorOrNull("#803F51B5"))
     }
+
+    /** 화면 연결 고정(JVM 시험이 화면을 그리지 않으므로 소스로): 대화 상자가 저장 색을 넘겨 [colorPickerEntries]를 쓰고, 수정 화면이 저장 색을 기억한다. */
+    @Test
+    fun editScreen_usesPickerEntriesWithSavedColor() {
+        val src = java.io.File("src/main/java/com/example/powerofhabit/ui/screens/AddEditHabitScreen.kt").readText()
+        org.junit.Assert.assertTrue(src.contains("colorPickerEntries(savedThemeHex)"))
+        org.junit.Assert.assertTrue(src.contains("savedThemeHex = habit.themeColor"))
+        org.junit.Assert.assertFalse(src.contains("PremiumMatteColors.chunked(6)"))
+        org.junit.Assert.assertTrue(src.contains("\"현재 색 \$hex\""))
+    }
 }

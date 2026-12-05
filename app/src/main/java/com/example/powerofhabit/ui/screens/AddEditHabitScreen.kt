@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.platform.LocalContext
@@ -276,8 +277,14 @@ fun AddEditHabitScreen(
                         ) {
                             rowColors.forEach { (hex, color) ->
                                 val isSelected = selectedThemeHex.uppercase() == hex.uppercase()
+                                // 화면 읽기: 팔레트 밖 저장 색(맨 앞 칸)은 «현재 색», 나머지는 «색 #hex» · 선택 상태(2026-12-05 검수)
+                                val isSavedOffPalette = PremiumMatteColors.none { it.first.equals(hex, ignoreCase = true) }
                                 Box(
                                     modifier = Modifier
+                                        .semantics {
+                                            contentDescription = if (isSavedOffPalette) "현재 색 $hex" else "색 $hex"
+                                            selected = isSelected
+                                        }
                                         .size(32.dp)
                                         .clip(CircleShape)
                                         .background(color)
