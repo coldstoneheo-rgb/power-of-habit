@@ -49,7 +49,10 @@ val DarkNeutralAccent = Color(0xFFD4D4D8)
  */
 const val ChampagneGoldHex = "#D8C08E"
 
-// 습관 색 팔레트(Hex + Color). 새 습관은 [randomHabitColorHex]로 이 중 하나를 무작위로 받는다.
+// 습관 색 팔레트(Hex + Color) 30색 = 6열 × 5줄. 새 습관은 [randomHabitColorHex]로 이 중 하나를 무작위로 받는다.
+// 2026-12-05 회의: 서로 아주 비슷한 7색을 고르기 목록에서 뺐다(Light Blue #4FC3F7 · Brass #B5A642 · Copper #B87333 ·
+// Persian Green #26A69A · Sand #C2B280 · Coral #FF7043 · Lime #DCE775) — 가장 가까운 두 색의 차이(Oklab × 100) 3.9 → 5.7.
+// 그 색을 이미 쓰는 습관은 저장된 hex 그대로 그려지고, 색 고르기에서는 [colorPickerEntries]가 맨 앞 1칸으로 보여 준다.
 val PremiumMatteColors = listOf(
     "#E57373" to Color(0xFFE57373), // Matte Red
     "#F06292" to Color(0xFFF06292), // Matte Rose
@@ -57,12 +60,10 @@ val PremiumMatteColors = listOf(
     "#9575CD" to Color(0xFF9575CD), // Matte Deep Purple
     "#7986CB" to Color(0xFF7986CB), // Matte Indigo
     "#64B5F6" to Color(0xFF64B5F6), // Matte Blue
-    "#4FC3F7" to Color(0xFF4FC3F7), // Matte Light Blue
     "#4DD0E1" to Color(0xFF4DD0E1), // Matte Cyan
     "#4DB6AC" to Color(0xFF4DB6AC), // Matte Teal
     "#81C784" to Color(0xFF81C784), // Matte Green
     "#AED581" to Color(0xFFAED581), // Matte Light Green
-    "#DCE775" to Color(0xFFDCE775), // Matte Lime
     "#FFF176" to Color(0xFFFFF176), // Matte Yellow
     "#FFD54F" to Color(0xFFFFD54F), // Matte Amber
     "#FFB74D" to Color(0xFFFFB74D), // Matte Orange
@@ -70,18 +71,13 @@ val PremiumMatteColors = listOf(
     "#A1887F" to Color(0xFFA1887F), // Matte Brown
     "#E0E0E0" to Color(0xFFE0E0E0), // Matte Silver Grey
     "#90A4AE" to Color(0xFF90A4AE), // Matte Blue Grey
-    "#C2B280" to Color(0xFFC2B280), // Matte Sand
     "#8E9F80" to Color(0xFF8E9F80), // Matte Sage
     "#CD7F32" to Color(0xFFCD7F32), // Matte Bronze
-    "#B5A642" to Color(0xFFB5A642), // Matte Brass
-    "#B87333" to Color(0xFFB87333), // Matte Copper
     "#D4AF37" to Color(0xFFD4AF37), // Matte Gold
     "#808000" to Color(0xFF808000), // Matte Olive
     "#3F51B5" to Color(0xFF3F51B5), // Matte Classic Blue
     "#E040FB" to Color(0xFFE040FB), // Matte Neon Purple
     "#00E676" to Color(0xFF00E676), // Matte Neon Green
-    "#26A69A" to Color(0xFF26A69A), // Matte Persian Green
-    "#FF7043" to Color(0xFFFF7043), // Matte Coral
     "#A7FFEB" to Color(0xFFA7FFEB), // Matte Mint
     "#9E9D24" to Color(0xFF9E9D24), // Matte Mustard Yellow
     "#00BCD4" to Color(0xFF00BCD4), // Matte Ocean Blue

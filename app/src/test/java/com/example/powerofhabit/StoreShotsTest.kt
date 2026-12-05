@@ -58,7 +58,7 @@ class StoreShotsTest {
         ).forEachIndexed { i, s ->
             val habit = HabitEntity(
                 title = s.title, question = s.question, frequencyType = "DAILY", frequencyValue = "",
-                reminderTime = null, themeColor = PremiumMatteColors[(i * 5) % PremiumMatteColors.size].first,
+                reminderTime = null, themeColor = PremiumMatteColors[(i * 4) % PremiumMatteColors.size].first /* 30색에서 7습관 모두 다른 색 */,
                 habitType = if (s.unit == null) "CHECK" else "VALUE", unit = s.unit, targetValue = s.target
             )
             val id = repo.insertHabit(habit).toInt()
