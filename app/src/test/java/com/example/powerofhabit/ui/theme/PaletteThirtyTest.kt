@@ -48,7 +48,7 @@ class PaletteThirtyTest {
     private fun oklab(hex: String): DoubleArray {
         val v = hex.removePrefix("#").toLong(16)
         fun lin(c: Long): Double { val x = c / 255.0; return if (x <= 0.04045) x / 12.92 else ((x + 0.055) / 1.055).pow(2.4) }
-        val r = lin(v shr 16 and 0xFF); val g = lin(v shr 8 and 0xFF); val b = lin(v and 0xFF)
+        val r = lin(v shr 16 and 0xFFL); val g = lin(v shr 8 and 0xFFL); val b = lin(v and 0xFFL)
         val l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
         val m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
         val s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
