@@ -244,7 +244,7 @@ private const val RING_DP = 42
 private const val RING_STROKE_DP = 3.5f
 
 /**
- * 레퍼런스 1×1 체크처럼 표시 둘레에 습관 점수 고리를 두른다. 점수는 앱 상세 «EMA 점수»와 같은 값(조건 9).
+ * 레퍼런스 1×1 체크처럼 표시 둘레에 습관 점수 고리를 두른다. 점수는 앱 상세 «점수»(도넛)와 같은 값(조건 9).
  * 읽기 이름 «점수 N점»으로 화면 읽기 · 자동 대조(uiautomator)가 값을 본다.
  */
 @Composable
