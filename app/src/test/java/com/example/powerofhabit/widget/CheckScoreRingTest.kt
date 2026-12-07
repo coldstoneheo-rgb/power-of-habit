@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
 
-/** 1×1 체크 위젯의 점수 고리 = 앱 상세 «EMA 점수»와 같은 함수 · 같은 반올림(조건 9). */
+/** 1×1 체크 위젯의 점수 고리 = 앱 상세 «점수»와 같은 함수 · 같은 반올림(조건 9). */
 class CheckScoreRingTest {
     private val today = LocalDate.of(2026, 12, 2)
     private val habit = HabitEntity(

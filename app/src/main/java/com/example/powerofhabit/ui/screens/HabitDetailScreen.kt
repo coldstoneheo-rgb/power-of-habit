@@ -338,22 +338,6 @@ private fun HabitDetailBody(
             // 1. Quick Summary (Donut Chart & 2x2 Stats Dashboard)
             CardSection(accent = themeColor, title = "한눈에 보기") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.small)
-                            .background(HabitTheme.colors.bgLayer3)
-                            .padding(10.dp)
-                    ) {
-                        Text(
-                            text = "💡 EMA 점수는 최근 완료 여부에 더 가중치를 둔 습관 형성 정도(0~100점)를 나타냅니다.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp,
-                            letterSpacing = -0.5.sp
-                        )
-                    }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -384,7 +368,7 @@ private fun HabitDetailBody(
                                 )
                             }
                             Text(
-                                text = "EMA 점수",
+                                text = DetailHints.SCORE_LABEL,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp,
                                 letterSpacing = -0.5.sp
@@ -412,6 +396,14 @@ private fun HabitDetailBody(
                             }
                         }
                     }
+
+                    // 점수의 뜻 한 줄(2026-12-05 회의): 상자 · 💡 · «EMA» 없이 도넛 바로 밑 전체 폭.
+                    Text(
+                        text = DetailHints.SCORE,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        letterSpacing = -0.5.sp
+                    )
                 }
             }
 
@@ -496,7 +488,7 @@ private fun HabitDetailBody(
             CardSection(accent = themeColor, title = "실행 이력") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "💡 날짜를 누르면 과거 실행 기록을 수정할 수 있습니다.",
+                        text = DetailHints.CALENDAR,
                         color = HabitTheme.colors.textSecondary,
                         fontSize = 12.sp,
                         letterSpacing = -0.5.sp
@@ -785,4 +777,14 @@ private fun exportHabitRecordsToCsv(context: Context, habit: HabitEntity, record
     } catch (e: Exception) {
         Toast.makeText(context, "CSV 내보내기 실패: ${e.message}", Toast.LENGTH_SHORT).show()
     }
+}
+
+/**
+ * 습관 상세의 안내 문구(2026-12-05 회의 합의): 낱말 꼴 · 💡 없음 · 개발 용어(«EMA») 없음.
+ * 위젯 · 절 제목과 같은 이름 «점수»를 쓴다(`StatsWidgetModel.SCORE` · «점수 추이»).
+ */
+internal object DetailHints {
+    const val SCORE_LABEL = "점수"
+    const val SCORE = "최근 기록일수록 크게 반영"
+    const val CALENDAR = "날짜를 눌러 기록 고치기"
 }
