@@ -664,7 +664,8 @@ internal fun MainScreenContent(
                             text = driveEmail?.let { "연결된 계정: $it" } ?: "연결된 Google 계정 없음 — 백업/복원 버튼을 누르면 로그인을 요청합니다.",
                             color = HabitTheme.colors.textSecondary,
                             style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
+                            // 안내 문장은 큰 글자에서 줄을 넘겨 끝까지 읽히게 하고, 메일 주소만 한 줄 말줄임을 유지한다.
+                            maxLines = if (driveEmail == null) Int.MAX_VALUE else 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )

@@ -386,7 +386,8 @@ fun AddEditHabitScreen(
                 Box(
                     modifier = Modifier
                         .width(84.dp)
-                        .clip(OutlinedTextFieldDefaults.shape)
+                        // clip을 두지 않는다: 테두리 위로 떠오른 라벨 "색"의 위쪽 절반이 잘린다(2026-12-08 에뮬 실측).
+                        // indication = null이라 눌림 표시도 없어 clip이 할 일이 없다.
                         .clickable(
                             interactionSource = colorFieldInteraction,
                             indication = null,
