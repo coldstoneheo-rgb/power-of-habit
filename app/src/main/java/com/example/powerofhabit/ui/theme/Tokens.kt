@@ -60,7 +60,7 @@ data class HabitColorTokens(
     /**
      * 앱 강조(primary): 설정 · 목록 머리 · 버튼 · 스위치 · 로딩 · 오늘 날짜 등 **습관 맥락 밖** 강조에만 쓴다.
      * 다크 = 색 없는 중립 밝은 회(2026-12-04 사용자 지시: «샴페인골드는 앱의 기본 테마가 아니라 습관 색 팔레트의 한 색»).
-     * 라이트 = 브랜드 오렌지(2026-12-02 «라이트 테마는 바꾸지 않는다»).
+     * 라이트 = 중립 진회 [LightNeutralAccent](2026-12-05 · 옛 오렌지는 1.96:1).
      * 습관 맥락(상세 · 목록의 줄 · 입력 대화 상자 · 습관 만들기/수정 · 위젯)은 이 값을 쓰지 않는다 — 그 습관의 `habit.themeColor`를
      * [HabitAccentTheme]로 M3 primary 자리에 덮어 쓰고, 색을 못 읽으면 [HabitFallbackAccent](습관 기본색)로 간다.
      */
@@ -83,7 +83,7 @@ data class HabitColorTokens(
      * 액센트로 채운 면(상세 머리띠 · 상태 칩 · 단추 · 위젯 체크 타일 · 달력 성공 칸) 위의 글자/아이콘 색.
      * 두 잉크(어두운 `#1C1C1E` · 밝은 `#F2F2F7`) 중 **대비가 큰 쪽**을 고르고, 그래도 4.5:1 미만이면 순수 검정/흰색 중 큰 쪽
      * (두 극단 중 큰 쪽은 어떤 색 위에서도 4.58:1 이상 — 수학적 하한). 2026-12-04 LC 결정: 옛 «휘도 0.4» 한 줄 규칙은
-     * 중간 밝기 습관색(예: `#4DB6AC`) 위에서 밝은 잉크를 골라 2.2:1까지 떨어졌다. 37색 중 19색의 원색 면 글자가 밝은 → 어두운 잉크로 바뀐다.
+     * 중간 밝기 습관색(예: `#4DB6AC`) 위에서 밝은 잉크를 골라 2.2:1까지 떨어졌다. (당시) 37색 중 19색의 원색 면 글자가 밝은 → 어두운 잉크로 바뀐다.
      */
     fun onAccent(accent: Color): Color {
         val best = if (contrastRatio(INK_DARK, accent) >= contrastRatio(INK_LIGHT, accent)) INK_DARK else INK_LIGHT
@@ -110,7 +110,7 @@ data class HabitColorTokens(
      * 습관색 «선 · 점 · 체크 표시 · 조작 요소»(글자 아님 · 면 아님)의 밤 보정: 다크에서 [background] 위 3.0:1(WCAG 비글자 대비)이 될 때까지
      * 흰색 쪽으로 12%씩 당긴다. 라이트는 원색 그대로(2026-12-02 «라이트 테마는 바꾸지 않는다»). 막대 · 달력 칸 · 타일 같은 **면에는 쓰지 않는다**.
      * 2026-12-04 LC 결정: 밤 3.0 미만 습관색(`#3F51B5` 2.61)은 팔레트에서 빼지 않고 이 보정으로 푼다 — 이미 그 색을 쓰는 습관도 함께 고쳐진다.
-     * 팔레트 37색 중 밤 바탕 · 카드 위에서 실제로 바뀌는 색은 `#3F51B5` 하나(→ 약 `#5267BF`)다.
+     * 팔레트(12-05 뒤 30색) 중 밤 바탕 · 카드 위에서 실제로 바뀌는 색은 `#3F51B5` 하나(→ 약 `#5267BF`)다.
      */
     fun markColor(accent: Color, background: Color = bgBase): Color {
         if (!isDark) return accent
@@ -146,7 +146,7 @@ data class HabitColorTokens(
             error = statusError,
             onError = onAccent(statusError)
         ).let { scheme ->
-            if (!isDark) scheme // 라이트는 그대로(2026-12-02 사용자: 라이트 테마는 바꾸지 않는다)
+            if (!isDark) scheme // 라이트: M3 기본 스킴 + primary만 중립 진회(2026-12-05 · 나머지 보라 계열 매핑은 다음 PR 후보)
             // 다크: M3 기본 보라(secondary · tertiary 계열)가 선택 칩 등에 새지 않게 중립 강조 · 차콜 계단으로 묶는다
             else scheme.copy(
                 secondary = primary,
@@ -297,7 +297,7 @@ val LightTokens = HabitColorTokens(
     statusSkip = Color(0xFF6B6B75),
     statusFail = Color(0xFFB94A4A),
     statusError = Color(0xFFD64545),
-    primary = HabitOrange
+    primary = LightNeutralAccent
 )
 
 val LocalHabitTokens = staticCompositionLocalOf { DarkTokens }

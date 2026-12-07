@@ -76,7 +76,7 @@ class HabitAccentSchemeTest {
         assertEquals(listOf("#3F51B5"), changed)
     }
 
-    /** LC 결정 2026-12-04(㉤3): 습관색 면 위 글자는 37색 · 낮밤 모두 4.5:1 이상 — 원색 면(타일 · 머리띠)과 M3 primary 면(단추) 둘 다. */
+    /** LC 결정 2026-12-04(㉤3): 습관색 면 위 글자는 팔레트 전부 · 낮밤 모두 4.5:1 이상 — 원색 면(타일 · 머리띠)과 M3 primary 면(단추) 둘 다. */
     @Test
     fun onAccent_isReadable_onEveryHabitColorSurface() {
         for ((hex, c) in PremiumMatteColors + (HabitEntityDefault to HabitOrange)) {

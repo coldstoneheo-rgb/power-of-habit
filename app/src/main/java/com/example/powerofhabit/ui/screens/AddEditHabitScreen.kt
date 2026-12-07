@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.platform.LocalContext
@@ -74,6 +75,8 @@ fun AddEditHabitScreen(
     var isReminderEnabled by remember { mutableStateOf(false) }
     // 새 습관은 팔레트에서 무작위 색으로 시작(수정 화면은 아래 LaunchedEffect가 저장된 색으로 덮는다)
     var selectedThemeHex by remember { mutableStateOf(randomHabitColorHex()) }
+    // 수정 화면: 저장돼 있던 색(팔레트 밖일 수 있음 — 옛 기본 #42A5F5 · 옛 DB 가져오기 #FF9800). 색 고르기 맨 앞 1칸으로 보인다.
+    var savedThemeHex by remember { mutableStateOf<String?>(null) }
     var habitType by remember { mutableStateOf(defaultHabitType) }
     var unit by remember { mutableStateOf("") }
     var targetValueString by remember { mutableStateOf("") }
@@ -116,6 +119,7 @@ fun AddEditHabitScreen(
             reminderTime = habit.reminderTime
             isReminderEnabled = habit.isReminderEnabled
             selectedThemeHex = habit.themeColor
+            savedThemeHex = habit.themeColor
             habitType = habit.habitType
             unit = habit.unit ?: ""
             targetValueString = ValueInput.format(habit.targetValue) // 기록 입력칸과 같은 표기("5.0" 대신 "5")
@@ -257,7 +261,7 @@ fun AddEditHabitScreen(
                 )
             },
             text = {
-                val chunkedColors = remember { PremiumMatteColors.chunked(6) }
+                val chunkedColors = remember(savedThemeHex) { colorPickerEntries(savedThemeHex).chunked(6) }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
@@ -273,8 +277,14 @@ fun AddEditHabitScreen(
                         ) {
                             rowColors.forEach { (hex, color) ->
                                 val isSelected = selectedThemeHex.uppercase() == hex.uppercase()
+                                // 화면 읽기: 팔레트 밖 저장 색(맨 앞 칸)은 «현재 색», 나머지는 «색 #hex» · 선택 상태(2026-12-05 검수)
+                                val isSavedOffPalette = PremiumMatteColors.none { it.first.equals(hex, ignoreCase = true) }
                                 Box(
                                     modifier = Modifier
+                                        .semantics {
+                                            contentDescription = if (isSavedOffPalette) "현재 색 $hex" else "색 $hex"
+                                            selected = isSelected
+                                        }
                                         .size(32.dp)
                                         .clip(CircleShape)
                                         .background(color)

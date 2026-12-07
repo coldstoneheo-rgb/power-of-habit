@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -474,8 +475,11 @@ internal fun MainScreenContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     dates.forEach { date ->
+                        val isToday = date == today
                         Column(
-                            modifier = Modifier.width(32.dp),
+                            modifier = Modifier
+                                .width(32.dp)
+                                .semantics(mergeDescendants = true) { if (isToday) contentDescription = TodayMarker.label(date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN), date.dayOfMonth) },
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -484,11 +488,21 @@ internal fun MainScreenContent(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
+                            // 오늘 = 색이 아니라 숫자 밑 짧은 막대(2026-12-05 회의 · 전문가 답): 4칸 숫자는 같은 잉크 · 같은 굵기,
+                            // 막대도 같은 잉크(바탕 대비 3.0 이상) · 오늘 숫자를 다른 날보다 옅게 칠하지 않는다. 다크 · 라이트 공통.
+                            val ink = MaterialTheme.colorScheme.onBackground
                             Text(
                                 text = date.dayOfMonth.toString(),
-                                color = if (date == today) HabitTheme.colors.accentForText(HabitTheme.colors.primary) else MaterialTheme.colorScheme.onBackground,
+                                color = ink,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = TodayMarker.GAP_DP.dp)
+                                    .size(width = TodayMarker.WIDTH_DP.dp, height = TodayMarker.HEIGHT_DP.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (isToday) ink else Color.Transparent)
                             )
                         }
                     }
@@ -949,4 +963,13 @@ private fun WidgetOpacitySetting(level: Int, onChange: (Int) -> Unit) {
             lineHeight = 16.sp
         )
     }
+}
+
+/** 홈 목록 머리의 «오늘» 표시(2026-12-05 회의): 숫자 밑 짧은 막대. 모든 날짜 칸이 같은 자리를 비워 둬 줄이 흔들리지 않는다. */
+internal object TodayMarker {
+    const val WIDTH_DP = 14
+    const val HEIGHT_DP = 3
+    const val GAP_DP = 2
+    /** 오늘 칸은 contentDescription이 합쳐진 요일 · 숫자를 대신하므로 요일까지 넣는다(예: «오늘 수요일 25일»). */
+    fun label(dayOfWeekShort: String, dayOfMonth: Int) = "오늘 ${dayOfWeekShort}요일 ${dayOfMonth}일"
 }
