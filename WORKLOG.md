@@ -14,9 +14,9 @@ project: power-of-habit
 agent: claude-code (LC TASK-2026-1208 새벽 무인 · 본 창 + 이어받은 창)
 summary: 다음 판 4건(#87 · #86 · #88 · #89) main 머지 · 판 121을 비공개 테스트 Alpha에 저장(검토 제출은 사용자 아침 한 줄 대기) · #91 신청 문서를 이 상태로 고침 · 복귀 1쪽
 status: on_track
-progress: "머지 cd6d33b · 0fd2b1c · 90f1907 · bfc43c4(head = 발주 SHA · --match-head-commit) · 121 업로드 받아들여짐(업로드 키 일치 · 경고 1 디버그 기호 · 오류 0) · 테스터 Google 그룹스 2 · 국가 1 변경 0 · #91 고침 6d1d62f"
+progress: "머지 cd6d33b · 0fd2b1c · 90f1907 · bfc43c4(head = 발주 SHA · --match-head-commit) · 121 업로드 받아들여짐(업로드 키 일치 · 경고 1 디버그 기호 · 오류 0) · 테스터 Google 그룹스 2 · 국가 1 변경 0 · main 단위 시험 220/0 · 에뮬 14장(잘림 2 · 겹침 0 · 옅은 글자 0) · #91 고침 f217984"
 changes: ["#87", "#86", "#88", "#89", "#91(고침 · 이 PR과 함께 머지)", "이 PR(REPORT · 복귀 1쪽 · WORKLOG)"]
-next: 사용자 한 줄 → 게시 개요 «검토를 위해 변경사항 1개 제출» · main 전체 단위 시험 · 에뮬 캡처 · 다음 판 서명
+next: 사용자 한 줄 → 게시 개요 «검토를 위해 변경사항 1개 제출» · 다음 판 서명 · 잘림 2건(수정 화면 «색» 이름표 · 설정 1.3 말줄임) 고칠지 결정
 blockers: 검토 제출 = 사용자 한 줄 대기(사용자 01:1x «무인 중 하지 않는 것: … 검토 요청»)
 learning_need: 서명 AAB는 build/에 있어 main이 앞서가면 다음 bundleRelease가 덮는다 — 올리기 전 사본을 판 번호 이름으로 떼어 둔다
 ```
