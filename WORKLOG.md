@@ -9,6 +9,26 @@
 ---
 
 ```yaml
+date: 2026-12-08
+project: power-of-habit
+agent: claude-code (LC TASK-2026-1208 새벽 무인 · 본 창 + 이어받은 창)
+summary: 다음 판 4건(#87 · #86 · #88 · #89) main 머지 · 판 121을 비공개 테스트 Alpha에 저장(검토 제출은 사용자 아침 한 줄 대기) · #91 신청 문서를 이 상태로 고침 · 복귀 1쪽
+status: on_track
+progress: "머지 cd6d33b · 0fd2b1c · 90f1907 · bfc43c4(head = 발주 SHA · --match-head-commit) · 121 업로드 받아들여짐(업로드 키 일치 · 경고 1 디버그 기호 · 오류 0) · 테스터 Google 그룹스 2 · 국가 1 변경 0 · main 단위 시험 220/0 · 에뮬 14장(잘림 2 · 겹침 0 · 옅은 글자 0) · #91 고침 f217984"
+changes: ["#87", "#86", "#88", "#89", "#91(고침 · 이 PR과 함께 머지)", "이 PR(REPORT · 복귀 1쪽 · WORKLOG)"]
+next: 사용자 한 줄 → 게시 개요 «검토를 위해 변경사항 1개 제출» · 다음 판 서명 · 잘림 2건(수정 화면 «색» 이름표 · 설정 1.3 말줄임) 고칠지 결정
+blockers: 검토 제출 = 사용자 한 줄 대기(사용자 01:1x «무인 중 하지 않는 것: … 검토 요청»)
+learning_need: 서명 AAB는 build/에 있어 main이 앞서가면 다음 bundleRelease가 덮는다 — 올리기 전 사본을 판 번호 이름으로 떼어 둔다
+```
+## 의미
+테스터가 쓸 121은 콘솔에 올라가 제출 한 번만 남았고, 그다음 판의 코드는 이미 main에 모였다 — 사용자 손은 «제출 한 줄»과 «다음 판 서명 한 줄» 둘로 줄었다.
+### 배운 것
+- 서명 산출물은 build/ 한 자리를 덮어쓴다 — 판 번호 이름의 사본을 먼저 떼어 둔다.
+- `git worktree remove`가 build/ 깊은 경로에서 «Filename too long»으로 폴더를 남긴다 — 등록만 지워지고 폴더는 사용자 손으로.
+
+---
+
+```yaml
 date: 2026-12-04
 project: power-of-habit
 agent: claude-code (LC TASK-2026-1204 습관색 테마 · 창 마감)
