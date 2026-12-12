@@ -8,10 +8,10 @@
 
 - [x] 1. 콘솔 상태 3줄(12-13 새벽 읽음) — §2
 - [x] 2. 신청 답 전문 → LC에 1판 · 2판(LC 고침 ㉠ ~ ㉢ 반영 · 근거 · 문장서랍 대조 · 넘치면 뺄 문장) 보냄 · 정본은 `docs/store-listing/PRODUCTION-APPLY-2026-12.md` §5
-- [ ] 3. 시험 임시 폴더를 `build` 아래로(첫이름 #318과 같은 꼴) PR #94(draft) — 코드 끝 · critic PASS · 전체 단위 시험은 LC «gradle 가» 뒤
+- [x] 3. 시험 임시 폴더 고침 PR #94(draft · 머지 0) — 전체 단위 시험 220 / 실패 0 · 의존성 · 권한 0 · 폴더는 «build 아래» 대신 체크아웃별 `%TEMP%` 전용 폴더(LC 수용 · 까닭 아래 «조건 3 시험 기록»)
 - [x] 4. 승인 뒤 프로덕션에 올릴 판 두 길 비교 1쪽 — §3
 - [x] 5. 스토어 등록정보 공개용 점검 — §4
-- [ ] 6. 이 REPORT(PR #95 · draft) + main 변화 0 · 작업 폴더 깨끗(LC 판정 12-13: 이 밤 머지 0)
+- [x] 6. 이 REPORT(PR #95 · draft) + main 변화 0 · 작업 폴더 깨끗(LC 판정 12-13: 이 밤 머지 0)
 
 ## 2. 콘솔 상태(12-13 새벽 · 화면 글자)
 
@@ -40,6 +40,21 @@
 - `versionCode` = `git rev-list --count origin/main`(`app/build.gradle.kts` 24줄)이고, `scripts/sign-release.sh`는 HEAD = origin/main일 때만 서명한다(50줄). 문서 한 건만 머지해도 사용자 손 줄 «판 128 · `0747592`»가 틀어진다.
 - 그래서 이 밤 두 PR(#94 빌드 설정 · #95 문서)은 열어만 둔다. **128 서명 뒤 또는 다음 판을 정할 때 같이 머지 — 둘을 스쿼시 머지하면 main 커밋 수 130 → 그다음 서명판 번호 130**(#94는 시험 설정뿐이라 출시 빌드 내용 차이 0).
 
+### 조건 3 시험 기록(#94)
+
+| 실행 | 코드 | 결과 | 걸린 시간 |
+|---|---|---|---|
+| 1 | #94 첫 꼴(`app/build/tmp/test-jvm-tmp/<작업>`) · worktree | exit 1 · 220개 중 실패 5 — FirstRunJourneyTest 2 · StoreShotsTest 1 · TrophyButtonLabelTest 1 · WidgetOpacityFlowTest 1(`SQLiteCantOpenDatabaseException` · Compose 대기 시간 초과) | 6분 4초 |
+| 기준 | main `0747592`(고침 없음) · worktree | exit 0 · 220 / 실패 0 | 1분 38초 |
+| 2 | 고침 `2b15a48`(`<java.io.tmpdir>/poh-<체크아웃 해시>-<변형>`) · worktree | **exit 0 · 220 / 실패 0 / 건너뜀 0** · 미리 심은 «남은 파일»이 시작 때 사라짐 · 실행 중 폴더 38항목 → 끝난 뒤 없음 · `%TEMP%` robolectric* 0 유지 | 2분 42초 |
+
+- 원인: 실패한 DB 경로 263 ~ 290자 — Windows 260자 한도를 넘었다. Robolectric 시험 폴더(시험 이름 + 19자리 수) · dataDir · DB 이름의 꼬리만 170자다.
+- 첫이름 #322 꼴(`build/jt/<변형>`)은 worktree에서 최장 260자(한도 259) · `build/jt/D`도 256자(여유 3)라, `build` 아래는 worktree에서 안정적으로 맞출 수 없다 → 발주 글자(«build 아래»)와 달리 `%TEMP%` 아래 체크아웃마다 따로인 짧은 폴더(깊이와 무관하게 최장 223자)로 바꿨다. 누적 0이라는 목표 · 끝나면 지움 · `%TEMP%`의 다른 폴더 손대지 않음은 그대로.
+- 시험을 지우거나 건너뛰게 고친 것 0.
+- 기준 실행(고침 없음)이 `%TEMP%`에 robolectric* 36개 · 243MB를 남겼다(이 고침이 막는 누적의 1회분) — 이 창이 만든 것이라 생성 시각 창(1분)으로 골라 지웠다.
+- 비Windows(CI · `TEMP` 변수 없는 곳): 뿌리가 `java.io.tmpdir`(`app/build.gradle.kts` 145줄)라 Linux면 `/tmp` — 이 레포에 CI가 없어(`.github/workflows` 없음) 실행 증거는 없다 · **미검증**.
+- 끊긴 실행: 남는 것은 그 폴더 하나뿐이고 이름이 결정적이라 다음 실행의 doFirst(150줄)가 통째로 비운다 — 실행 2에서 심은 파일이 사라진 것 · 실행 1(실패로 doLast가 안 돎)에서 그 폴더 하나만 남은 것이 실측 근거.
+
 ## 4. 스토어 등록정보 공개용 점검(12-13 콘솔 입력칸 직독 · 고치지 않음)
 
 | 항목 | 상태 | 판정 |
@@ -53,11 +68,11 @@
 | 휴대전화 스크린샷 4장 | 업로드 2026-11-26(홈 · 상세 점수 · 상세 이력 · 편집) | **낡음** — 잔디맵 · 습관색 테마 전 화면. 기능 설명과 크게 어긋나진 않으나 첫 공개 그림으로는 옛 화면 |
 | 아이콘 · 그래픽 이미지 | 12-03 새 그림 «출시됨»(지난 REPORT) | 맞음 |
 
-권고: 설명 두 문단 · 스크린샷 4장을 프로덕션 «게시» 전에 고친다. 등록정보 변경도 검토를 받으므로 프로덕션 출시와 같은 제출에 묶으면 검토 대기가 하나로 준다. 고칠 문장 초안은 `docs/store-listing/PRODUCTION-APPLY-2026-12.md` §6. 새 스크린샷은 `StoreShotsTest`(Robolectric · `@GraphicsMode(NATIVE)` · 에뮬레이터 0 · 조건 없이 전체 단위 시험에 들어 있음 — `app/src/test/java/com/example/powerofhabit/StoreShotsTest.kt` 37 ~ 39 · 98줄)가 `app/build/outputs/store-shots/`에 1080×1920 PNG로 만든다. 이 밤 #94 시험 실행(main 코드 = 길 B 화면)에서 함께 나온다 — 올리는 것은 사용자 확인 뒤.
+권고: 설명 두 문단 · 스크린샷 4장을 프로덕션 «게시» 전에 고친다. 등록정보 변경도 검토를 받으므로 프로덕션 출시와 같은 제출에 묶으면 검토 대기가 하나로 준다. 고칠 문장 초안은 `docs/store-listing/PRODUCTION-APPLY-2026-12.md` §6. 새 스크린샷은 `StoreShotsTest`(Robolectric · `@GraphicsMode(NATIVE)` · 에뮬레이터 0 · 조건 없이 전체 단위 시험에 들어 있음 — `app/src/test/java/com/example/powerofhabit/StoreShotsTest.kt` 37 ~ 39 · 98줄)가 `app/build/outputs/store-shots/`에 1080×1920 PNG로 만든다. 12-13 기준 실행(main `0747592` = 길 B 화면)에서 4장이 나와 레포 밖 캡처 폴더에 11-26판과 나란히 두었다 — 올리는 것은 사용자 확인 뒤. 새 4장도 상세 화면 첫 장면에는 잔디맵이 접힌 아래라 보이지 않는다(장면을 더하는 일은 다음 창).
 
 ## 5. 머지 · main
 
-- 머지 0(LC 판정). main = `0747592` 그대로 · 메인 체크아웃 작업 폴더 변화 0(이 창은 worktree 두 곳에서만 씀).
+- 머지 0(LC 판정). gradle은 LC 차례 3번(실행 1 · 기준 · 실행 2) · 끝날 때마다 이 창이 띄운 데몬만 PID로 멈춤(`gradlew --stop` 0). main = `0747592` 그대로 · 메인 체크아웃 작업 폴더 변화 0(이 창은 worktree 두 곳에서만 씀).
 - critic(effort high): #94 PASS(구성 캐시 · `@Internal` · 의존성 · 권한 0 확인 · 시험 실행은 남음) · #95 PASS(공개 레포 grep 0 · 줄 참조 · PR 조상 관계 확인).
 - effort(REF §4): 이미 적용됨 — `.claude/agents/critic.md` `effort: high` · `scout.md` `effort: low`(#79). 이 창은 올린 곳 없음.
 
