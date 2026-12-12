@@ -134,6 +134,17 @@ kotlin {
     jvmToolchain(17)
 }
 
+// Robolectric이 java.io.tmpdir 아래 robolectric-nativeruntime*(수십 ~ 수백 MB) · robolectric-<시험>* 폴더를 풀고,
+// Windows에선 DLL이 잡혀 있어 JVM 안 deleteOnExit가 못 지운다 → 실행마다 %TEMP%에 쌓였다.
+// 시험 JVM의 tmpdir을 작업마다 build 아래 전용 폴더로 돌리고, JVM이 끝난 뒤(doLast · 잠금 풀림) 그 폴더만 지운다.
+// %TEMP% 자체(다른 레포 · 동시에 도는 다른 창의 폴더)는 건드리지 않는다. 경로는 @Internal이라 빌드 캐시 키에 안 들어간다.
+tasks.withType<Test>().configureEach {
+    val testTmp = layout.buildDirectory.dir("tmp/test-jvm-tmp/$name").get().asFile
+    jvmArgumentProviders.add(TestTmpDirArg(testTmp))
+    doFirst { testTmp.deleteRecursively(); testTmp.mkdirs() }
+    doLast { if (!testTmp.deleteRecursively()) logger.warn("test-jvm-tmp 일부를 지우지 못함: $testTmp") }
+}
+
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         variant.outputs.forEach { output ->
@@ -491,4 +502,9 @@ gradle.taskGraph.whenReady {
                 "결과물 태스크 이름($releaseOutputTasks)이 바뀌었는지 확인하세요"
         )
     }
+}
+
+// 시험 JVM tmpdir 인자(위 tasks.withType<Test> 참고). 람다가 아니라 클래스여야 Gradle이 캐시를 끄지 않는다.
+class TestTmpDirArg(@get:Internal val dir: File) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = listOf("-Djava.io.tmpdir=${dir.absolutePath}")
 }
