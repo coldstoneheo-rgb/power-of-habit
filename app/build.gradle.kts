@@ -134,6 +134,23 @@ kotlin {
     jvmToolchain(17)
 }
 
+// Robolectric이 java.io.tmpdir 아래 robolectric-nativeruntime*(수십 ~ 수백 MB) · robolectric-<시험>* 폴더를 풀고,
+// Windows에선 DLL이 잡혀 있어 JVM 안 deleteOnExit가 못 지운다 → 실행마다 %TEMP%에 쌓였다.
+// 시험 JVM의 tmpdir을 작업마다 전용 폴더로 돌리고, JVM이 끝난 뒤(doLast · 잠금 풀림) 그 폴더만 지운다.
+// 폴더는 build 아래가 아니라 %TEMP% 아래 짧은 이름이다: Robolectric 시험 폴더(시험 이름 + 19자리 수) · dataDir · DB 이름이
+// 붙으면 그 꼬리만 170자라, build 아래(worktree 깊이 75자 + build 경로)에 두면 Windows 260자를 넘어 SQLITE_CANTOPEN이 난다
+// (12-13 실측: build/tmp/test-jvm-tmp 아래 263 ~ 290자 · 시험 5건 실패 · 첫이름 #322의 build/jt/<변형>도 worktree에서 260자).
+// %TEMP%\poh-<체크아웃 경로 해시>-<변형> = 체크아웃마다 따로(다른 창 · 다른 worktree와 안 겹침) · 깊이와 무관하게 223자.
+// %TEMP%의 다른 폴더는 건드리지 않는다. 경로는 @Internal이라 빌드 캐시 키에 안 들어간다.
+val testTmpRoot = providers.systemProperty("java.io.tmpdir").get()
+val testTmpKey = Integer.toHexString(rootProject.projectDir.absolutePath.hashCode())
+tasks.withType<Test>().configureEach {
+    val testTmp = File(testTmpRoot, "poh-$testTmpKey-" + name.removePrefix("test").removeSuffix("UnitTest"))
+    jvmArgumentProviders.add(TestTmpDirArg(testTmp))
+    doFirst { testTmp.deleteRecursively(); testTmp.mkdirs() }
+    doLast { if (!testTmp.deleteRecursively()) logger.warn("시험 tmpdir 일부를 지우지 못함: $testTmp") }
+}
+
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         variant.outputs.forEach { output ->
@@ -491,4 +508,9 @@ gradle.taskGraph.whenReady {
                 "결과물 태스크 이름($releaseOutputTasks)이 바뀌었는지 확인하세요"
         )
     }
+}
+
+// 시험 JVM tmpdir 인자(위 tasks.withType<Test> 참고). 람다가 아니라 클래스여야 Gradle이 캐시를 끄지 않는다.
+class TestTmpDirArg(@get:Internal val dir: File) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = listOf("-Djava.io.tmpdir=${dir.absolutePath}")
 }
